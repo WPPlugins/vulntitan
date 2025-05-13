@@ -1,0 +1,8 @@
+{
+    "name": "vulntitan/scanner",
+    "autoload": {
+      "psr-4": {
+        "VulnTitan\\": "includes/"
+      }
+    }
+  }

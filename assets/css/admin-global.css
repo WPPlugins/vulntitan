@@ -1,0 +1,4 @@
+/* Ensures VulnTitan icon is centered in admin menu */
+.toplevel_page_vulntitan img {
+    padding: 0 !important;
+}

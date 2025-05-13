@@ -1,0 +1,272 @@
+.vuln-text-white {
+    color: #ffffff;
+}
+
+.vuln-text-sky {
+    color: #00b4ff;
+}
+
+.vuln-font-extrabold {
+    font-weight: 700 !important;
+}
+
+.vuln-mt-5 {
+    margin-top: 5px !important;
+}
+
+.vuln-mt-10 {
+    margin-top: 10px !important;
+}
+
+.vuln-text-xs {
+    font-size: 0.75rem !important;
+}
+
+.vuln-text-gray-400 {
+    color: #d1d5db !important;
+}
+
+.vuln-link {
+    color: #00b4ff;
+    text-decoration: none;
+}
+
+.vuln-button-xs {
+    font-size: 11px;
+    background-color: #00b4ff;
+    color: #ffffff;
+    padding: 0.2rem 0.2rem;
+    border-radius: 3px;
+    text-decoration: none;
+}
+
+.vuln-button-xs:hover {
+    background-color: #0098d7;
+    color: #fff;
+}
+
+.vulntitan-wrapper {
+    display: flex;
+    flex-direction: column;
+    background-color: #0e1621;
+    color: #dfe6f1;
+    padding: 2rem;
+    border-radius: 10px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    height: 100%;
+}
+
+.vulntitan-wrapper .notice,
+.vulntitan-wrapper .update-nag {
+    display: none !important;
+}
+
+.vulntitan-layout {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    flex-direction: row;
+    gap: 2rem;
+    min-height: 100%;
+    
+}
+
+.vulntitan-main {
+    flex: 1;
+    min-width: 0;
+    min-width: 0;
+}
+
+.vulntitan-sidebar {
+    width: 300px;
+    background: #131c2b;
+    padding: 1.5rem;
+    border-radius: 10px;
+    color: #d1d9e6;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.vulntitan-sidebar h2,
+.vulntitan-sidebar h3 {
+    color: #00b4ff;
+    margin-top: 0;
+}
+
+.vulntitan-cta-button {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    background-color: #00b4ff;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.vulntitan-cta-button:hover {
+    background-color: #0098d7;
+}
+  
+.vulntitan-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.vulntitan-logo-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;       
+    gap: 0.2rem;
+}
+
+.vulntitan-logo-img {
+    max-width: 80px;
+    height: auto;
+    display: block;
+}
+
+.vulntitan-logo-wrapper h1 {
+    margin: 0;
+    padding: 0;
+}
+
+.vuln-logo-slogan {
+    padding: 0;
+    margin: 0;
+}
+
+.vulntitan-button {
+    background: #007cba;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.2rem;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 1rem;
+    font-weight: bold;
+}
+
+#vulntitan-scan-progress-bar-container {
+    background: #1e2a38;
+    height: 24px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 1rem 0;
+}
+
+#vulntitan-scan-progress-bar {
+    background: linear-gradient(to right, #1fb6ff, #009eeb);
+    width: 0%;
+    height: 100%;
+    transition: width 0.4s ease;
+    position: relative;
+}
+
+#vulntitan-scan-progress-text {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-weight: bold;
+    line-height: 24px;
+}
+
+.vulntitan-result-card {
+    background: #1b2735;
+    border-left: 4px solid #1fb6ff;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    border-radius: 6px;
+}
+
+.vulntitan-result-card.error {
+border-color: #e3342f;
+}
+
+.vulntitan-result-title {
+    font-weight: bold;
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+}
+
+.vulntitan-tag {
+    background: #374151;
+    color: #9ca3af;
+    padding: 2px 6px;
+    font-size: 0.75rem;
+    border-radius: 4px;
+    margin-right: 5px;
+    display: inline-block;
+}
+
+.vulntitan-version {
+    color: #636363;
+}
+
+#vulntitan-scan-results-container {
+    scroll-behavior: smooth;
+}
+
+#vulntitan-scan-results-container::-webkit-scrollbar {
+    width: 10px;
+}
+
+#vulntitan-scan-results-container::-webkit-scrollbar-track {
+    background: #0e1621; /* Match your dark layout */
+}
+
+#vulntitan-scan-results-container::-webkit-scrollbar-thumb {
+    background-color: #2e3b4f;
+    border-radius: 6px;
+    border: 2px solid #0e1621; /* Creates padding effect */
+}
+
+#vulntitan-scan-results-container::-webkit-scrollbar-thumb:hover {
+    background-color: #00b4ff;
+}
+
+.vulntitan-notice {
+    background-color: #17212f; /* contrast against #0e1621 */
+    color: #f1f5f9;
+    border-left: 4px solid #00B4FF;
+    padding: 1rem 1.25rem;
+    margin-top: 1.5rem;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 0 8px rgba(0, 180, 255, 0.08);
+}
+
+.vulntitan-notice a.vulntitan-link {
+    color: #38bdf8;
+    text-decoration: underline;
+    font-weight: 500;
+}
+
+.vulntitan-notice a.vulntitan-link:hover {
+    color: #0ea5e9;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .vulntitan-layout {
+        flex-direction: column;
+    }
+
+    .vulntitan-sidebar {
+        width: 100%;
+        margin-top: 1.5rem;
+        padding: 1rem;
+    }
+
+    .vulntitan-main {
+        padding: 1rem;
+    }
+}
