@@ -3,7 +3,7 @@ Tags: vulnerabilities, malware, scanner, security
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,22 +33,6 @@ The external service is provided by VulnTitan.com.
 
 == Installation ==
 
-This section describes how to install the VulnTitan Scanner plugin and get it working.
-
-== Frequently Asked Questions ==
-
-= Who owns the VulnTitan API? =
-The VulnTitan API is developed, owned, and maintained by the same team behind this plugin. It is not a third-party service. The API is hosted and operated solely by the plugin authors to provide accurate and real-time vulnerability data for WordPress sites.
-
-= What data does the plugin send to the API? =
-The plugin sends only non-personal information such as plugin slugs, theme slugs, and WordPress core version numbers. No personal user data, login credentials, email addresses, or any sensitive site information is transmitted or stored.
-
-= Why does the plugin need to connect to the VulnTitan API? =
-The VulnTitan API provides up-to-date vulnerability data for plugins, themes, and the WordPress core. This connection is required to scan and detect known security issues based on your installed components.
-
-= Is API usage optional? =
-No. The API connection is required for the plugin to function as intended. However, no personal data is collected or stored, and the API is subject to fair use limits to ensure consistent availability.
-
 = From your WordPress dashboard =
 
 1. Navigate to **Plugins > Add New**
@@ -69,7 +53,31 @@ No. The API connection is required for the plugin to function as intended. Howev
 - Click **Scan Now** to start scanning your plugins, themes, and core files
 - View detailed vulnerability results in real-time
 
+== Frequently Asked Questions ==
+
+= Who owns the VulnTitan API? =
+The VulnTitan API is developed, owned, and maintained by the same team behind this plugin. It is not a third-party service. The API is hosted and operated solely by the plugin authors to provide accurate and real-time vulnerability data for WordPress sites.
+
+= What data does the plugin send to the API? =
+The plugin sends only non-personal information such as plugin slugs, theme slugs, and WordPress core version numbers. No personal user data, login credentials, email addresses, or any sensitive site information is transmitted or stored.
+
+= Why does the plugin need to connect to the VulnTitan API? =
+The VulnTitan API provides up-to-date vulnerability data for plugins, themes, and the WordPress core. This connection is required to scan and detect known security issues based on your installed components.
+
+= Is API usage optional? =
+No. The API connection is required for the plugin to function as intended. However, no personal data is collected or stored, and the API is subject to fair use limits to ensure consistent availability.
+
 == Changelog ==
+= v1.0.4 - 18 May, 2025 =
+* Updated themes scanning (all themes are being scanned now).
+* Updated readme.txt installation section.
+* Introducing the redesigned VulnTitan dashboard for a smoother experience.
+* Added malware scanner feature.
+* Added file integrity scanner feature.
+
+= v1.0.3 - 13 May, 2025 =
+Minor changes.
+
 = v1.0.2 - 12  May, 2025 =
 * Minor changes.
 

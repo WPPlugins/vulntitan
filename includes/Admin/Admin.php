@@ -2,7 +2,8 @@
 
 namespace VulnTitan\Admin;
 
-use VulnTitan\Api\Client;
+use VulnTitan\Admin\Pages\Dashboard;
+use VulnTitan\Admin\Pages\Upgrade;
 
 class Admin 
 {
@@ -13,7 +14,8 @@ class Admin
         }
 
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
-        add_action('wp_ajax_vulntitan_scan_item', [$this, 'handleAjaxScan']);
+
+        (new Ajax())->register();
     }
 
     public function enqueueAssets($hook)
@@ -25,20 +27,53 @@ class Admin
             VULNTITAN_PLUGIN_VERSION
         );
 
-        if ($hook !== 'toplevel_page_vulntitan') {
+        if ($hook !== 'toplevel_page_vulntitan' && $hook !==  'vulntitan_page_vulntitan-upgrade') {
             return;
+        }
+
+        if ($hook === 'vulntitan_page_vulntitan-upgrade') {
+            wp_enqueue_style(
+                'vulntitan-upgrade',
+                VULNTITAN_PLUGIN_URL . '/assets/css/upgrade.min.css',
+                [],
+                VULNTITAN_PLUGIN_VERSION,
+            );
         }
 
         wp_enqueue_style(
             'vulntitan-admin',
             VULNTITAN_PLUGIN_URL . '/assets/css/admin.min.css',
             [],
-            VULNTITAN_PLUGIN_VERSION
+            VULNTITAN_PLUGIN_VERSION,
         );
 
         wp_register_script(
-            'vulntitan-scan',
-            VULNTITAN_PLUGIN_URL . '/assets/js/vulnerability-scan.min.js',
+            'vulntitan-core', 
+            VULNTITAN_PLUGIN_URL . '/assets/js/core.js', 
+            ['jquery'], 
+            VULNTITAN_PLUGIN_VERSION, 
+            true
+        );
+
+        wp_register_script(
+            'vulntitan-malware-scanner',
+            VULNTITAN_PLUGIN_URL . '/assets/js/malware-scanner.min.js',
+            ['jquery'],
+            VULNTITAN_PLUGIN_VERSION,
+            true,
+        );
+
+        wp_register_script(
+            'vulntitan-integrity-scanner',
+            VULNTITAN_PLUGIN_URL . '/assets/js/integrity-scanner.min.js',
+            ['jquery'],
+            VULNTITAN_PLUGIN_VERSION,
+            true,
+        );
+
+        wp_register_script(
+            'vulntitan-vulnerability-scanner',
+            VULNTITAN_PLUGIN_URL . '/assets/js/vulnerability-scanner.min.js',
             ['jquery'],
             VULNTITAN_PLUGIN_VERSION,
             true
@@ -59,13 +94,22 @@ class Admin
             ];
         }
 
-        $theme = wp_get_theme();
-        $scanItems[] = [
-            'type'    => 'theme',
-            'slug'    => $theme->get_stylesheet(),
-            'version' => $theme->get('Version'),
-            'label'   => 'Theme: ' . $theme->get('Name'),
-        ];
+        $themes = wp_get_themes();
+        foreach ($themes as $slug => $theme) {
+            $version = $theme->get('Version');
+            $name    = $theme->get('Name');
+
+            if (!$slug || !$version) {
+                continue;
+            }
+
+            $scanItems[] = [
+                'type'    => 'theme',
+                'slug'    => $slug, // or $theme->get_stylesheet()
+                'version' => $version,
+                'label'   => 'Theme: ' . $name,
+            ];
+        }
 
         $scanItems[] = [
             'type'    => 'core',
@@ -74,16 +118,24 @@ class Admin
             'label'   => 'WordPress Core',
         ];
 
-        wp_localize_script('vulntitan-scan', 'VulnTitanScan', [
+        wp_localize_script('vulntitan-core', 'VulnTitan', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce'   => wp_create_nonce('vulntitan_ajax_scan'),
             'scanItems' => $scanItems,
             'i18n' => [
-                'scanning' => esc_html__('Scanning...', 'vulntitan'),
+                'base' => esc_html__('Base', 'vulntitan'),
+                'scanning' => esc_html__('Scanning', 'vulntitan'),
+                'start_scan' => esc_html__('Start Scan', 'vulntitan'),
                 'scan_now' => esc_html__('Scan Now', 'vulntitan'),
-                'no_targets' => esc_html__('No scan targets found.', 'vulntitan'),
+                'preparing' => esc_html__('Preparing...', 'vulntitan'),
                 'scan_finished' => esc_html__('Scan finished.', 'vulntitan'),
+                'issues_found' => esc_html__('issue(s) found', 'vulntitan'),
+                'no_targets' => esc_html__('No scan targets found.', 'vulntitan'),
                 'scan_stopped' => esc_html__('Scan stopped due to error.', 'vulntitan'),
+                'scan_init_failed' => esc_html__('Scan initialization failed.', 'vulntitan'),
+                'no_files_to_scan' => esc_html__('No matching files to scan.', 'vulntitan'),
+                'completed' => esc_html__('Completed.', 'vulntitan'),
+                'unknown' => esc_html__('unknown', 'vulntitan'),
                 'error' => esc_html__('Error', 'vulntitan'),
                 'no_vulns' => esc_html__('No vulnerabilities found.', 'vulntitan'),
                 'read_more' => esc_html__('Read More', 'vulntitan'),
@@ -92,54 +144,38 @@ class Admin
             ]
         ]);
 
-        wp_enqueue_script('vulntitan-scan');
+        wp_enqueue_script('vulntitan-core');
+        wp_enqueue_script('vulntitan-malware-scanner');
+        wp_enqueue_script('vulntitan-integrity-scanner');
+        wp_enqueue_script('vulntitan-vulnerability-scanner');
     }
 
     public function addAdminMenu(): void
     {
         add_menu_page(
-            esc_html__('VulnTitan Scanner', 'vulntitan'),
+            esc_html__('VulnTitan', 'vulntitan'),
             esc_html__('VulnTitan', 'vulntitan'),
             'manage_options',
             'vulntitan',
-            [ScannerPage::class, 'render'],
+            [Dashboard::class, 'render'],
             VULNTITAN_PLUGIN_URL . '/assets/img/vulntitan-32x32.png?ver=0.1',
         );
-    }
 
-    public function handleAjaxScan()
-    {
-        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+        add_submenu_page(
+            'vulntitan',
+            esc_html__('Dashboard', 'vulntitan'),
+            esc_html__('Dashboard', 'vulntitan'),
+            'manage_options',
+            'vulntitan',
+        );
 
-        $item = isset($_POST['item']) ? (array) wp_unslash($_POST['item']) : null;
-
-        $type = sanitize_key($item['type']);
-        $slug = sanitize_text_field($item['slug']);
-        $version = sanitize_text_field($item['version']);
-
-        if (!$item || !isset($type, $slug, $version)) {
-            wp_send_json_error(['message' => esc_html__('Invalid scan item.', 'vulntitan')]);
-        }
-
-        $client = new Client();
-
-        // Run the scan based on type
-        $result = match ($item['type']) {
-            'plugin' => $client->checkPlugin($slug, $version),
-            'theme'  => $client->checkTheme($slug, $version),
-            'core'   => $client->checkCore($version),
-            default  => ['success' => false, 'message' => esc_html__('Unknown item type.', 'vulntitan'), 'vulnerabilities' => []],
-        };
-
-        // If API call failed
-        if (!($result['success'] ?? false)) {
-            wp_send_json_error(['message' => $result['message'] ?? esc_html__('Unknown error occurred.', 'vulntitan')]);
-        }
-
-        // Successful response
-        wp_send_json_success([
-            'message' => $result['message'],
-            'vulnerabilities' => $result['vulnerabilities'],
-        ]);
+        add_submenu_page(
+            'vulntitan',
+            esc_html__('Upgrade', 'vulntitan'),
+            esc_html__('Upgrade', 'vulntitan'),
+            'manage_options',
+            'vulntitan-upgrade',
+            [Upgrade::class, 'render'],
+        );
     }
 }

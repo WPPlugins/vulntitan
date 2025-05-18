@@ -7,9 +7,4 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
-    'VulnTitan\\Admin\\Admin' => $baseDir . '/includes/Admin/Admin.php',
-    'VulnTitan\\Admin\\ScannerPage' => $baseDir . '/includes/Admin/ScannerPage.php',
-    'VulnTitan\\Api\\Client' => $baseDir . '/includes/Api/Client.php',
-    'VulnTitan\\Plugin' => $baseDir . '/includes/Plugin.php',
-    'VulnTitan\\Services\\PluginScanner' => $baseDir . '/includes/Services/PluginScanner.php',
 );

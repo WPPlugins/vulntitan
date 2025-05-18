@@ -108,7 +108,7 @@ class Client {
         return [
             'success' => true,
             'message' => empty($data['data']) ? esc_html__('No vulnerabilities found.', 'vulntitan') : esc_html__('Vulnerabilities found.', 'vulntitan'),
-            'vulnerabilities' => $data['data'],
+            'vulnerabilities' => $data['data'] ?? [],
         ];
     }
 }

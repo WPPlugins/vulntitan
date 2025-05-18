@@ -22,11 +22,6 @@ class ComposerStaticInit69e1a3bfce491fd2ae3e0d13a8202723
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'VulnTitan\\Admin\\Admin' => __DIR__ . '/../..' . '/includes/Admin/Admin.php',
-        'VulnTitan\\Admin\\ScannerPage' => __DIR__ . '/../..' . '/includes/Admin/ScannerPage.php',
-        'VulnTitan\\Api\\Client' => __DIR__ . '/../..' . '/includes/Api/Client.php',
-        'VulnTitan\\Plugin' => __DIR__ . '/../..' . '/includes/Plugin.php',
-        'VulnTitan\\Services\\PluginScanner' => __DIR__ . '/../..' . '/includes/Services/PluginScanner.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
