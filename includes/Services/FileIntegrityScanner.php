@@ -13,6 +13,24 @@ class FileIntegrityScanner
     public array $baseline = [];
     protected array $scannedFiles = [];
 
+    protected array $skipExtensions = [
+        'gif', 'png', 'jpg', 'svg', 'webp',
+        'log', 'zip', 'tar', 'gz', 'rar', '7z',
+        'map', 'json', 'md', 'txt', 'csv',
+        'lock', 'sqlite', 'db', 'ds_store', 'css',
+        'scss', 'woff', 'woff2', 'ttf', 'otf', 'eot',
+    ];
+    
+    protected array $skipFolders = [
+        'node_modules',
+        'vendor',
+        '.git',
+        'uploads',
+        'cache',
+        'backups',
+        '.svn'
+    ];
+
     public function __construct(array $baseline = [])
     {
         $this->wpVersion = get_bloginfo('version');
@@ -81,31 +99,33 @@ class FileIntegrityScanner
 
     public function collectAllFilePaths(): array
     {
-        $this->loadCoreHashes();
-        $this->loadBaseline();
+        $files = [];
 
-        $paths = array_keys($this->coreHashes);
+        $directoryIterator = new \RecursiveDirectoryIterator(ABSPATH, \FilesystemIterator::SKIP_DOTS);
+        $iterator = new \RecursiveIteratorIterator($directoryIterator);
 
-        // Plugins
-        $plugins = get_plugins();
-        foreach ($plugins as $pluginFile => $_) {
-            $pluginMain = WP_PLUGIN_DIR . '/' . $pluginFile;
-            $pluginDir = is_file($pluginMain) ? dirname($pluginMain) : WP_PLUGIN_DIR . '/' . dirname($pluginFile);
+        foreach ($iterator as $fileInfo) {
+            $filePath = $fileInfo->getPathname();
 
-            foreach ($this->getAllFiles($pluginDir) as $file) {
-                $paths[] = $this->normalizePath($file);
+            // Skip folders
+            foreach ($this->skipFolders as $folder) {
+                if (strpos($filePath, DIRECTORY_SEPARATOR . $folder . DIRECTORY_SEPARATOR) !== false) {
+                    continue 2; // skip to next file
+                }
             }
+
+            // Skip file extensions
+            $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+            if (in_array($extension, $this->skipExtensions, true)) {
+                continue;
+            }
+
+            // Add relative path
+            $relativePath = ltrim(str_replace(ABSPATH, '', $filePath), '/\\');
+            $files[] = $relativePath;
         }
 
-        // Themes
-        $themes = wp_get_themes();
-        foreach ($themes as $theme) {
-            foreach ($this->getAllFiles($theme->get_stylesheet_directory()) as $file) {
-                $paths[] = $this->normalizePath($file);
-            }
-        }
-
-        return array_unique($paths);
+        return $files;
     }
 
     protected function getAllFiles(string $dir): array

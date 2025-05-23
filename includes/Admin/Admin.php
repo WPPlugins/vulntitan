@@ -20,9 +20,14 @@ class Admin
 
     public function enqueueAssets($hook)
     {
+        $isDev = defined('VULNTITAN_DEVELOPMENT') && VULNTITAN_DEVELOPMENT === true;
+
+        $cssSuffix = $isDev ? '' : '.min';
+        $jsSuffix  = $isDev ? '' : '.min';
+
         wp_enqueue_style(
             'vulntitan-admin-global',
-            VULNTITAN_PLUGIN_URL . '/assets/css/admin-global.min.css',
+            VULNTITAN_PLUGIN_URL . "/assets/css/admin-global{$cssSuffix}.css",
             [],
             VULNTITAN_PLUGIN_VERSION
         );
@@ -34,22 +39,22 @@ class Admin
         if ($hook === 'vulntitan_page_vulntitan-upgrade') {
             wp_enqueue_style(
                 'vulntitan-upgrade',
-                VULNTITAN_PLUGIN_URL . '/assets/css/upgrade.min.css',
+                VULNTITAN_PLUGIN_URL . "/assets/css/upgrade{$cssSuffix}.css",
                 [],
-                VULNTITAN_PLUGIN_VERSION,
+                VULNTITAN_PLUGIN_VERSION
             );
         }
 
         wp_enqueue_style(
             'vulntitan-admin',
-            VULNTITAN_PLUGIN_URL . '/assets/css/admin.min.css',
+            VULNTITAN_PLUGIN_URL . "/assets/css/admin{$cssSuffix}.css",
             [],
-            VULNTITAN_PLUGIN_VERSION,
+            VULNTITAN_PLUGIN_VERSION
         );
 
         wp_register_script(
             'vulntitan-core', 
-            VULNTITAN_PLUGIN_URL . '/assets/js/core.js', 
+            VULNTITAN_PLUGIN_URL . "/assets/js/core.js", 
             ['jquery'], 
             VULNTITAN_PLUGIN_VERSION, 
             true
@@ -57,23 +62,23 @@ class Admin
 
         wp_register_script(
             'vulntitan-malware-scanner',
-            VULNTITAN_PLUGIN_URL . '/assets/js/malware-scanner.min.js',
+            VULNTITAN_PLUGIN_URL . "/assets/js/malware-scanner{$jsSuffix}.js",
             ['jquery'],
             VULNTITAN_PLUGIN_VERSION,
-            true,
+            true
         );
 
         wp_register_script(
             'vulntitan-integrity-scanner',
-            VULNTITAN_PLUGIN_URL . '/assets/js/integrity-scanner.min.js',
+            VULNTITAN_PLUGIN_URL . "/assets/js/integrity-scanner{$jsSuffix}.js",
             ['jquery'],
             VULNTITAN_PLUGIN_VERSION,
-            true,
+            true
         );
 
         wp_register_script(
             'vulntitan-vulnerability-scanner',
-            VULNTITAN_PLUGIN_URL . '/assets/js/vulnerability-scanner.min.js',
+            VULNTITAN_PLUGIN_URL . "/assets/js/vulnerability-scanner{$jsSuffix}.js",
             ['jquery'],
             VULNTITAN_PLUGIN_VERSION,
             true
@@ -125,6 +130,7 @@ class Admin
             'i18n' => [
                 'base' => esc_html__('Base', 'vulntitan'),
                 'scanning' => esc_html__('Scanning', 'vulntitan'),
+                'scanning_for_malware' => esc_html__('Scanning files for malware', 'vulntitan'),
                 'start_scan' => esc_html__('Start Scan', 'vulntitan'),
                 'scan_now' => esc_html__('Scan Now', 'vulntitan'),
                 'preparing' => esc_html__('Preparing...', 'vulntitan'),

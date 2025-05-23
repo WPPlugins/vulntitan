@@ -41,45 +41,50 @@ jQuery(document).ready(function ($) {
                     });
                 }
 
-                function scanNext() {
+                const batchSize = 10;
+
+                function scanNextBatch() {
                     if (currentIndex >= files.length) {
                         $('#vulntitan-scan-progress-text').text(VulnTitan.i18n.scan_finished);
                         resetUI();
                         return;
                     }
-
-                    const file = files[currentIndex];
-
+                
+                    const batch = files.slice(currentIndex, currentIndex + batchSize);
+                
                     $.post(VulnTitan.ajaxUrl, {
-                        action: 'vulntitan_integrity_scan_file',
+                        action: 'vulntitan_integrity_scan_batch',
                         nonce: VulnTitan.nonce,
-                        file_path: file
+                        file_paths: batch
                     }, function (res) {
-                        if (res.success && res.data?.result) {
-                            const result = res.data.result;
-                            const status = result.status;
-                            const color = status === 'ok' ? '#10b981'
-                                        : status === 'modified' ? '#f59e0b'
-                                        : status === 'missing' ? '#ef4444'
-                                        : '#38bdf8';
-
-                            $resultsContainer.append(`
-                                <div class="vuln-scan-result-item" style="padding: 10px 0; border-bottom: 1px solid #20252F;">
-                                    <div style="font-weight: bold; color: ${color}; text-transform: uppercase;">${escapeHtml(status)}</div>
-                                    <div style="font-size: 14px; color: #e5e7eb;">${escapeHtml(result.file_path)}</div>
-                                </div>
-                            `);
+                        if (res.success && Array.isArray(res.data.results)) {
+                            res.data.results.forEach(result => {
+                                const status = result.status;
+                                const color = status === 'ok' ? '#10b981'
+                                            : status === 'modified' ? '#f59e0b'
+                                            : status === 'missing' ? '#ef4444'
+                                            : '#38bdf8';
+                
+                                $resultsContainer.append(`
+                                    <div class="vuln-scan-result-item" style="padding: 10px 0; border-bottom: 1px solid #20252F;">
+                                        <div style="font-weight: bold; color: ${color}; text-transform: uppercase;">${escapeHtml(status)}</div>
+                                        <div style="font-size: 14px; color: #e5e7eb;">${escapeHtml(result.file_path)}</div>
+                                    </div>
+                                `);
+                            });
+                
+                            $resultsContainer.scrollTop($resultsContainer.prop('scrollHeight'));
                         }
-
-                        currentIndex++;
+                
+                        currentIndex += batchSize;
                         const percent = Math.round((currentIndex / files.length) * 100);
                         $('#vulntitan-scan-progress-bar').css('width', percent + '%');
                         $('#vulntitan-scan-progress-text').text(`${percent}%`);
-                        scanNext();
+                        setTimeout(scanNextBatch, 200); // optional delay between batches
                     });
                 }
 
-                scanNext();
+                scanNextBatch();
             } else {
                 $resultsContainer.html(`<p>${VulnTitan.i18n.scan_init_failed}</p>`);
                 resetUI();

@@ -1,9 +1,9 @@
 === VulnTitan ===
-Tags: vulnerabilities, malware, scanner, security
+Tags: vulnerabilities, malware, integrity, scanner, security
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -68,6 +68,12 @@ The VulnTitan API provides up-to-date vulnerability data for plugins, themes, an
 No. The API connection is required for the plugin to function as intended. However, no personal data is collected or stored, and the API is subject to fair use limits to ensure consistent availability.
 
 == Changelog ==
+
+= v1.0.5 - 19 May, 2025 =
+* Improved malware scanner to eliminate false-positive results.
+* Improved malware scanner scanning speed.
+* Improved integrity scanner scanning speed.
+
 = v1.0.4 - 18 May, 2025 =
 * Updated themes scanning (all themes are being scanned now).
 * Updated readme.txt installation section.

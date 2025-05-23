@@ -14,8 +14,10 @@ class Ajax
         add_action('wp_ajax_vulntitan_vulnerability_scan_item', [$this, 'vulnerabilityScan']);
         add_action('wp_ajax_vulntitan_malware_scan_init', [$this, 'malwareScanInit']);
         add_action('wp_ajax_vulntitan_malware_scan_file', [$this, 'malwareScanFile']);
+        add_action('wp_ajax_vulntitan_malware_scan_batch', [$this, 'malwareScanBatch']);
         add_action('wp_ajax_vulntitan_integrity_scan_init', [$this, 'integrityScanInit']);
         add_action('wp_ajax_vulntitan_integrity_scan_file', [$this, 'integrityScanFile']);
+        add_action('wp_ajax_vulntitan_integrity_scan_batch', [$this, 'integrityScanBatch']);
     }
 
     public function vulnerabilityScan(): void
@@ -63,6 +65,72 @@ class Ajax
         }
     }
 
+    public function malwareScanBatch(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        $filePaths = $_POST['file_paths'] ?? [];
+
+        if (!is_array($filePaths) || empty($filePaths)) {
+            wp_send_json_error(['message' => esc_html__('No files provided.', 'vulntitan')]);
+        }
+
+        $scanner = new MalwareScanner(get_option('vulntitan_malware_scan_scope', 'all'));
+        $results = [];
+
+        foreach ($filePaths as $inputPath) {
+            // Normalize: if path is absolute, convert it to relative
+            if (strpos($inputPath, ABSPATH) === 0) {
+                $relativePath = ltrim(str_replace(ABSPATH, '', $inputPath), '/\\');
+            } else {
+                $relativePath = ltrim($inputPath, '/\\');
+            }
+        
+            $absolutePath = ABSPATH . $relativePath;
+        
+            // Ensure the resolved path stays within WP directory (security check)
+            $realAbsolute = realpath($absolutePath);
+            $realBase = realpath(ABSPATH);
+        
+            if (!$realAbsolute || strpos($realAbsolute, $realBase) !== 0) {
+                $results[] = [
+                    'file' => $relativePath,
+                    'skipped' => true,
+                    'reason' => esc_html__('Invalid or unsafe file path.', 'vulntitan'),
+                ];
+                continue;
+            }
+        
+            if (!file_exists($realAbsolute)) {
+                $results[] = [
+                    'file' => $relativePath,
+                    'skipped' => true,
+                    'reason' => esc_html__('File not found.', 'vulntitan'),
+                ];
+                continue;
+            }
+        
+            try {
+                $findings = $scanner->scanSingleFile($realAbsolute);
+                $results[] = [
+                    'file'      => $relativePath,
+                    'findings'  => $findings,
+                ];
+            } catch (Throwable $e) {
+                $results[] = [
+                    'file'  => $relativePath,
+                    'error' => $e->getMessage(),
+                ];
+            }
+        }
+
+        wp_send_json_success([
+            'results'   => $results,
+            'scope'     => $scanner->getScope(),
+            'base_path' => $scanner->getBasePath(),
+        ]);
+    }
+
     public function integrityScanInit(): void
     {
         check_ajax_referer('vulntitan_ajax_scan', 'nonce');
@@ -103,4 +171,53 @@ class Ajax
             ]);
         }
     }
+
+    public function integrityScanBatch(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+    
+        $filePaths = $_POST['file_paths'] ?? [];
+    
+        if (!is_array($filePaths) || empty($filePaths)) {
+            wp_send_json_error(['message' => esc_html__('No files provided.', 'vulntitan')]);
+        }
+    
+        $scanner = new FileIntegrityScanner();
+        $scanner->loadCoreHashes();
+        $scanner->loadBaseline();
+    
+        $results = [];
+    
+        foreach ($filePaths as $inputPath) {
+            $relativePath = ltrim(str_replace('\\', '/', str_replace(ABSPATH, '', $inputPath)), '/');
+            $absolutePath = ABSPATH . $relativePath;
+    
+            if (!file_exists($absolutePath)) {
+                $results[] = [
+                    'file_path' => $relativePath,
+                    'status'    => 'missing',
+                ];
+                continue;
+            }
+    
+            try {
+                $scanResult = $scanner->scanSingleFile($relativePath);
+    
+                $results[] = [
+                    'file_path' => $relativePath,
+                    'status'    => $scanResult['status'] ?? 'unknown',
+                ];
+            } catch (Throwable $e) {
+                $results[] = [
+                    'file_path' => $relativePath,
+                    'status'    => 'error',
+                    'error'     => $e->getMessage(),
+                ];
+            }
+        }
+    
+        wp_send_json_success([
+            'results' => $results,
+        ]);
+    }    
 }

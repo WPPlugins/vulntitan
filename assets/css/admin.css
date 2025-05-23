@@ -464,6 +464,13 @@
     margin-top: 4px;
 }
 
+.highlight-high {
+    background-color: #1F2937;
+    border-radius: 5px;
+    border-left: 4px solid #e3342f;
+    padding-left: 8px;
+}
+
 @media (max-width: 1300px) {
     .vulntitan-layout {
         flex-direction: column;
