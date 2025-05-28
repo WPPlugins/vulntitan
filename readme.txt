@@ -1,16 +1,16 @@
-=== VulnTitan ===
-Tags: vulnerabilities, malware, integrity, scanner, security
+=== VulnTitan – Security Scanner: Vulnerabilities, Malware & File Integrity ===
+Tags: security, vulnerability scanner, malware scanner, file integrity, wordpress security, site protection, plugin vulnerabilities, theme vulnerabilities, real-time scanner, free security plugin
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.7
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Detect known security vulnerabilities in plugins, themes, and core files using real-time data from the VulnTitan API.
+VulnTitan is lightweight WordPress security plugin that helps you detect known vulnerabilities, malware infections, and unauthorized file changes. It uses real-time threat data from the VulnTitan API to scan your plugins, themes, and WordPress core for critical issues. With easy-to-understand results, no bloat, and modern scanning logic, VulnTitan gives you the essential tools to secure your site — without slowing it down.
 
 == Description ==
-VulnTitan Scanner is a lightweight yet powerful security tool that helps you proactively detect known vulnerabilities in your WordPress installation. By leveraging real-time data from the VulnTitan API, this plugin scans your installed plugins, themes, and core version for any reported security issues, including CVEs and known exploit signatures.
+VulnTitan is lightweight WordPress security plugin that helps you detect known vulnerabilities, malware infections, and unauthorized file changes. It uses real-time threat data from the VulnTitan API to scan your plugins, themes, and WordPress core for critical issues. With easy-to-understand results, no bloat, and modern scanning logic, VulnTitan gives you the essential tools to secure your site — without slowing it down.
 
 == External services ==
 
@@ -68,6 +68,13 @@ The VulnTitan API provides up-to-date vulnerability data for plugins, themes, an
 No. The API connection is required for the plugin to function as intended. However, no personal data is collected or stored, and the API is subject to fair use limits to ensure consistent availability.
 
 == Changelog ==
+
+= v1.0.7 - 28 May, 2025 =
+* Minor changes.
+
+= v1.0.6 - 28 May, 2025 =
+* Improved description and tags.
+* Minor changes.
 
 = v1.0.5 - 19 May, 2025 =
 * Improved malware scanner to eliminate false-positive results.

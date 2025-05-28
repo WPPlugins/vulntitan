@@ -2,8 +2,8 @@
 /**
  * Plugin Name: VulnTitan
  * Plugin URI: https://vulntitan.com/vulntitan/
- * Description: Detect known security vulnerabilities in plugins, themes, and core files using real-time data from the VulnTitan API.
- * Version: 1.0.5
+ * Description: VulnTitan is lightweight WordPress security plugin that helps you detect known vulnerabilities, malware infections, and unauthorized file changes. It uses real-time threat data from the VulnTitan API to scan your plugins, themes, and WordPress core for critical issues. With easy-to-understand results, no bloat, and modern scanning logic, VulnTitan gives you the essential tools to secure your site — without slowing it down.
+ * Version: 1.0.7
  * Author: VulnTitan
  * Author URI: https://vulntitan.com
  * License: GPLv2 or later
@@ -29,7 +29,7 @@ use VulnTitan\Plugin;
 define('VULNTITAN_DEVELOPMENT', false);
 
 // Define plugin constants
-define('VULNTITAN_PLUGIN_VERSION', VULNTITAN_DEVELOPMENT ? uniqid() : '1.0.5');
+define('VULNTITAN_PLUGIN_VERSION', VULNTITAN_DEVELOPMENT ? uniqid() : '1.0.7');
 define('VULNTITAN_PLUGIN_BASENAME', plugin_basename(__FILE__));
 define('VULNTITAN_PLUGIN_DIR', untrailingslashit(plugin_dir_path(__FILE__)));
 define('VULNTITAN_PLUGIN_URL', untrailingslashit(plugins_url('', __FILE__)));

@@ -1,0 +1,3 @@
+/**
+ * VulnTitan Core JS
+ */
