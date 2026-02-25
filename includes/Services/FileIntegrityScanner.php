@@ -5,6 +5,7 @@ namespace VulnTitan\Services;
 use FilesystemIterator;
 use RecursiveIteratorIterator;
 use RecursiveDirectoryIterator;
+use RecursiveCallbackFilterIterator;
 
 class FileIntegrityScanner
 {
@@ -14,11 +15,12 @@ class FileIntegrityScanner
     protected array $scannedFiles = [];
 
     protected array $skipExtensions = [
-        'gif', 'png', 'jpg', 'svg', 'webp',
-        'log', 'zip', 'tar', 'gz', 'rar', '7z',
+        'gif', 'png', 'jpg', 'jpeg', 'jpe', 'jfif', 'pjpeg', 'pjp', 'svg', 'webp', 'bmp', 'ico', 'avif', 'tif', 'tiff', 'heic', 'heif',
+        'css', 'scss',
+        'log', 'queue', 'zip', 'tar', 'gz', 'rar', '7z',
         'map', 'json', 'md', 'txt', 'csv',
-        'lock', 'sqlite', 'db', 'ds_store', 'css',
-        'scss', 'woff', 'woff2', 'ttf', 'otf', 'eot',
+        'lock', 'sqlite', 'db', 'ds_store',
+        'woff', 'woff2', 'ttf', 'otf', 'eot',
     ];
     
     protected array $skipFolders = [
@@ -50,12 +52,20 @@ class FileIntegrityScanner
     public function loadCoreHashes(): void
     {
         $locale = get_locale();
+        $cacheKey = 'vulntitan_core_hashes_' . md5($this->wpVersion . '|' . $locale);
+        $cached = get_transient($cacheKey);
+        if (is_array($cached) && !empty($cached)) {
+            $this->coreHashes = $cached;
+            return;
+        }
+
         $response = wp_remote_get("https://api.wordpress.org/core/checksums/1.0/?version={$this->wpVersion}&locale={$locale}");
 
         if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
             $data = json_decode(wp_remote_retrieve_body($response), true);
             if (!empty($data['files'])) {
                 $this->coreHashes = $this->normalizeBaselinePaths($data['files']);
+                set_transient($cacheKey, $this->coreHashes, 6 * HOUR_IN_SECONDS);
             }
         }
     }
@@ -80,7 +90,10 @@ class FileIntegrityScanner
             ? $this->coreHashes[$normalizedPath]
             : ($this->baseline[$normalizedPath] ?? null);
 
-        $actualHash = sha1_file($absolutePath);
+        $actualHash = null;
+        if ($expectedHash) {
+            $actualHash = sha1_file($absolutePath);
+        }
 
         $status = match (true) {
             !$expectedHash => 'unexpected',
@@ -101,31 +114,160 @@ class FileIntegrityScanner
     {
         $files = [];
 
-        $directoryIterator = new \RecursiveDirectoryIterator(ABSPATH, \FilesystemIterator::SKIP_DOTS);
-        $iterator = new \RecursiveIteratorIterator($directoryIterator);
-
-        foreach ($iterator as $fileInfo) {
-            $filePath = $fileInfo->getPathname();
-
-            // Skip folders
-            foreach ($this->skipFolders as $folder) {
-                if (strpos($filePath, DIRECTORY_SEPARATOR . $folder . DIRECTORY_SEPARATOR) !== false) {
-                    continue 2; // skip to next file
-                }
-            }
-
-            // Skip file extensions
-            $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-            if (in_array($extension, $this->skipExtensions, true)) {
-                continue;
-            }
-
-            // Add relative path
-            $relativePath = ltrim(str_replace(ABSPATH, '', $filePath), '/\\');
+        foreach ($this->iterateFilePaths() as $relativePath) {
             $files[] = $relativePath;
         }
 
         return $files;
+    }
+
+    public function writeFileQueue(string $queueFile): int
+    {
+        $dir = dirname($queueFile);
+        if (!is_dir($dir)) {
+            wp_mkdir_p($dir);
+        }
+
+        $handle = fopen($queueFile, 'wb');
+        if (!$handle) {
+            return 0;
+        }
+
+        $count = 0;
+        foreach ($this->iterateQueuePaths(true) as $relativePath) {
+            fwrite($handle, $relativePath . "\n");
+            $count++;
+        }
+
+        fclose($handle);
+
+        return $count;
+    }
+
+    protected function iterateQueuePaths(bool $includeUnexpected): \Generator
+    {
+        $seen = [];
+
+        foreach (array_keys($this->coreHashes) as $path) {
+            if ($this->shouldSkipByExtension($path)) {
+                continue;
+            }
+            if (!isset($seen[$path])) {
+                $seen[$path] = true;
+                yield $path;
+            }
+        }
+
+        foreach (array_keys($this->baseline) as $path) {
+            if ($this->shouldSkipByExtension($path)) {
+                continue;
+            }
+            if (!isset($seen[$path])) {
+                $seen[$path] = true;
+                yield $path;
+            }
+        }
+
+        if (!$includeUnexpected) {
+            return;
+        }
+
+        foreach ($this->iterateContentFilePaths() as $path) {
+            if ($this->shouldSkipByExtension($path)) {
+                continue;
+            }
+            if (!isset($seen[$path])) {
+                $seen[$path] = true;
+                yield $path;
+            }
+        }
+    }
+
+    protected function iterateContentFilePaths(): \Generator
+    {
+        foreach ($this->getContentDirectories() as $dir) {
+            foreach ($this->iterateDirectoryFiles($dir) as $path) {
+                yield $path;
+            }
+        }
+    }
+
+    protected function getContentDirectories(): array
+    {
+        $dirs = [];
+
+        if (defined('WP_PLUGIN_DIR') && is_dir(WP_PLUGIN_DIR)) {
+            $dirs[] = WP_PLUGIN_DIR;
+        }
+
+        if (defined('WPMU_PLUGIN_DIR') && is_dir(WPMU_PLUGIN_DIR)) {
+            $dirs[] = WPMU_PLUGIN_DIR;
+        }
+
+        foreach (wp_get_themes() as $theme) {
+            $dir = $theme->get_stylesheet_directory();
+            if ($dir && is_dir($dir)) {
+                $dirs[] = $dir;
+            }
+        }
+
+        return array_values(array_unique($dirs));
+    }
+
+    protected function iterateDirectoryFiles(string $dir): \Generator
+    {
+        $directoryIterator = new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS);
+        $filter = new RecursiveCallbackFilterIterator(
+            $directoryIterator,
+            function ($current) {
+                if ($current->isDir()) {
+                    return !in_array($current->getFilename(), $this->skipFolders, true);
+                }
+                return true;
+            }
+        );
+        $iterator = new RecursiveIteratorIterator($filter);
+
+        foreach ($iterator as $fileInfo) {
+            if (!$fileInfo->isFile()) {
+                continue;
+            }
+
+            $filePath = $fileInfo->getPathname();
+            if ($this->shouldSkipByExtension($filePath)) {
+                continue;
+            }
+
+            yield $this->normalizePath($filePath);
+        }
+    }
+
+    protected function iterateFilePaths(): \Generator
+    {
+        $directoryIterator = new RecursiveDirectoryIterator(ABSPATH, FilesystemIterator::SKIP_DOTS);
+        $filter = new RecursiveCallbackFilterIterator(
+            $directoryIterator,
+            function ($current) {
+                if ($current->isDir()) {
+                    return !in_array($current->getFilename(), $this->skipFolders, true);
+                }
+                return true;
+            }
+        );
+        $iterator = new RecursiveIteratorIterator($filter);
+
+        foreach ($iterator as $fileInfo) {
+            if (!$fileInfo->isFile()) {
+                continue;
+            }
+
+            $filePath = $fileInfo->getPathname();
+            if ($this->shouldSkipByExtension($filePath)) {
+                continue;
+            }
+
+            yield $this->normalizePath($filePath);
+        }
     }
 
     protected function getAllFiles(string $dir): array
@@ -163,6 +305,13 @@ class FileIntegrityScanner
     protected function normalizePath(string $path): string
     {
         return ltrim(str_replace(['\\', '//'], '/', str_replace(realpath(ABSPATH), '', realpath($path) ?: $path)), '/');
+    }
+
+    protected function shouldSkipByExtension(string $path): bool
+    {
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        return $extension !== '' && in_array($extension, $this->skipExtensions, true);
     }
 
     protected function normalizeBaselinePaths(array $array): array

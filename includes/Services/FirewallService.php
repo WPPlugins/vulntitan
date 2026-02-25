@@ -1,0 +1,1100 @@
+<?php
+
+namespace VulnTitan\Services;
+
+class FirewallService
+{
+    protected const OPTION_SETTINGS = 'vulntitan_firewall_settings';
+    protected const OPTION_MU_STATUS = 'vulntitan_firewall_mu_status';
+    protected const OPTION_SCHEMA_VERSION = 'vulntitan_firewall_schema_version';
+    protected const MU_LOADER_FILENAME = 'vulntitan-firewall.php';
+    protected const DEFAULT_LOG_RETENTION_DAYS = 30;
+    protected const SCHEMA_VERSION = 2;
+    protected const BLOCKED_EVENT_TYPES = ['request_blocked', 'login_blocked', 'login_lockout'];
+
+    protected static bool $tableChecked = false;
+    protected static bool $tableReady = false;
+
+    public static function getDefaultSettings(): array
+    {
+        return [
+            'enabled' => 1,
+            'login_protection_enabled' => 1,
+            'waf_sqli_enabled' => 1,
+            'waf_command_injection_enabled' => 1,
+            'waf_whitelist_paths' => [],
+            'max_attempts' => 5,
+            'lockout_minutes' => 15,
+            'log_retention_days' => self::DEFAULT_LOG_RETENTION_DAYS,
+        ];
+    }
+
+    public static function getSettings(): array
+    {
+        $defaults = self::getDefaultSettings();
+        $stored = get_option(self::OPTION_SETTINGS, []);
+
+        if (!is_array($stored)) {
+            $stored = [];
+        }
+
+        return self::sanitizeSettings(array_merge($defaults, $stored));
+    }
+
+    public static function saveSettings(array $input): array
+    {
+        $current = self::getSettings();
+        $normalized = self::sanitizeSettings(array_merge($current, $input));
+
+        update_option(self::OPTION_SETTINGS, $normalized, false);
+
+        return $normalized;
+    }
+
+    public static function getTableName(): string
+    {
+        global $wpdb;
+
+        return $wpdb->prefix . 'vulntitan_firewall_logs';
+    }
+
+    public static function ensureTable(): bool
+    {
+        if (self::$tableChecked) {
+            return self::$tableReady;
+        }
+
+        self::$tableChecked = true;
+        $tableExists = self::tableExists();
+        $storedSchemaVersion = (int) get_option(self::OPTION_SCHEMA_VERSION, 0);
+        $hasRequiredColumns = $tableExists && self::hasRequiredSchemaColumns();
+        $needsSchemaSync = !$tableExists || !$hasRequiredColumns || $storedSchemaVersion < self::SCHEMA_VERSION;
+
+        if ($needsSchemaSync) {
+            self::$tableReady = self::createTable();
+        } else {
+            self::$tableReady = true;
+        }
+
+        if (self::$tableReady && $storedSchemaVersion !== self::SCHEMA_VERSION) {
+            update_option(self::OPTION_SCHEMA_VERSION, self::SCHEMA_VERSION, false);
+        }
+
+        return self::$tableReady;
+    }
+
+    public static function createTable(): bool
+    {
+        global $wpdb;
+
+        require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+        $tableName = self::getTableName();
+        $charsetCollate = $wpdb->get_charset_collate();
+
+        $sql = "CREATE TABLE {$tableName} (
+            id BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            event_uuid CHAR(36) NOT NULL DEFAULT '',
+            site_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            event_type VARCHAR(64) NOT NULL,
+            event_action VARCHAR(16) NOT NULL DEFAULT 'log',
+            event_source VARCHAR(64) NOT NULL DEFAULT '',
+            severity TINYINT(3) UNSIGNED NOT NULL DEFAULT 1,
+            blocked TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+            response_code SMALLINT(5) UNSIGNED NOT NULL DEFAULT 0,
+            ip_address VARCHAR(45) NOT NULL DEFAULT '',
+            ip_hash CHAR(64) NOT NULL DEFAULT '',
+            forwarded_for VARCHAR(255) NOT NULL DEFAULT '',
+            country_code CHAR(2) NOT NULL DEFAULT '',
+            username VARCHAR(191) NOT NULL DEFAULT '',
+            user_id BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+            session_id VARCHAR(128) NOT NULL DEFAULT '',
+            request_id VARCHAR(64) NOT NULL DEFAULT '',
+            request_method VARCHAR(16) NOT NULL DEFAULT '',
+            request_scheme VARCHAR(16) NOT NULL DEFAULT '',
+            request_host VARCHAR(191) NOT NULL DEFAULT '',
+            request_uri TEXT NULL,
+            request_path VARCHAR(191) NOT NULL DEFAULT '',
+            query_string TEXT NULL,
+            referer TEXT NULL,
+            user_agent TEXT NULL,
+            matched_pattern VARCHAR(255) NOT NULL DEFAULT '',
+            rule_id VARCHAR(128) NOT NULL DEFAULT '',
+            rule_group VARCHAR(128) NOT NULL DEFAULT '',
+            rule_version VARCHAR(64) NOT NULL DEFAULT '',
+            is_authenticated TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+            is_ajax TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+            is_rest TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+            is_xmlrpc TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+            is_wp_login TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+            reason VARCHAR(255) NOT NULL DEFAULT '',
+            details LONGTEXT NULL,
+            context_json LONGTEXT NULL,
+            created_at DATETIME NOT NULL,
+            PRIMARY KEY  (id),
+            KEY event_uuid (event_uuid),
+            KEY event_type (event_type),
+            KEY event_action (event_action),
+            KEY blocked_created_at (blocked, created_at),
+            KEY ip_address (ip_address),
+            KEY user_id (user_id),
+            KEY rule_id (rule_id),
+            KEY created_at (created_at)
+        ) {$charsetCollate};";
+
+        dbDelta($sql);
+
+        self::$tableReady = self::tableExists() && self::hasRequiredSchemaColumns();
+        self::$tableChecked = true;
+
+        if (self::$tableReady) {
+            update_option(self::OPTION_SCHEMA_VERSION, self::SCHEMA_VERSION, false);
+        }
+
+        return self::$tableReady;
+    }
+
+    public static function logEvent(string $eventType, array $data = []): void
+    {
+        if (!self::ensureTable()) {
+            return;
+        }
+
+        global $wpdb;
+
+        $server = is_array($_SERVER) ? $_SERVER : [];
+        $tableName = self::getTableName();
+        $normalizedType = self::sanitizeEventType($eventType);
+        $ipAddress = self::sanitizeIp((string)($data['ip_address'] ?? self::detectClientIp()));
+        $siteId = max(0, (int)($data['site_id'] ?? (function_exists('get_current_blog_id') ? get_current_blog_id() : 0)));
+        $userId = max(0, (int)($data['user_id'] ?? self::detectCurrentUserId()));
+        $username = sanitize_user((string)($data['username'] ?? self::detectCurrentUsername($userId)), true);
+        $requestUri = self::sanitizeRequestUri((string)($data['request_uri'] ?? ($server['REQUEST_URI'] ?? '')));
+        $requestPath = self::sanitizeRequestPath((string)($data['request_path'] ?? self::extractRequestPath($requestUri)));
+        $queryString = self::sanitizeRequestUri((string)($data['query_string'] ?? ($server['QUERY_STRING'] ?? self::extractQueryString($requestUri))));
+        $method = strtoupper(sanitize_text_field((string)($data['request_method'] ?? ($server['REQUEST_METHOD'] ?? ''))));
+        $eventAction = self::sanitizeEventAction((string)($data['event_action'] ?? self::inferEventAction($normalizedType)));
+        $blockedDefault = self::isBlockedEventType($normalizedType) || $eventAction === 'block';
+        $blocked = self::normalizeFlag($data['blocked'] ?? $blockedDefault);
+        $responseCode = self::sanitizeResponseCode($data['response_code'] ?? self::inferResponseCode($normalizedType, $blocked));
+        $severity = self::sanitizeSeverity($data['severity'] ?? self::inferSeverity($normalizedType));
+        $reason = self::sanitizeShortText((string)($data['reason'] ?? ''), 255);
+        $detailsRaw = $data['details'] ?? [];
+        $contextRaw = $data['context'] ?? [];
+
+        if (!is_array($contextRaw)) {
+            $contextRaw = ['value' => (string) $contextRaw];
+        }
+
+        if (!is_array($detailsRaw)) {
+            $detailsRaw = ['value' => (string) $detailsRaw];
+        }
+
+        $details = wp_json_encode($detailsRaw, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $context = wp_json_encode($contextRaw, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+        $eventUuid = self::sanitizeUuid((string)($data['event_uuid'] ?? self::generateEventUuid()));
+        $eventSource = self::sanitizeEventType((string)($data['event_source'] ?? 'firewall'));
+        $requestScheme = self::sanitizeRequestScheme((string)($data['request_scheme'] ?? self::detectRequestScheme($server)));
+        $requestHost = self::sanitizeRequestHost((string)($data['request_host'] ?? self::detectRequestHost($server)));
+        $forwardedFor = self::sanitizeForwardedFor((string)($data['forwarded_for'] ?? ($server['HTTP_X_FORWARDED_FOR'] ?? '')));
+        $countryCode = self::sanitizeCountryCode((string)($data['country_code'] ?? self::detectCountryCode($server)));
+        $sessionId = self::sanitizeShortText((string)($data['session_id'] ?? self::detectSessionId()), 128);
+        $requestId = self::sanitizeRequestId((string)($data['request_id'] ?? self::detectRequestId($server)));
+        $referer = self::sanitizeRequestUri((string)($data['referer'] ?? ($server['HTTP_REFERER'] ?? '')));
+        $userAgent = self::sanitizeRequestUri((string)($data['user_agent'] ?? ($server['HTTP_USER_AGENT'] ?? '')));
+        $matchedPattern = self::sanitizeShortText((string)($data['matched_pattern'] ?? ''), 255);
+        $ruleId = self::sanitizeShortText((string)($data['rule_id'] ?? ''), 128);
+        $ruleGroup = self::sanitizeShortText((string)($data['rule_group'] ?? ''), 128);
+        $ruleVersion = self::sanitizeShortText((string)($data['rule_version'] ?? ''), 64);
+        $isAuthenticated = self::normalizeFlag($data['is_authenticated'] ?? self::isLoggedIn());
+        $isAjax = self::normalizeFlag($data['is_ajax'] ?? self::detectIsAjaxRequest($server));
+        $isRest = self::normalizeFlag($data['is_rest'] ?? self::detectIsRestRequest($requestPath));
+        $isXmlrpc = self::normalizeFlag($data['is_xmlrpc'] ?? self::detectIsXmlRpcRequest($requestPath));
+        $isWpLogin = self::normalizeFlag($data['is_wp_login'] ?? self::detectIsWpLoginRequest($requestPath));
+        $createdAt = self::sanitizeMysqlDatetime((string)($data['created_at'] ?? gmdate('Y-m-d H:i:s')));
+
+        $wpdb->insert(
+            $tableName,
+            [
+                'event_uuid' => $eventUuid,
+                'site_id' => $siteId,
+                'event_type' => $normalizedType,
+                'event_action' => $eventAction,
+                'event_source' => $eventSource,
+                'severity' => $severity,
+                'blocked' => $blocked,
+                'response_code' => $responseCode,
+                'ip_address' => $ipAddress,
+                'ip_hash' => self::buildIpHash($ipAddress),
+                'forwarded_for' => $forwardedFor,
+                'country_code' => $countryCode,
+                'username' => $username,
+                'user_id' => $userId,
+                'session_id' => $sessionId,
+                'request_id' => $requestId,
+                'request_method' => substr($method, 0, 16),
+                'request_scheme' => $requestScheme,
+                'request_host' => $requestHost,
+                'request_uri' => $requestUri,
+                'request_path' => $requestPath,
+                'query_string' => $queryString,
+                'referer' => $referer,
+                'user_agent' => $userAgent,
+                'matched_pattern' => $matchedPattern,
+                'rule_id' => $ruleId,
+                'rule_group' => $ruleGroup,
+                'rule_version' => $ruleVersion,
+                'is_authenticated' => $isAuthenticated,
+                'is_ajax' => $isAjax,
+                'is_rest' => $isRest,
+                'is_xmlrpc' => $isXmlrpc,
+                'is_wp_login' => $isWpLogin,
+                'reason' => $reason,
+                'details' => $details ?: '',
+                'context_json' => $context ?: '',
+                'created_at' => $createdAt,
+            ]
+        );
+    }
+
+    public static function getSummary(int $hours = 24): array
+    {
+        if (!self::ensureTable()) {
+            return [
+                'window_hours' => max(1, $hours),
+                'total' => 0,
+                'blocked' => 0,
+                'login_failed' => 0,
+                'lockouts' => 0,
+            ];
+        }
+
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $windowHours = max(1, $hours);
+        $since = gmdate('Y-m-d H:i:s', time() - ($windowHours * HOUR_IN_SECONDS));
+
+        $total = (int) $wpdb->get_var(
+            $wpdb->prepare("SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s", $since)
+        );
+
+        $blocked = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s AND (blocked = 1 OR event_type IN ('request_blocked', 'login_blocked', 'login_lockout'))",
+                $since
+            )
+        );
+
+        $loginFailed = (int) $wpdb->get_var(
+            $wpdb->prepare("SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s AND event_type = 'login_failed'", $since)
+        );
+
+        $lockouts = (int) $wpdb->get_var(
+            $wpdb->prepare("SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s AND event_type = 'login_lockout'", $since)
+        );
+
+        return [
+            'window_hours' => $windowHours,
+            'total' => $total,
+            'blocked' => $blocked,
+            'login_failed' => $loginFailed,
+            'lockouts' => $lockouts,
+        ];
+    }
+
+    public static function getRecentLogs(int $limit = 80): array
+    {
+        if (!self::ensureTable()) {
+            return [];
+        }
+
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $safeLimit = max(1, min(200, $limit));
+
+        $rows = $wpdb->get_results(
+            "SELECT id, event_uuid, event_type, event_action, event_source, severity, blocked, response_code,
+                    ip_address, username, user_id, request_method, request_host, request_uri, request_path,
+                    matched_pattern, rule_id, rule_group, reason, details, context_json, created_at
+             FROM {$tableName}
+             ORDER BY id DESC
+             LIMIT {$safeLimit}",
+            ARRAY_A
+        );
+
+        if (!is_array($rows)) {
+            return [];
+        }
+
+        foreach ($rows as &$row) {
+            $row['details'] = self::decodeDetails((string)($row['details'] ?? ''));
+            $row['context'] = self::decodeDetails((string)($row['context_json'] ?? ''));
+            unset($row['context_json']);
+            $row['created_at_local'] = self::toLocalDate((string)($row['created_at'] ?? ''));
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    public static function clearLogs(): int
+    {
+        if (!self::ensureTable()) {
+            return 0;
+        }
+
+        global $wpdb;
+        $tableName = self::getTableName();
+
+        $deleted = $wpdb->query("DELETE FROM {$tableName}");
+
+        return $deleted === false ? 0 : (int) $deleted;
+    }
+
+    public static function cleanupOldLogs(?int $days = null): int
+    {
+        if (!self::ensureTable()) {
+            return 0;
+        }
+
+        global $wpdb;
+
+        $settings = self::getSettings();
+        $retentionDays = $days ?? (int)($settings['log_retention_days'] ?? self::DEFAULT_LOG_RETENTION_DAYS);
+        $retentionDays = max(1, min(365, $retentionDays));
+        $threshold = gmdate('Y-m-d H:i:s', time() - ($retentionDays * DAY_IN_SECONDS));
+        $tableName = self::getTableName();
+
+        $deleted = $wpdb->query(
+            $wpdb->prepare("DELETE FROM {$tableName} WHERE created_at < %s", $threshold)
+        );
+
+        return $deleted === false ? 0 : (int) $deleted;
+    }
+
+    public static function detectClientIp(): string
+    {
+        $candidates = [];
+        $server = $_SERVER;
+
+        if (!empty($server['HTTP_CF_CONNECTING_IP'])) {
+            $candidates[] = (string) $server['HTTP_CF_CONNECTING_IP'];
+        }
+
+        if (!empty($server['HTTP_X_FORWARDED_FOR'])) {
+            $forwarded = explode(',', (string) $server['HTTP_X_FORWARDED_FOR']);
+            foreach ($forwarded as $item) {
+                $candidates[] = trim($item);
+            }
+        }
+
+        if (!empty($server['HTTP_X_REAL_IP'])) {
+            $candidates[] = (string) $server['HTTP_X_REAL_IP'];
+        }
+
+        if (!empty($server['REMOTE_ADDR'])) {
+            $candidates[] = (string) $server['REMOTE_ADDR'];
+        }
+
+        foreach ($candidates as $candidate) {
+            $candidate = trim($candidate);
+            if ($candidate === '') {
+                continue;
+            }
+
+            if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+                return self::sanitizeIp($candidate);
+            }
+        }
+
+        return '';
+    }
+
+    public static function installMuLoader(): array
+    {
+        $result = [
+            'success' => false,
+            'path' => '',
+            'error' => '',
+        ];
+
+        $loaderPath = self::getMuLoaderPath();
+        if ($loaderPath === '') {
+            $result['error'] = 'WPMU plugin directory is not available.';
+            self::storeMuStatus($result);
+            return $result;
+        }
+
+        $loaderDir = dirname($loaderPath);
+        if (!is_dir($loaderDir) && !wp_mkdir_p($loaderDir)) {
+            $result['error'] = 'Unable to create MU plugin directory.';
+            $result['path'] = $loaderPath;
+            self::storeMuStatus($result);
+            return $result;
+        }
+
+        if (!is_writable($loaderDir)) {
+            $result['error'] = 'MU plugin directory is not writable.';
+            $result['path'] = $loaderPath;
+            self::storeMuStatus($result);
+            return $result;
+        }
+
+        $content = self::buildMuLoaderContent();
+        $shouldWrite = true;
+
+        if (file_exists($loaderPath)) {
+            $existing = file_get_contents($loaderPath);
+            if (is_string($existing) && hash_equals(sha1($existing), sha1($content))) {
+                $shouldWrite = false;
+            }
+        }
+
+        if ($shouldWrite) {
+            $written = file_put_contents($loaderPath, $content, LOCK_EX);
+            if ($written === false) {
+                $result['error'] = 'Unable to write MU loader file.';
+                $result['path'] = $loaderPath;
+                self::storeMuStatus($result);
+                return $result;
+            }
+        }
+
+        $result['success'] = true;
+        $result['path'] = $loaderPath;
+        $result['error'] = '';
+        self::storeMuStatus($result);
+
+        return $result;
+    }
+
+    public static function removeMuLoader(): void
+    {
+        $loaderPath = self::getMuLoaderPath();
+        if ($loaderPath !== '' && file_exists($loaderPath)) {
+            @unlink($loaderPath);
+        }
+
+        update_option(self::OPTION_MU_STATUS, [
+            'success' => false,
+            'path' => $loaderPath,
+            'error' => '',
+            'updated_at' => current_time('mysql'),
+        ], false);
+    }
+
+    public static function getMuLoaderStatus(): array
+    {
+        $stored = get_option(self::OPTION_MU_STATUS, []);
+        if (!is_array($stored)) {
+            $stored = [];
+        }
+
+        $loaderPath = self::getMuLoaderPath();
+        $runtimePath = defined('VULNTITAN_PLUGIN_DIR')
+            ? VULNTITAN_PLUGIN_DIR . '/includes/MuFirewall/Runtime.php'
+            : '';
+
+        return [
+            'installed' => $loaderPath !== '' && file_exists($loaderPath),
+            'path' => $loaderPath,
+            'dir_writable' => $loaderPath !== '' && is_writable(dirname($loaderPath)),
+            'runtime_exists' => $runtimePath !== '' && file_exists($runtimePath),
+            'last_update' => (string)($stored['updated_at'] ?? ''),
+            'error' => (string)($stored['error'] ?? ''),
+        ];
+    }
+
+    protected static function tableExists(): bool
+    {
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $like = $wpdb->esc_like($tableName);
+        $exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $like));
+
+        return is_string($exists) && $exists === $tableName;
+    }
+
+    protected static function tableHasColumn(string $columnName): bool
+    {
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $safeColumn = preg_replace('/[^a-z0-9_]/i', '', $columnName);
+
+        if (!is_string($safeColumn) || $safeColumn === '') {
+            return false;
+        }
+
+        $result = $wpdb->get_var(
+            $wpdb->prepare("SHOW COLUMNS FROM `{$tableName}` LIKE %s", $safeColumn)
+        );
+
+        return is_string($result) && $result === $safeColumn;
+    }
+
+    protected static function hasRequiredSchemaColumns(): bool
+    {
+        return self::tableHasColumn('event_action')
+            && self::tableHasColumn('blocked')
+            && self::tableHasColumn('context_json');
+    }
+
+    protected static function sanitizeSettings(array $settings): array
+    {
+        $defaults = self::getDefaultSettings();
+        $wafWhitelistPaths = self::sanitizeWhitelistPaths($settings['waf_whitelist_paths'] ?? $defaults['waf_whitelist_paths']);
+
+        return [
+            'enabled' => !empty($settings['enabled']) ? 1 : 0,
+            'login_protection_enabled' => !empty($settings['login_protection_enabled']) ? 1 : 0,
+            'waf_sqli_enabled' => !empty($settings['waf_sqli_enabled']) ? 1 : 0,
+            'waf_command_injection_enabled' => !empty($settings['waf_command_injection_enabled']) ? 1 : 0,
+            'waf_whitelist_paths' => $wafWhitelistPaths,
+            'max_attempts' => max(2, min(20, (int)($settings['max_attempts'] ?? $defaults['max_attempts']))),
+            'lockout_minutes' => max(5, min(240, (int)($settings['lockout_minutes'] ?? $defaults['lockout_minutes']))),
+            'log_retention_days' => max(1, min(365, (int)($settings['log_retention_days'] ?? $defaults['log_retention_days']))),
+        ];
+    }
+
+    protected static function sanitizeWhitelistPaths($input): array
+    {
+        $items = [];
+
+        if (is_string($input)) {
+            $items = preg_split('/\r\n|\r|\n|,/', $input) ?: [];
+        } elseif (is_array($input)) {
+            $items = $input;
+        } elseif (is_scalar($input)) {
+            $items = [(string) $input];
+        }
+
+        $normalized = [];
+
+        foreach ($items as $item) {
+            if (!is_scalar($item)) {
+                continue;
+            }
+
+            $value = (string) $item;
+            $value = preg_replace('/[\x00-\x1F\x7F]/u', '', $value);
+            $value = trim((string) $value);
+
+            if ($value === '') {
+                continue;
+            }
+
+            $value = substr($value, 0, 190);
+            $normalized[$value] = true;
+
+            if (count($normalized) >= 80) {
+                break;
+            }
+        }
+
+        return array_keys($normalized);
+    }
+
+    protected static function sanitizeEventType(string $eventType): string
+    {
+        $normalized = strtolower(trim($eventType));
+        $normalized = preg_replace('/[^a-z0-9_\-]/', '', $normalized);
+
+        return $normalized !== '' ? substr($normalized, 0, 64) : 'unknown';
+    }
+
+    protected static function sanitizeEventAction(string $eventAction): string
+    {
+        $normalized = strtolower(trim($eventAction));
+        $normalized = preg_replace('/[^a-z0-9_\-]/', '', $normalized);
+
+        if ($normalized === '') {
+            return 'log';
+        }
+
+        if (!in_array($normalized, ['allow', 'block', 'challenge', 'log'], true)) {
+            return 'log';
+        }
+
+        return substr($normalized, 0, 16);
+    }
+
+    protected static function sanitizeRequestUri(string $uri): string
+    {
+        $uri = trim($uri);
+        if ($uri === '') {
+            return '';
+        }
+
+        return substr($uri, 0, 1900);
+    }
+
+    protected static function sanitizeRequestPath(string $path): string
+    {
+        $path = trim($path);
+        if ($path === '') {
+            return '';
+        }
+
+        if (strpos($path, '/') !== 0) {
+            $path = '/' . ltrim($path, '/');
+        }
+
+        return substr($path, 0, 191);
+    }
+
+    protected static function sanitizeRequestScheme(string $scheme): string
+    {
+        $scheme = strtolower(trim($scheme));
+        $scheme = preg_replace('/[^a-z0-9\+\.\-]/', '', $scheme);
+
+        if ($scheme === '') {
+            return 'http';
+        }
+
+        return substr($scheme, 0, 16);
+    }
+
+    protected static function sanitizeRequestHost(string $host): string
+    {
+        $host = strtolower(trim($host));
+        if ($host === '') {
+            return '';
+        }
+
+        $host = preg_replace('/:\d+$/', '', $host);
+        $host = preg_replace('/[^a-z0-9\.\-\[\]:]/', '', $host);
+
+        return substr((string) $host, 0, 191);
+    }
+
+    protected static function sanitizeForwardedFor(string $forwardedFor): string
+    {
+        $forwardedFor = trim($forwardedFor);
+        if ($forwardedFor === '') {
+            return '';
+        }
+
+        $parts = explode(',', $forwardedFor);
+        $sanitized = [];
+
+        foreach ($parts as $part) {
+            $ip = self::sanitizeIp((string) $part);
+            if ($ip === '') {
+                continue;
+            }
+            $sanitized[] = $ip;
+        }
+
+        if (!$sanitized) {
+            return '';
+        }
+
+        return substr(implode(',', $sanitized), 0, 255);
+    }
+
+    protected static function sanitizeCountryCode(string $countryCode): string
+    {
+        $countryCode = strtoupper(trim($countryCode));
+        $countryCode = preg_replace('/[^A-Z]/', '', $countryCode);
+
+        if ($countryCode === '') {
+            return '';
+        }
+
+        return substr($countryCode, 0, 2);
+    }
+
+    protected static function sanitizeRequestId(string $requestId): string
+    {
+        $requestId = trim($requestId);
+        if ($requestId === '') {
+            return '';
+        }
+
+        $requestId = preg_replace('/[^a-zA-Z0-9\:\._\-]/', '', $requestId);
+
+        return substr((string) $requestId, 0, 64);
+    }
+
+    protected static function sanitizeShortText(string $value, int $maxLength = 255): string
+    {
+        $value = sanitize_text_field($value);
+
+        return substr($value, 0, max(1, $maxLength));
+    }
+
+    protected static function sanitizeUuid(string $uuid): string
+    {
+        $uuid = strtolower(trim($uuid));
+        $uuid = preg_replace('/[^a-f0-9\-]/', '', $uuid);
+
+        if ($uuid === '') {
+            return self::generateEventUuid();
+        }
+
+        return substr((string) $uuid, 0, 36);
+    }
+
+    protected static function sanitizeSeverity($severity): int
+    {
+        $level = (int) $severity;
+
+        return max(1, min(5, $level));
+    }
+
+    protected static function sanitizeResponseCode($responseCode): int
+    {
+        $code = (int) $responseCode;
+        if ($code < 0 || $code > 599) {
+            return 0;
+        }
+
+        return $code;
+    }
+
+    protected static function sanitizeMysqlDatetime(string $dateTime): string
+    {
+        if ($dateTime === '') {
+            return gmdate('Y-m-d H:i:s');
+        }
+
+        if (!preg_match('/^\d{4}\-\d{2}\-\d{2}\s\d{2}\:\d{2}\:\d{2}$/', $dateTime)) {
+            return gmdate('Y-m-d H:i:s');
+        }
+
+        return $dateTime;
+    }
+
+    protected static function sanitizeIp(string $ip): string
+    {
+        $ip = trim($ip);
+        if ($ip === '' || !filter_var($ip, FILTER_VALIDATE_IP)) {
+            return '';
+        }
+
+        return $ip;
+    }
+
+    protected static function extractRequestPath(string $requestUri): string
+    {
+        if ($requestUri === '') {
+            return '';
+        }
+
+        $path = parse_url($requestUri, PHP_URL_PATH);
+        if (!is_string($path)) {
+            return '';
+        }
+
+        return $path;
+    }
+
+    protected static function extractQueryString(string $requestUri): string
+    {
+        if ($requestUri === '') {
+            return '';
+        }
+
+        $query = parse_url($requestUri, PHP_URL_QUERY);
+        if (!is_string($query)) {
+            return '';
+        }
+
+        return $query;
+    }
+
+    protected static function inferEventAction(string $eventType): string
+    {
+        if (self::isBlockedEventType($eventType)) {
+            return 'block';
+        }
+
+        if ($eventType === 'login_recovered') {
+            return 'allow';
+        }
+
+        return 'log';
+    }
+
+    protected static function inferSeverity(string $eventType): int
+    {
+        switch ($eventType) {
+            case 'request_blocked':
+            case 'login_lockout':
+                return 4;
+            case 'login_blocked':
+            case 'login_failed':
+                return 3;
+            case 'login_recovered':
+                return 1;
+            default:
+                return 2;
+        }
+    }
+
+    protected static function inferResponseCode(string $eventType, int $blocked): int
+    {
+        if ($eventType === 'request_blocked') {
+            return 403;
+        }
+
+        if ($eventType === 'login_blocked' || $eventType === 'login_lockout') {
+            return 429;
+        }
+
+        if ($blocked === 1) {
+            return 403;
+        }
+
+        return 0;
+    }
+
+    protected static function isBlockedEventType(string $eventType): bool
+    {
+        return in_array($eventType, self::BLOCKED_EVENT_TYPES, true);
+    }
+
+    protected static function normalizeFlag($value): int
+    {
+        return !empty($value) ? 1 : 0;
+    }
+
+    protected static function isLoggedIn(): bool
+    {
+        return function_exists('is_user_logged_in') && is_user_logged_in();
+    }
+
+    protected static function detectCurrentUserId(): int
+    {
+        if (!function_exists('get_current_user_id')) {
+            return 0;
+        }
+
+        return max(0, (int) get_current_user_id());
+    }
+
+    protected static function detectCurrentUsername(int $userId): string
+    {
+        if ($userId <= 0) {
+            return '';
+        }
+
+        if (function_exists('get_userdata')) {
+            $userData = get_userdata($userId);
+            if (is_object($userData) && isset($userData->user_login)) {
+                return (string) $userData->user_login;
+            }
+        }
+
+        if (!function_exists('wp_get_current_user')) {
+            return '';
+        }
+
+        $user = wp_get_current_user();
+        if (!is_object($user) || !isset($user->user_login)) {
+            return '';
+        }
+
+        return (string) $user->user_login;
+    }
+
+    protected static function detectRequestScheme(array $server): string
+    {
+        if (function_exists('is_ssl') && is_ssl()) {
+            return 'https';
+        }
+
+        $https = strtolower((string)($server['HTTPS'] ?? ''));
+        if ($https !== '' && $https !== 'off' && $https !== '0') {
+            return 'https';
+        }
+
+        $port = (string)($server['SERVER_PORT'] ?? '');
+        if ($port === '443') {
+            return 'https';
+        }
+
+        return 'http';
+    }
+
+    protected static function detectRequestHost(array $server): string
+    {
+        if (!empty($server['HTTP_HOST'])) {
+            return (string) $server['HTTP_HOST'];
+        }
+
+        if (!empty($server['SERVER_NAME'])) {
+            return (string) $server['SERVER_NAME'];
+        }
+
+        return '';
+    }
+
+    protected static function detectRequestId(array $server): string
+    {
+        $keys = [
+            'HTTP_X_REQUEST_ID',
+            'HTTP_X_CORRELATION_ID',
+            'HTTP_CF_RAY',
+        ];
+
+        foreach ($keys as $key) {
+            if (!empty($server[$key])) {
+                return (string) $server[$key];
+            }
+        }
+
+        return '';
+    }
+
+    protected static function detectCountryCode(array $server): string
+    {
+        if (!empty($server['HTTP_CF_IPCOUNTRY'])) {
+            return (string) $server['HTTP_CF_IPCOUNTRY'];
+        }
+
+        if (!empty($server['GEOIP_COUNTRY_CODE'])) {
+            return (string) $server['GEOIP_COUNTRY_CODE'];
+        }
+
+        return '';
+    }
+
+    protected static function detectSessionId(): string
+    {
+        if (!function_exists('session_status') || !function_exists('session_id')) {
+            return '';
+        }
+
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            return '';
+        }
+
+        return (string) session_id();
+    }
+
+    protected static function detectIsAjaxRequest(array $server): bool
+    {
+        if (function_exists('wp_doing_ajax') && wp_doing_ajax()) {
+            return true;
+        }
+
+        $header = strtolower((string)($server['HTTP_X_REQUESTED_WITH'] ?? ''));
+
+        return $header === 'xmlhttprequest';
+    }
+
+    protected static function detectIsRestRequest(string $requestPath): bool
+    {
+        if (defined('REST_REQUEST') && REST_REQUEST) {
+            return true;
+        }
+
+        return strpos($requestPath, '/wp-json') === 0;
+    }
+
+    protected static function detectIsXmlRpcRequest(string $requestPath): bool
+    {
+        return $requestPath === '/xmlrpc.php' || strpos($requestPath, '/xmlrpc.php') === 0;
+    }
+
+    protected static function detectIsWpLoginRequest(string $requestPath): bool
+    {
+        return $requestPath === '/wp-login.php' || strpos($requestPath, '/wp-login.php') === 0;
+    }
+
+    protected static function generateEventUuid(): string
+    {
+        if (function_exists('wp_generate_uuid4')) {
+            return (string) wp_generate_uuid4();
+        }
+
+        $random = uniqid('evt_', true);
+
+        return substr(md5($random), 0, 8)
+            . '-' . substr(md5($random), 8, 4)
+            . '-' . substr(md5($random), 12, 4)
+            . '-' . substr(md5($random), 16, 4)
+            . '-' . substr(md5($random), 20, 12);
+    }
+
+    protected static function buildIpHash(string $ipAddress): string
+    {
+        if ($ipAddress === '') {
+            return '';
+        }
+
+        $salt = function_exists('wp_salt') ? (string) wp_salt('auth') : '';
+
+        return hash('sha256', $ipAddress . '|' . $salt);
+    }
+
+    protected static function decodeDetails(string $details): array
+    {
+        if ($details === '') {
+            return [];
+        }
+
+        $decoded = json_decode($details, true);
+        if (!is_array($decoded)) {
+            return [];
+        }
+
+        return $decoded;
+    }
+
+    protected static function toLocalDate(string $gmtDate): string
+    {
+        if ($gmtDate === '') {
+            return '';
+        }
+
+        return get_date_from_gmt($gmtDate, 'Y-m-d H:i:s');
+    }
+
+    protected static function getMuLoaderPath(): string
+    {
+        if (!defined('WPMU_PLUGIN_DIR')) {
+            return '';
+        }
+
+        return untrailingslashit(WPMU_PLUGIN_DIR) . '/' . self::MU_LOADER_FILENAME;
+    }
+
+    protected static function buildMuLoaderContent(): string
+    {
+        $runtimePath = defined('VULNTITAN_PLUGIN_DIR')
+            ? str_replace('\\', '/', VULNTITAN_PLUGIN_DIR . '/includes/MuFirewall/Runtime.php')
+            : '';
+        $exportedRuntimePath = var_export($runtimePath, true);
+
+        return "<?php\n"
+            . "/**\n"
+            . " * Plugin Name: VulnTitan Firewall (MU Loader)\n"
+            . " * Description: Auto-generated loader for VulnTitan firewall runtime.\n"
+            . " */\n\n"
+            . "defined('ABSPATH') || exit;\n\n"
+            . "\$runtimeFile = {$exportedRuntimePath};\n"
+            . "if (is_string(\$runtimeFile) && \$runtimeFile !== '' && file_exists(\$runtimeFile)) {\n"
+            . "    require_once \$runtimeFile;\n"
+            . "    if (class_exists('\\\\VulnTitan\\\\MuFirewall\\\\Runtime')) {\n"
+            . "        \\VulnTitan\\MuFirewall\\Runtime::boot();\n"
+            . "    }\n"
+            . "}\n";
+    }
+
+    protected static function storeMuStatus(array $status): void
+    {
+        update_option(self::OPTION_MU_STATUS, [
+            'success' => !empty($status['success']),
+            'path' => (string)($status['path'] ?? ''),
+            'error' => (string)($status['error'] ?? ''),
+            'updated_at' => current_time('mysql'),
+        ], false);
+    }
+}

@@ -19,9 +19,9 @@ class TemplateParts
                     class="<?php echo self::get_current_screen()->id === 'toplevel_page_vulntitan' ? 'active' : ''; ?>">
                     <?php esc_html_e('Dashboard', 'vulntitan'); ?>
                 </a>
-
-                <a href="https://vulntitan.com/vulntitan-pro/?utm_source=vulntitan-dashboard&utm_medium=wp-admin&utm_campaign=upgrade-to-pro" target="_blank" rel="noopener noreferrer">
-                    <?php esc_html_e('Upgrade to PRO', 'vulntitan'); ?>
+                <a href="<?php echo esc_url( admin_url('admin.php?page=vulntitan-firewall') ); ?>"
+                    class="<?php echo self::get_current_screen()->id === 'vulntitan_page_vulntitan-firewall' ? 'active' : ''; ?>">
+                    <?php esc_html_e('Firewall', 'vulntitan'); ?>
                 </a>
             </nav>
         </div>
@@ -32,25 +32,11 @@ class TemplateParts
     { ?>
         <!-- Right Sidebar -->
         <aside class="vulntitan-sidebar">
-            <h3>🚀 Upgrade to PRO</h3>
-            <ul class="vultitan-list">
-                <li>🔄 Scheduled automatic scans</li>
-                <li>📬 Email notifications with scan PDF reports</li>
-                <li>🧪 Advanced malware and integrity scanners</li>
-                <li>📊 Detailed PDF reports for audits</li>
-                <li>📞 Priority support with faster response times</li>
-            </ul>
-            <a href="https://vulntitan.com/vulntitan-pro/?utm_source=vulntitan-dashboard&utm_medium=sidebar&utm_campaign=upgrade" target="_blank" class="vultitan-btn-primary" rel="noopener noreferrer">
-                ⭐ <?php esc_html_e('Upgrade to PRO', 'vulntitan'); ?>
-            </a>
-
-            <hr style="margin: 1.5rem 0; border-color: #20252F;">
-
             <h3>📬 Need Help?</h3>
             <p class="text-sm">
-                <?php esc_html_e('Priority support is available to Pro users.', 'vulntitan'); ?>
+                <?php esc_html_e('Need help with scan results or security hardening? Contact our support team.', 'vulntitan'); ?>
             </p>
-            <a href="https://vulntitan.com/support" target="_blank" class="vultitan-btn-small" rel="noopener noreferrer">🛠 <?php esc_html_e('Contact Support', 'vulntitan'); ?></a>
+            <a href="https://vulntitan.com/contact" target="_blank" class="vultitan-btn-small" rel="noopener noreferrer">🛠 <?php esc_html_e('Contact Support', 'vulntitan'); ?></a>
         </aside>
     <?php
     }

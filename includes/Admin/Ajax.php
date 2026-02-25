@@ -6,6 +6,8 @@ use Throwable;
 use VulnTitan\Services\MalwareScanner;
 use VulnTitan\Services\VulnerabilityScanner;
 use VulnTitan\Services\FileIntegrityScanner;
+use VulnTitan\Services\BaselineBuilder;
+use VulnTitan\Services\FirewallService;
 
 class Ajax
 {
@@ -15,14 +17,85 @@ class Ajax
         add_action('wp_ajax_vulntitan_malware_scan_init', [$this, 'malwareScanInit']);
         add_action('wp_ajax_vulntitan_malware_scan_file', [$this, 'malwareScanFile']);
         add_action('wp_ajax_vulntitan_malware_scan_batch', [$this, 'malwareScanBatch']);
+        add_action('wp_ajax_vulntitan_malware_fix_finding', [$this, 'malwareFixFinding']);
         add_action('wp_ajax_vulntitan_integrity_scan_init', [$this, 'integrityScanInit']);
         add_action('wp_ajax_vulntitan_integrity_scan_file', [$this, 'integrityScanFile']);
         add_action('wp_ajax_vulntitan_integrity_scan_batch', [$this, 'integrityScanBatch']);
+        add_action('wp_ajax_vulntitan_firewall_get_data', [$this, 'firewallGetData']);
+        add_action('wp_ajax_vulntitan_firewall_save_settings', [$this, 'firewallSaveSettings']);
+        add_action('wp_ajax_vulntitan_firewall_clear_logs', [$this, 'firewallClearLogs']);
     }
 
     public function vulnerabilityScan(): void
     {
         (new VulnerabilityScanner())->runScan();
+    }
+
+    public function firewallGetData(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        FirewallService::ensureTable();
+
+        wp_send_json_success([
+            'settings' => FirewallService::getSettings(),
+            'summary' => FirewallService::getSummary(24),
+            'logs' => FirewallService::getRecentLogs(80),
+            'mu_loader' => FirewallService::getMuLoaderStatus(),
+        ]);
+    }
+
+    public function firewallSaveSettings(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $input = [
+            'enabled' => isset($_POST['enabled']) ? (int) wp_unslash($_POST['enabled']) : 1,
+            'login_protection_enabled' => isset($_POST['login_protection_enabled']) ? (int) wp_unslash($_POST['login_protection_enabled']) : 1,
+            'waf_sqli_enabled' => isset($_POST['waf_sqli_enabled']) ? (int) wp_unslash($_POST['waf_sqli_enabled']) : 1,
+            'waf_command_injection_enabled' => isset($_POST['waf_command_injection_enabled']) ? (int) wp_unslash($_POST['waf_command_injection_enabled']) : 1,
+            'waf_whitelist_paths' => isset($_POST['waf_whitelist_paths']) ? (string) wp_unslash($_POST['waf_whitelist_paths']) : '',
+            'max_attempts' => isset($_POST['max_attempts']) ? (int) wp_unslash($_POST['max_attempts']) : 5,
+            'lockout_minutes' => isset($_POST['lockout_minutes']) ? (int) wp_unslash($_POST['lockout_minutes']) : 15,
+            'log_retention_days' => isset($_POST['log_retention_days']) ? (int) wp_unslash($_POST['log_retention_days']) : 30,
+        ];
+
+        $settings = FirewallService::saveSettings($input);
+        $muLoaderResult = FirewallService::installMuLoader();
+
+        wp_send_json_success([
+            'settings' => $settings,
+            'summary' => FirewallService::getSummary(24),
+            'logs' => FirewallService::getRecentLogs(80),
+            'mu_loader' => FirewallService::getMuLoaderStatus(),
+            'mu_loader_install' => $muLoaderResult,
+        ]);
+    }
+
+    public function firewallClearLogs(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        FirewallService::ensureTable();
+        $deleted = FirewallService::clearLogs();
+
+        wp_send_json_success([
+            'deleted' => $deleted,
+            'summary' => FirewallService::getSummary(24),
+            'logs' => FirewallService::getRecentLogs(80),
+        ]);
     }
 
     public function malwareScanInit(): void
@@ -95,6 +168,7 @@ class Ajax
             if (!$realAbsolute || strpos($realAbsolute, $realBase) !== 0) {
                 $results[] = [
                     'file' => $relativePath,
+                    'status' => 'skipped',
                     'skipped' => true,
                     'reason' => esc_html__('Invalid or unsafe file path.', 'vulntitan'),
                 ];
@@ -104,6 +178,7 @@ class Ajax
             if (!file_exists($realAbsolute)) {
                 $results[] = [
                     'file' => $relativePath,
+                    'status' => 'skipped',
                     'skipped' => true,
                     'reason' => esc_html__('File not found.', 'vulntitan'),
                 ];
@@ -114,11 +189,13 @@ class Ajax
                 $findings = $scanner->scanSingleFile($realAbsolute);
                 $results[] = [
                     'file'      => $relativePath,
+                    'status'    => !empty($findings) ? 'infected' : 'clean',
                     'findings'  => $findings,
                 ];
             } catch (Throwable $e) {
                 $results[] = [
                     'file'  => $relativePath,
+                    'status' => 'error',
                     'error' => $e->getMessage(),
                 ];
             }
@@ -131,15 +208,255 @@ class Ajax
         ]);
     }
 
+    public function malwareFixFinding(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $filePath = sanitize_text_field(wp_unslash($_POST['file_path'] ?? ''));
+        $lineNumber = isset($_POST['line']) ? (int) $_POST['line'] : 0;
+        $expectedCodeRaw = wp_unslash($_POST['expected_code'] ?? '');
+        $patternsRaw = wp_unslash($_POST['patterns'] ?? '');
+
+        $expectedCode = is_string($expectedCodeRaw) ? trim(substr($expectedCodeRaw, 0, 2000)) : '';
+        $patterns = is_string($patternsRaw) ? trim(substr($patternsRaw, 0, 300)) : '';
+
+        if ($filePath === '' || $lineNumber < 1) {
+            wp_send_json_error(['message' => esc_html__('Invalid fix request.', 'vulntitan')]);
+        }
+
+        $relativePath = ltrim(str_replace('\\', '/', $filePath), '/');
+        $absolutePath = ABSPATH . $relativePath;
+        $realAbsolute = realpath($absolutePath);
+        $realBase = realpath(ABSPATH);
+
+        if (!$realAbsolute || !$realBase || strpos($realAbsolute, $realBase) !== 0 || !is_file($realAbsolute)) {
+            wp_send_json_error(['message' => esc_html__('Invalid or unsafe file path.', 'vulntitan')]);
+        }
+
+        $extension = strtolower(pathinfo($realAbsolute, PATHINFO_EXTENSION));
+        if (!in_array($extension, ['php', 'js'], true)) {
+            wp_send_json_error(['message' => esc_html__('Unsupported file type for auto-fix.', 'vulntitan')]);
+        }
+
+        $lines = file($realAbsolute);
+        if (!is_array($lines) || !isset($lines[$lineNumber - 1])) {
+            wp_send_json_error(['message' => esc_html__('Requested line does not exist in file.', 'vulntitan')]);
+        }
+
+        $backup = $this->createMalwareFixBackup($realAbsolute, $relativePath);
+        if (!$backup['success']) {
+            wp_send_json_error(['message' => esc_html__('Failed to create backup before fix.', 'vulntitan')]);
+        }
+
+        $index = $lineNumber - 1;
+        $originalLine = (string) $lines[$index];
+        $lineEnding = '';
+        if (str_ends_with($originalLine, "\r\n")) {
+            $lineEnding = "\r\n";
+        } elseif (str_ends_with($originalLine, "\n")) {
+            $lineEnding = "\n";
+        } elseif (str_ends_with($originalLine, "\r")) {
+            $lineEnding = "\r";
+        }
+
+        $updatedLine = $originalLine;
+        $appliedMode = 'quarantine_line';
+        $normalizedExpectedCode = str_replace(["\r", "\n"], '', $expectedCode);
+
+        // Attempt targeted snippet removal only for short snippets.
+        if ($normalizedExpectedCode !== '' && strlen($normalizedExpectedCode) < 500) {
+            $position = strpos($updatedLine, $normalizedExpectedCode);
+            if ($position !== false) {
+                $updatedLine = substr_replace($updatedLine, '', $position, strlen($normalizedExpectedCode));
+                if ($updatedLine !== $originalLine && trim($updatedLine) !== '') {
+                    $appliedMode = 'remove_snippet';
+                }
+            }
+        }
+
+        if ($appliedMode !== 'remove_snippet') {
+            $updatedLine = $this->buildMalwareFixComment($lineNumber, $patterns) . $lineEnding;
+        }
+
+        $lines[$index] = $updatedLine;
+        $written = file_put_contents($realAbsolute, implode('', $lines), LOCK_EX);
+
+        if ($written === false) {
+            @copy($backup['path'], $realAbsolute);
+            wp_send_json_error(['message' => esc_html__('Failed to write file fix. Original content was restored from backup.', 'vulntitan')]);
+        }
+
+        wp_send_json_success([
+            'message' => esc_html__('Fix applied successfully. Re-run malware scan to verify.', 'vulntitan'),
+            'mode' => $appliedMode,
+            'line' => $lineNumber,
+            'file' => $relativePath,
+            'backup_file' => $backup['relative'],
+        ]);
+    }
+
+    protected function createMalwareFixBackup(string $absolutePath, string $relativePath): array
+    {
+        $backupDir = $this->resolveMalwareBackupDirectory();
+        if ($backupDir === '') {
+            return ['success' => false, 'path' => '', 'relative' => ''];
+        }
+
+        $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '_', $relativePath);
+        if (!$safeName) {
+            $safeName = 'file';
+        }
+        $safeName = trim((string) $safeName, '_');
+        if ($safeName === '') {
+            $safeName = 'file';
+        }
+        $backupFile = sprintf(
+            '%s/%s.%s.%s.bak',
+            rtrim($backupDir, '/'),
+            $safeName,
+            gmdate('Ymd-His'),
+            wp_generate_password(6, false, false)
+        );
+
+        if (!@copy($absolutePath, $backupFile)) {
+            return ['success' => false, 'path' => '', 'relative' => ''];
+        }
+
+        return [
+            'success' => true,
+            'path' => $backupFile,
+            'relative' => $this->formatBackupLabel($backupFile),
+        ];
+    }
+
+    protected function resolveMalwareBackupDirectory(): string
+    {
+        $wpRoot = realpath(ABSPATH);
+        $outsideDir = '';
+
+        if ($wpRoot) {
+            $outsideDir = dirname($wpRoot) . '/vulntitan-secure-backups/malware-fixes';
+        }
+
+        if ($outsideDir !== '' && $this->ensureBackupDirectory($outsideDir, true)) {
+            return $outsideDir;
+        }
+
+        // Strict by default: do not keep sensitive backups in web-accessible plugin paths.
+        $allowWebrootFallback = defined('VULNTITAN_ALLOW_WEBROOT_BACKUPS')
+            && VULNTITAN_ALLOW_WEBROOT_BACKUPS === true;
+        if (!$allowWebrootFallback) {
+            return '';
+        }
+
+        $fallbackDir = VULNTITAN_PLUGIN_DIR . '/storage/backups/malware-fixes';
+        if ($this->ensureBackupDirectory($fallbackDir, true)) {
+            return $fallbackDir;
+        }
+
+        return '';
+    }
+
+    protected function ensureBackupDirectory(string $dir, bool $writeWebProtection): bool
+    {
+        if (!is_dir($dir) && !wp_mkdir_p($dir)) {
+            return false;
+        }
+
+        if (!is_writable($dir)) {
+            return false;
+        }
+
+        if ($writeWebProtection) {
+            $this->writeBackupWebProtectionFiles($dir);
+        }
+
+        return true;
+    }
+
+    protected function writeBackupWebProtectionFiles(string $dir): void
+    {
+        $indexFile = rtrim($dir, '/\\') . '/index.php';
+        if (!file_exists($indexFile)) {
+            @file_put_contents($indexFile, "<?php\n// Silence is golden.\n");
+        }
+
+        $htaccessFile = rtrim($dir, '/\\') . '/.htaccess';
+        if (!file_exists($htaccessFile)) {
+            @file_put_contents(
+                $htaccessFile,
+                "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n"
+            );
+        }
+
+        $webConfigFile = rtrim($dir, '/\\') . '/web.config';
+        if (!file_exists($webConfigFile)) {
+            @file_put_contents(
+                $webConfigFile,
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration>\n  <system.webServer>\n    <authorization>\n      <deny users=\"*\" />\n    </authorization>\n  </system.webServer>\n</configuration>\n"
+            );
+        }
+    }
+
+    protected function formatBackupLabel(string $backupPath): string
+    {
+        $normalizedPluginDir = str_replace('\\', '/', rtrim(VULNTITAN_PLUGIN_DIR, '/\\'));
+        $normalizedBackupPath = str_replace('\\', '/', $backupPath);
+
+        if (strpos($normalizedBackupPath, $normalizedPluginDir . '/') === 0) {
+            return ltrim(substr($normalizedBackupPath, strlen($normalizedPluginDir)), '/');
+        }
+
+        return 'external-secure/' . basename($backupPath);
+    }
+
+    protected function buildMalwareFixComment(int $lineNumber, string $patterns): string
+    {
+        $normalizedPatterns = preg_replace('/[^a-zA-Z0-9_,\-\s]/', '', $patterns);
+        $suffix = $normalizedPatterns ? ' [' . trim((string) $normalizedPatterns) . ']' : '';
+
+        return sprintf('/* VulnTitan quarantine: suspicious code removed at line %d%s */', $lineNumber, $suffix);
+    }
+
     public function integrityScanInit(): void
     {
         check_ajax_referer('vulntitan_ajax_scan', 'nonce');
 
+        if (!BaselineBuilder::exists()) {
+            if (!BaselineBuilder::save()) {
+                wp_send_json_error(['message' => esc_html__('Baseline generation failed.', 'vulntitan')]);
+            }
+            update_option('vulntitan_baseline_generated_at', current_time('mysql'));
+        }
+
         $scanner = new FileIntegrityScanner();
-        $files = $scanner->collectAllFilePaths();
+        $scanner->loadCoreHashes();
+        $scanner->loadBaseline();
+        $queueId = wp_generate_uuid4();
+        $queueDir = VULNTITAN_PLUGIN_DIR . '/storage/queues';
+        $queueFile = $queueDir . '/integrity-' . $queueId . '.queue';
+        $total = $scanner->writeFileQueue($queueFile);
+
+        if ($total <= 0) {
+            @unlink($queueFile);
+            wp_send_json_success([
+                'queue_id' => null,
+                'total'    => 0,
+            ]);
+        }
+
+        set_transient('vulntitan_integrity_queue_' . $queueId, [
+            'file'  => $queueFile,
+            'total' => $total,
+        ], 6 * HOUR_IN_SECONDS);
 
         wp_send_json_success([
-            'files' => $files,
+            'queue_id' => $queueId,
+            'total'    => $total,
         ]);
     }
 
@@ -175,12 +492,48 @@ class Ajax
     public function integrityScanBatch(): void
     {
         check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+        $startedAt = microtime(true);
     
-        $filePaths = $_POST['file_paths'] ?? [];
+        $queueId = sanitize_text_field( wp_unslash( $_POST['queue_id'] ?? '' ) );
+        $offset  = isset($_POST['offset']) ? max(0, (int) $_POST['offset']) : 0;
+        $limit   = isset($_POST['limit']) ? max(1, min(120, (int) $_POST['limit'])) : 20;
     
-        if (!is_array($filePaths) || empty($filePaths)) {
-            wp_send_json_error(['message' => esc_html__('No files provided.', 'vulntitan')]);
+        if (!$queueId) {
+            wp_send_json_error(['message' => esc_html__('Missing queue id.', 'vulntitan')]);
         }
+    
+        $queueState = get_transient('vulntitan_integrity_queue_' . $queueId);
+        $queueFile = is_array($queueState) ? ($queueState['file'] ?? '') : '';
+    
+        if (!$queueFile || !file_exists($queueFile)) {
+            wp_send_json_error(['message' => esc_html__('Invalid or expired scan queue.', 'vulntitan')]);
+        }
+    
+        $handle = fopen($queueFile, 'rb');
+        if (!$handle) {
+            wp_send_json_error(['message' => esc_html__('Unable to read scan queue.', 'vulntitan')]);
+        }
+    
+        if ($offset > 0) {
+            fseek($handle, $offset);
+        }
+    
+        $filePaths = [];
+        while (!feof($handle) && count($filePaths) < $limit) {
+            $line = fgets($handle);
+            if ($line === false) {
+                break;
+            }
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            $filePaths[] = $line;
+        }
+    
+        $nextOffset = ftell($handle);
+        $done = feof($handle) || empty($filePaths);
+        fclose($handle);
     
         $scanner = new FileIntegrityScanner();
         $scanner->loadCoreHashes();
@@ -215,9 +568,19 @@ class Ajax
                 ];
             }
         }
-    
+
+        if ($done) {
+            delete_transient('vulntitan_integrity_queue_' . $queueId);
+            @unlink($queueFile);
+        }
+
         wp_send_json_success([
-            'results' => $results,
+            'results'     => $results,
+            'next_offset' => $nextOffset,
+            'done'        => $done,
+            'total'       => is_array($queueState) ? ($queueState['total'] ?? null) : null,
+            'processing_ms' => (int) round((microtime(true) - $startedAt) * 1000),
+            'limit_used'  => $limit,
         ]);
     }    
 }

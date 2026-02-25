@@ -1,16 +1,27 @@
-=== VulnTitan – Security Scanner: Vulnerabilities, Malware & File Integrity ===
-Tags: security, vulnerability scanner, malware scanner, file integrity, wordpress security, site protection, plugin vulnerabilities, theme vulnerabilities, real-time scanner, free security plugin
+=== VulnTitan – Security Scanner, Firewall & WAF ===
+Tags: security, firewall, vulnerability, malware
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
-Tested up to: 6.8
+Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 2.0.0
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-VulnTitan is lightweight WordPress security plugin that helps you detect known vulnerabilities, malware infections, and unauthorized file changes. It uses real-time threat data from the VulnTitan API to scan your plugins, themes, and WordPress core for critical issues. With easy-to-understand results, no bloat, and modern scanning logic, VulnTitan gives you the essential tools to secure your site — without slowing it down.
+VulnTitan is a lightweight WordPress security plugin that combines vulnerability scanning, malware detection, file integrity monitoring, and a built-in firewall with WAF rules and login protection.
 
 == Description ==
-VulnTitan is lightweight WordPress security plugin that helps you detect known vulnerabilities, malware infections, and unauthorized file changes. It uses real-time threat data from the VulnTitan API to scan your plugins, themes, and WordPress core for critical issues. With easy-to-understand results, no bloat, and modern scanning logic, VulnTitan gives you the essential tools to secure your site — without slowing it down.
+VulnTitan protects WordPress sites with a focused, practical security stack: vulnerability scanner, malware scanner, file integrity scanner, and firewall protection in one plugin.
+
+It uses real-time vulnerability intelligence from the VulnTitan API to detect known issues in WordPress core, plugins, and themes, while local scanners inspect files for malware patterns and unauthorized file changes.
+
+Firewall capabilities include early MU-plugin runtime loading, suspicious path traversal and sensitive-file probe blocking, SQL injection and command injection WAF payload checks, endpoint whitelisting, and login lockout protection against repeated brute-force attempts.
+
+Key features:
+- Vulnerability scanner for WordPress core, plugins, and themes (API-backed threat intelligence)
+- Malware scanner with problematic-file overview, code preview context, and safe-fix workflow with backups
+- File integrity scanner with baseline comparison, queue-based processing, and actionable status legends
+- Firewall with WAF payload rules (SQLi + command injection), whitelist controls, and login protection
+- Security-first storage and cleanup routines for scan queues, logs, and backup artifacts
 
 == External services ==
 
@@ -69,33 +80,13 @@ No. The API connection is required for the plugin to function as intended. Howev
 
 == Changelog ==
 
-= v1.0.7 - 28 May, 2025 =
-* Minor changes.
+= v2.0.0 - 25 Feb, 2026 =
+* Major release with redesigned Vulnerability/Malware/Integrity scan UX.
+* Malware scanner now includes detailed problematic-files panel, code preview, and guided safe-fix actions.
+* Integrity scanner now includes better legends, problematic summary, next steps, and adaptive safe batch performance tuning.
+* New Firewall module added as a dedicated section, including MU runtime request guards and login lockout protection.
+* New WAF payload protection added for SQL injection and command injection with configurable whitelist path patterns.
+* Security hardening added for malware-fix backups (outside `ABSPATH` by default, web-root fallback disabled by default).
+* Automated cleanup/rotation added for integrity queues and malware backup files.
 
-= v1.0.6 - 28 May, 2025 =
-* Improved description and tags.
-* Minor changes.
-
-= v1.0.5 - 19 May, 2025 =
-* Improved malware scanner to eliminate false-positive results.
-* Improved malware scanner scanning speed.
-* Improved integrity scanner scanning speed.
-
-= v1.0.4 - 18 May, 2025 =
-* Updated themes scanning (all themes are being scanned now).
-* Updated readme.txt installation section.
-* Introducing the redesigned VulnTitan dashboard for a smoother experience.
-* Added malware scanner feature.
-* Added file integrity scanner feature.
-
-= v1.0.3 - 13 May, 2025 =
-Minor changes.
-
-= v1.0.2 - 12  May, 2025 =
-* Minor changes.
-
-= v1.0.1 - 11 May, 2025 =
-* Minor changes.
-
-= v1.0.0 - 04 May, 2025  =
-* Initial release.
+For full release history and detailed notes, see `CHANGELOG.md` included in this plugin package.

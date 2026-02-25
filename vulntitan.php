@@ -2,9 +2,9 @@
 /**
  * Plugin Name: VulnTitan
  * Plugin URI: https://vulntitan.com/vulntitan/
- * Description: VulnTitan is lightweight WordPress security plugin that helps you detect known vulnerabilities, malware infections, and unauthorized file changes. It uses real-time threat data from the VulnTitan API to scan your plugins, themes, and WordPress core for critical issues. With easy-to-understand results, no bloat, and modern scanning logic, VulnTitan gives you the essential tools to secure your site — without slowing it down.
- * Version: 1.0.7
- * Author: VulnTitan
+ * Description: VulnTitan is a lightweight WordPress security plugin with vulnerability scanning, malware detection, file integrity monitoring, and a built-in firewall with WAF payload rules and login protection.
+ * Version: 2.0.0
+ * Author: Jaroslav Svetlik
  * Author URI: https://vulntitan.com
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -29,11 +29,14 @@ use VulnTitan\Plugin;
 define('VULNTITAN_DEVELOPMENT', false);
 
 // Define plugin constants
-define('VULNTITAN_PLUGIN_VERSION', VULNTITAN_DEVELOPMENT ? uniqid() : '1.0.7');
+define('VULNTITAN_PLUGIN_VERSION', VULNTITAN_DEVELOPMENT ? uniqid() : '2.0.0');
 define('VULNTITAN_PLUGIN_BASENAME', plugin_basename(__FILE__));
 define('VULNTITAN_PLUGIN_DIR', untrailingslashit(plugin_dir_path(__FILE__)));
 define('VULNTITAN_PLUGIN_URL', untrailingslashit(plugins_url('', __FILE__)));
 define('VULNTITAN_BASELINE_FILE', VULNTITAN_PLUGIN_DIR . '/storage/vulntitan_baseline.json');
+
+register_activation_hook(__FILE__, [Plugin::class, 'activate']);
+register_deactivation_hook(__FILE__, [Plugin::class, 'deactivate']);
 
 // Bootstrap plugin
 add_action('plugins_loaded', function () {

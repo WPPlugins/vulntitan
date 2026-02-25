@@ -1,0 +1,103 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.0.0] - 2026-02-25
+### Added
+- Integrity scanner now shows a dedicated "Problematic Integrity Files" block after scan completion with grouped non-OK results.
+- Integrity scanner now shows a dedicated "Recommended Next Steps" panel with guidance based on detected statuses and file categories.
+- Added a daily cleanup cron task that removes stale integrity queue files from `storage/queues`.
+- Malware findings now include expandable code preview blocks with surrounding context lines and a highlighted suspicious line.
+- Malware findings now support per-item "Apply Fix" actions with admin permission checks and user confirmation.
+- Malware auto-fix creates a backup before patching, attempts targeted snippet removal, and falls back to line quarantine when safer.
+- Added web-access hardening files (`.htaccess`, `web.config`, `index.php`) for backup directories used in fallback scenarios.
+- Added daily malware-backup cleanup/rotation cron (14-day max age, keep 5 per source file, cap 500 total backups).
+- Added a basic Firewall module with MU-plugin loader support for early request handling.
+- Added firewall database log storage (`vulntitan_firewall_logs`) with daily retention cleanup.
+- Added login protection with IP-based failed-attempt throttling, temporary lockouts, and firewall event logging.
+- Added dedicated Firewall admin page with overview metrics, settings controls, and recent log history.
+- Added WAF payload rule sets for SQL injection and command injection detection in MU firewall runtime.
+- Added firewall whitelist path patterns (wildcard support) to bypass WAF payload rules for trusted endpoints.
+
+### Changed
+- Integrity scanner now excludes CSS and SCSS files from queue generation and baseline comparisons.
+- Integrity scanner now excludes image formats from queue generation and baseline comparisons.
+- Integrity scanner now excludes temporary `.queue` files and shows a contextual notice for internal VulnTitan storage files flagged as `unexpected`.
+- Integrity scanner UI now includes a color legend for scan statuses (OK, MODIFIED, MISSING, UNEXPECTED, ERROR).
+- Integrity legend is now rendered above the results list (outside the scroll area) and includes a short explanation for each status.
+- Admin CSS/JS assets now use `filemtime`-based versioning for automatic cache busting after file changes.
+- Vulnerability scanner UX redesigned with a clearer overview, vulnerable-components panel, and structured findings grouped by component severity.
+- Malware scanner now uses clearer batch-result UX: per-file status display (clean/infected/skipped/error), streamed scan output, and a final problematic-files summary block.
+- Malware scan results now return structured finding metadata (`line`, `severity`, `patterns`, `preview`) to support in-panel forensic preview UX.
+- Integrity scanner batch processing is now adaptive (auto-tunes between safe min/max sizes based on server processing time) for faster scans without aggressive spikes.
+- Integrity batch API now returns per-batch processing time metadata and uses safer server-side batch limits to balance performance and stability.
+- Malware detection engine now includes broader PHP/JS signature coverage (execution, decode, obfuscation, file-write, and suspicious JS constructor patterns).
+- Malware scanner now applies stronger combo heuristics (`decode+execution`, `user-input+execution`, `encoded write` chains) to improve real threat detection quality.
+- Added per-file malware finding cap (`maxFindingsPerFile`) and extension-aware thresholds to improve scanner stability and reduce noisy/expensive scans.
+- Firewall module is now separated from scanners and accessible via its own `VulnTitan > Firewall` submenu page.
+- Firewall page UX/UI refreshed with a dedicated security-console layout, improved metric cards, and stronger input/button styling.
+- Firewall log database schema is now versioned and auto-migrated with extended event metadata fields (request context, rule data, action/severity, flags, and forensic context JSON) for future features.
+- Firewall settings now expose WAF toggles (SQLi/command-injection) and managed whitelist controls in the admin UI.
+- Updated plugin/readme metadata (short description, long description, and tags) to reflect Firewall + WAF capabilities.
+
+### Removed
+- Removed all "Upgrade to PRO" admin upsell elements (submenu page, top navigation CTA, sidebar promo block, and dedicated upgrade page styles/files).
+
+### Fixed
+- Fixed scan panel state reset when switching scan types, so Integrity-only sections and old results are cleared before Malware/Vulnerability scans.
+- Malware scanner now renders a dedicated "Problematic Malware Files" panel outside the scrollable results area, consistent with Integrity layout.
+- Switching to Integrity or Vulnerability scan now clears/hides Malware problematic and overview panels to avoid stale cross-scan data.
+- Integrity scanner frontend now uses guarded AJAX timeout/retry behavior and reduces batch size after transient failures to avoid PHP timeout/error loops.
+- Fixed firewall login lockout flow so lockout message is preserved in login auth response and locked attempts no longer re-increment failure counters.
+
+### Security
+- Malware auto-fix backups are now stored outside `ABSPATH` by default (`../vulntitan-secure-backups/malware-fixes`) to reduce web exposure risk.
+- Web-root backup fallback is disabled by default and can be explicitly enabled with `VULNTITAN_ALLOW_WEBROOT_BACKUPS`.
+
+## [1.0.8] - 2026-02-24
+### Changed
+- Integrity scanner now uses server-side queued batches to avoid loading full file lists in the browser.
+- Integrity scope reduced to core checksums plus plugin/theme/MU baselines and high-risk root files.
+- Baseline generation is now lazy and lightweight with improved filtering and core checksum caching.
+
+## [1.0.7] - 2025-05-28
+### Changed
+- Minor changes.
+
+## [1.0.6] - 2025-05-28
+### Changed
+- Improved description and tags.
+- Minor changes.
+
+## [1.0.5] - 2025-05-19
+### Changed
+- Improved malware scanner to eliminate false-positive results.
+- Improved malware scanner scanning speed.
+- Improved integrity scanner scanning speed.
+
+## [1.0.4] - 2025-05-18
+### Added
+- Updated themes scanning (all themes are being scanned now).
+- Updated readme.txt installation section.
+- Introducing the redesigned VulnTitan dashboard for a smoother experience.
+- Added malware scanner feature.
+- Added file integrity scanner feature.
+
+## [1.0.3] - 2025-05-13
+### Changed
+- Minor changes.
+
+## [1.0.2] - 2025-05-12
+### Changed
+- Minor changes.
+
+## [1.0.1] - 2025-05-11
+### Changed
+- Minor changes.
+
+## [1.0.0] - 2025-05-04
+### Added
+- Initial release.

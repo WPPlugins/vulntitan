@@ -3,17 +3,80 @@
 namespace VulnTitan;
 
 use VulnTitan\Admin\Admin;
-use VulnTitan\Services\BaselineBuilder;
+use VulnTitan\Services\FirewallService;
 
 class Plugin {
+    protected const INTEGRITY_QUEUE_CLEANUP_HOOK = 'vulntitan_cleanup_integrity_queues';
+    protected const INTEGRITY_QUEUE_MAX_AGE = DAY_IN_SECONDS;
+    protected const MALWARE_BACKUP_CLEANUP_HOOK = 'vulntitan_cleanup_malware_backups';
+    protected const MALWARE_BACKUP_MAX_AGE = 14 * DAY_IN_SECONDS;
+    protected const MALWARE_BACKUP_KEEP_PER_SOURCE = 5;
+    protected const MALWARE_BACKUP_MAX_FILES = 500;
+    protected const FIREWALL_LOG_CLEANUP_HOOK = 'vulntitan_cleanup_firewall_logs';
 
     public $admin;
 
     public function init(): void
     {
         $this->maybe_generate_baseline();
+        $this->ensure_firewall_components();
+        $this->register_scheduled_events();
         $this->admin = new Admin();
         $this->admin->init();
+    }
+
+    public static function activate(): void
+    {
+        self::schedule_integrity_queue_cleanup();
+        self::schedule_malware_backup_cleanup();
+        self::schedule_firewall_log_cleanup();
+        FirewallService::createTable();
+        FirewallService::installMuLoader();
+    }
+
+    public static function deactivate(): void
+    {
+        wp_clear_scheduled_hook(self::INTEGRITY_QUEUE_CLEANUP_HOOK);
+        wp_clear_scheduled_hook(self::MALWARE_BACKUP_CLEANUP_HOOK);
+        wp_clear_scheduled_hook(self::FIREWALL_LOG_CLEANUP_HOOK);
+        FirewallService::removeMuLoader();
+    }
+
+    protected function register_scheduled_events(): void
+    {
+        add_action(self::INTEGRITY_QUEUE_CLEANUP_HOOK, [$this, 'cleanup_integrity_queue_files']);
+        add_action(self::MALWARE_BACKUP_CLEANUP_HOOK, [$this, 'cleanup_malware_backup_files']);
+        add_action(self::FIREWALL_LOG_CLEANUP_HOOK, [$this, 'cleanup_firewall_logs']);
+        self::schedule_integrity_queue_cleanup();
+        self::schedule_malware_backup_cleanup();
+        self::schedule_firewall_log_cleanup();
+    }
+
+    protected static function schedule_integrity_queue_cleanup(): void
+    {
+        if (wp_next_scheduled(self::INTEGRITY_QUEUE_CLEANUP_HOOK)) {
+            return;
+        }
+
+        wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', self::INTEGRITY_QUEUE_CLEANUP_HOOK);
+    }
+
+    protected static function schedule_malware_backup_cleanup(): void
+    {
+        if (wp_next_scheduled(self::MALWARE_BACKUP_CLEANUP_HOOK)) {
+            return;
+        }
+
+        wp_schedule_event(time() + (2 * HOUR_IN_SECONDS), 'daily', self::MALWARE_BACKUP_CLEANUP_HOOK);
+    }
+
+    protected static function schedule_firewall_log_cleanup(): void
+    {
+        if (wp_next_scheduled(self::FIREWALL_LOG_CLEANUP_HOOK)) {
+            return;
+        }
+
+        wp_schedule_event(time() + (3 * HOUR_IN_SECONDS), 'daily', self::FIREWALL_LOG_CLEANUP_HOOK);
     }
 
     public function maybe_generate_baseline()
@@ -21,10 +84,161 @@ class Plugin {
         if (!defined('VULNTITAN_BASELINE_FILE')) return;
 
         if (!file_exists(VULNTITAN_BASELINE_FILE)) {
-            if (class_exists(BaselineBuilder::class)) {
-                BaselineBuilder::save();
-                update_option('vulntitan_baseline_generated_at', current_time('mysql'));
+            update_option('vulntitan_baseline_status', 'missing');
+        }
+    }
+
+    protected function ensure_firewall_components(): void
+    {
+        FirewallService::ensureTable();
+        FirewallService::installMuLoader();
+    }
+
+    public function cleanup_integrity_queue_files(): void
+    {
+        if (!defined('VULNTITAN_PLUGIN_DIR')) {
+            return;
+        }
+
+        $queueDir = VULNTITAN_PLUGIN_DIR . '/storage/queues';
+        if (!is_dir($queueDir)) {
+            return;
+        }
+
+        $threshold = time() - self::INTEGRITY_QUEUE_MAX_AGE;
+        $queueFiles = glob($queueDir . '/*.queue');
+        if (!is_array($queueFiles) || !$queueFiles) {
+            return;
+        }
+
+        foreach ($queueFiles as $queueFile) {
+            if (!is_file($queueFile)) {
+                continue;
+            }
+
+            $modifiedAt = filemtime($queueFile);
+            if ($modifiedAt !== false && $modifiedAt > $threshold) {
+                continue;
+            }
+
+            @unlink($queueFile);
+        }
+    }
+
+    public function cleanup_malware_backup_files(): void
+    {
+        $backupDirs = $this->get_malware_backup_directories();
+        if (!$backupDirs) {
+            return;
+        }
+
+        $threshold = time() - self::MALWARE_BACKUP_MAX_AGE;
+        $allBackups = [];
+        $groupedBackups = [];
+
+        foreach ($backupDirs as $backupDir) {
+            $backupFiles = glob(rtrim($backupDir, '/\\') . '/*.bak');
+            if (!is_array($backupFiles) || !$backupFiles) {
+                continue;
+            }
+
+            foreach ($backupFiles as $backupFile) {
+                if (!is_file($backupFile)) {
+                    continue;
+                }
+
+                $modifiedAt = filemtime($backupFile);
+                if ($modifiedAt === false) {
+                    $modifiedAt = 0;
+                }
+
+                if ($modifiedAt < $threshold) {
+                    @unlink($backupFile);
+                    continue;
+                }
+
+                $allBackups[$backupFile] = $modifiedAt;
+                $groupKey = $this->extract_malware_backup_group_key($backupFile);
+                if (!isset($groupedBackups[$groupKey])) {
+                    $groupedBackups[$groupKey] = [];
+                }
+
+                $groupedBackups[$groupKey][$backupFile] = $modifiedAt;
             }
         }
+
+        foreach ($groupedBackups as $groupFiles) {
+            arsort($groupFiles, SORT_NUMERIC);
+            $index = 0;
+
+            foreach ($groupFiles as $backupFile => $modifiedAt) {
+                $index++;
+
+                if ($index <= self::MALWARE_BACKUP_KEEP_PER_SOURCE) {
+                    continue;
+                }
+
+                @unlink($backupFile);
+                unset($allBackups[$backupFile]);
+            }
+        }
+
+        if (count($allBackups) <= self::MALWARE_BACKUP_MAX_FILES) {
+            return;
+        }
+
+        arsort($allBackups, SORT_NUMERIC);
+        $index = 0;
+
+        foreach ($allBackups as $backupFile => $modifiedAt) {
+            $index++;
+
+            if ($index <= self::MALWARE_BACKUP_MAX_FILES) {
+                continue;
+            }
+
+            @unlink($backupFile);
+        }
+    }
+
+    public function cleanup_firewall_logs(): void
+    {
+        FirewallService::cleanupOldLogs();
+    }
+
+    protected function get_malware_backup_directories(): array
+    {
+        $directories = [];
+
+        if (defined('VULNTITAN_PLUGIN_DIR')) {
+            $directories[] = VULNTITAN_PLUGIN_DIR . '/storage/backups/malware-fixes';
+        }
+
+        if (defined('ABSPATH')) {
+            $wpRoot = realpath(ABSPATH);
+            if ($wpRoot) {
+                $directories[] = dirname($wpRoot) . '/vulntitan-secure-backups/malware-fixes';
+            }
+        }
+
+        $existingDirs = [];
+        foreach (array_unique($directories) as $dir) {
+            if (is_dir($dir)) {
+                $existingDirs[] = $dir;
+            }
+        }
+
+        return $existingDirs;
+    }
+
+    protected function extract_malware_backup_group_key(string $backupFile): string
+    {
+        $name = basename($backupFile);
+
+        if (preg_match('/^(.+)\.\d{8}-\d{6}\.[A-Za-z0-9]{6}\.bak$/', $name, $matches)) {
+            return (string) $matches[1];
+        }
+
+        return $name;
     }
 }

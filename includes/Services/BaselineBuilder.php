@@ -8,29 +8,46 @@ use RecursiveDirectoryIterator;
 
 class BaselineBuilder
 {
+    protected static array $skipExtensions = [
+        'gif', 'png', 'jpg', 'jpeg', 'jpe', 'jfif', 'pjpeg', 'pjp', 'svg', 'webp', 'bmp', 'ico', 'avif', 'tif', 'tiff', 'heic', 'heif',
+        'css', 'scss',
+        'log', 'queue', 'zip', 'tar', 'gz', 'rar', '7z',
+        'map', 'json', 'md', 'txt', 'csv',
+        'lock', 'sqlite', 'db', 'ds_store',
+        'woff', 'woff2', 'ttf', 'otf', 'eot',
+    ];
+
+    protected static array $skipFolders = [
+        'node_modules',
+        'vendor',
+        '.git',
+        '.svn',
+        'uploads',
+        'cache',
+        'backups',
+    ];
+
     public static function build(): array
     {
         $baseline = [];
-
-        // Core files
-        $rii = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator(ABSPATH, FilesystemIterator::SKIP_DOTS)
-        );
-
-        foreach ($rii as $file) {
-            if ($file->isFile()) {
-                $relative = self::normalizePath($file->getPathname());
-                $baseline[$relative] = sha1_file($file->getPathname());
-            }
-        }
 
         // Plugins
         foreach (self::getPluginFiles() as $path) {
             $baseline[$path] = sha1_file(ABSPATH . $path);
         }
 
+        // MU Plugins
+        foreach (self::getMuPluginFiles() as $path) {
+            $baseline[$path] = sha1_file(ABSPATH . $path);
+        }
+
         // Themes
         foreach (self::getThemeFiles() as $path) {
+            $baseline[$path] = sha1_file(ABSPATH . $path);
+        }
+
+        // High-risk root files (if present)
+        foreach (self::getExtraRootFiles() as $path) {
             $baseline[$path] = sha1_file(ABSPATH . $path);
         }
 
@@ -67,10 +84,24 @@ class BaselineBuilder
     protected static function getPluginFiles(): array
     {
         $paths = [];
+        if (!function_exists('get_plugins')) {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        }
         $plugins = get_plugins();
         foreach ($plugins as $file => $_) {
             $full = WP_PLUGIN_DIR . '/' . $file;
-            $dir  = is_file($full) ? dirname($full) : WP_PLUGIN_DIR . '/' . dirname($file);
+            if (!is_file($full)) {
+                $dir = WP_PLUGIN_DIR . '/' . dirname($file);
+                $paths = array_merge($paths, self::getAllFiles($dir));
+                continue;
+            }
+
+            if (dirname($file) === '.') {
+                $paths[] = self::normalizePath($full);
+                continue;
+            }
+
+            $dir = dirname($full);
             $paths = array_merge($paths, self::getAllFiles($dir));
         }
         return $paths;
@@ -85,14 +116,49 @@ class BaselineBuilder
         return $paths;
     }
 
+    protected static function getMuPluginFiles(): array
+    {
+        if (!defined('WPMU_PLUGIN_DIR') || !is_dir(WPMU_PLUGIN_DIR)) {
+            return [];
+        }
+
+        return self::getAllFiles(WPMU_PLUGIN_DIR);
+    }
+
+    protected static function getExtraRootFiles(): array
+    {
+        $paths = [];
+        $candidates = [
+            'wp-config.php',
+            '.htaccess',
+            'web.config',
+        ];
+
+        foreach ($candidates as $path) {
+            if (file_exists(ABSPATH . $path)) {
+                $paths[] = $path;
+            }
+        }
+
+        return $paths;
+    }
+
     protected static function getAllFiles(string $dir): array
     {
         $files = [];
         if (!is_dir($dir)) return $files;
 
-        $rii = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)
+        $directoryIterator = new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS);
+        $filter = new \RecursiveCallbackFilterIterator(
+            $directoryIterator,
+            function ($current) {
+                if ($current->isDir()) {
+                    return !in_array($current->getFilename(), self::$skipFolders, true);
+                }
+                return true;
+            }
         );
+        $rii = new RecursiveIteratorIterator($filter);
 
         foreach ($rii as $file) {
             if (!$file->isFile()) continue;
@@ -100,11 +166,9 @@ class BaselineBuilder
             $absPath = $file->getPathname();
             $relPath = self::normalizePath($absPath);
 
-            // Skip temporary or cache files
-            if (
-                str_starts_with($relPath, 'wp-content/uploads/') ||
-                preg_match('/\.(log|tmp|bak|zip|gz|tar|rar|7z)$/i', $absPath)
-            ) continue;
+            if (self::shouldSkipByExtension($absPath)) {
+                continue;
+            }
 
             $files[] = $relPath;
         }
@@ -115,5 +179,12 @@ class BaselineBuilder
     protected static function normalizePath(string $path): string
     {
         return ltrim(str_replace(['\\', '//'], '/', str_replace(realpath(ABSPATH), '', realpath($path) ?: $path)), '/');
+    }
+
+    protected static function shouldSkipByExtension(string $path): bool
+    {
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        return $extension !== '' && in_array($extension, self::$skipExtensions, true);
     }
 }
