@@ -1,46 +1,89 @@
-=== VulnTitan – Security Scanner, Firewall & WAF ===
-Tags: security, firewall, vulnerability, malware
+=== WordPress Malware & Vulnerability Scanner – VulnTitan ===
+Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-VulnTitan is a lightweight WordPress security plugin that combines vulnerability scanning, malware detection, file integrity monitoring, and a built-in firewall with WAF rules and login protection.
+WordPress malware & vulnerability scanner. Detect and remove malware, vulnerable plugins and file changes instantly.
 
 == Description ==
-VulnTitan protects WordPress sites with a focused, practical security stack: vulnerability scanner, malware scanner, file integrity scanner, and firewall protection in one plugin.
 
-It uses real-time vulnerability intelligence from the VulnTitan API to detect known issues in WordPress core, plugins, and themes, while local scanners inspect files for malware patterns and unauthorized file changes.
+VulnTitan is a lightweight WordPress malware scanner and malware removal tool that detects infected files and vulnerable plugins before they can be exploited.
 
-Firewall capabilities include early MU-plugin runtime loading, suspicious path traversal and sensitive-file probe blocking, SQL injection and command injection WAF payload checks, endpoint whitelisting, and login lockout protection against repeated brute-force attempts.
+Instantly scan your WordPress site for malware infections and known vulnerabilities, review detailed results, and clean or remove malware safely using a guided fix workflow with automatic backups.
 
-Key features:
-- Vulnerability scanner for WordPress core, plugins, and themes (API-backed threat intelligence)
-- Malware scanner with problematic-file overview, code preview context, and safe-fix workflow with backups
-- File integrity scanner with baseline comparison, queue-based processing, and actionable status legends
-- Firewall with WAF payload rules (SQLi + command injection), whitelist controls, and login protection
-- Security-first storage and cleanup routines for scan queues, logs, and backup artifacts
+Unlike heavy security suites, VulnTitan focuses on practical protection: vulnerability detection, malware scanning and removal, file integrity monitoring, and essential firewall protection — without unnecessary bloat.
+
+= Malware Scanner =
+
+The WordPress malware scanner inspects your site files for suspicious code patterns and known malicious signatures.
+
+- Detect malware infections in core, plugins, and themes
+- Review problematic files with contextual code preview
+- Safe-fix workflow with automatic backups
+- Clear severity indicators and actionable recommendations
+
+= Vulnerability Scanner =
+
+The vulnerability scanner checks your installed WordPress core, plugins, and themes against a real-time vulnerability database powered by the VulnTitan API.
+
+- Detect vulnerable plugins and themes
+- Identify outdated components with known security risks
+- Real-time vulnerability intelligence
+- Clear risk explanations and remediation guidance
+
+= File Integrity Scanner =
+
+Monitor unauthorized file changes and unexpected modifications.
+
+- Baseline comparison for WordPress files
+- Queue-based processing for performance safety
+- Visual status legends for fast review
+- Actionable next steps for suspicious changes
+
+= Firewall & Login Protection =
+
+VulnTitan includes lightweight firewall and WAF protection to block common attack patterns.
+
+- Early MU-plugin runtime request guards
+- SQL injection (SQLi) payload protection
+- Command injection detection
+- Suspicious path traversal blocking
+- Endpoint whitelisting controls
+- Login lockout protection against brute-force attacks
+
+= Security-First Architecture =
+
+- Secure storage and cleanup of scan queues and logs
+- Hardened backup handling outside `ABSPATH` by default
+- Adaptive performance tuning for safe large-site scanning
 
 == External services ==
 
-This plugin connects to an external API at https://vulntitan.com/api/vulnerabilities to fetch up-to-date vulnerability data for WordPress core, plugins, and themes. This data is essential to detect known vulnerabilities during scan operations.
+This plugin connects to an external API at https://vulntitan.com/api/vulnerabilities to fetch up-to-date vulnerability data for WordPress core, plugins, and themes. This data is essential for detecting known vulnerabilities during scan operations.
 
-When a scan is performed, the following data is sent to the VulnTitan API:
-- The slug and version of each plugin, theme, or WordPress core installation on the site.
+When a vulnerability scan is performed, the following data is sent to the VulnTitan API:
+- The slug and version of each plugin
+- The slug and version of each theme
+- The WordPress core version
 
-This data is transmitted only during scans initiated by the user or by scheduled scan settings. No personal or user-identifying information is collected, transmitted, or stored.
+This data is transmitted only during scans initiated by the user or by scheduled scan settings. No personal, user-identifying, or sensitive site data is collected, transmitted, or stored.
 
-The external service is provided by VulnTitan.com.
+The external service is provided and operated by VulnTitan.com.
 
 - Terms of Service: https://vulntitan.com/terms
 - Privacy Policy: https://vulntitan.com/privacy
 
 == Screenshots ==
 
-1. Dashboard view of the vulnerability scanner.
-2. Example vulnerability detection results.
+1. WordPress malware and vulnerability scan dashboard overview.
+2. Malware detection results with safe-fix workflow and backup protection.
+3. Vulnerability scanner results showing vulnerable plugins and themes.
+4. File integrity scan results with baseline comparison.
+5. Firewall and WAF protection settings panel.
 
 == Installation ==
 
@@ -48,7 +91,7 @@ The external service is provided by VulnTitan.com.
 
 1. Navigate to **Plugins > Add New**
 2. Click **Upload Plugin**
-3. Upload the downloaded ZIP file of the plugin
+3. Upload the downloaded ZIP file
 4. Click **Install Now**, then **Activate**
 
 = From FTP or File Manager =
@@ -56,37 +99,46 @@ The external service is provided by VulnTitan.com.
 1. Upload the extracted `vulntitan` folder to the `/wp-content/plugins/` directory
 2. Go to your WordPress dashboard
 3. Navigate to **Plugins > Installed Plugins**
-4. Find **VulnTitan Scanner** and click **Activate**
+4. Find **VulnTitan** and click **Activate**
 
 = Once activated =
 
 - Go to **VulnTitan** in your admin menu
-- Click **Scan Now** to start scanning your plugins, themes, and core files
-- View detailed vulnerability results in real-time
+- Click **Scan Now** to run a malware and vulnerability scan
+- Review detected vulnerabilities, malware infections, and file integrity issues
+- Apply guided safe fixes where needed
 
 == Frequently Asked Questions ==
 
 = Who owns the VulnTitan API? =
-The VulnTitan API is developed, owned, and maintained by the same team behind this plugin. It is not a third-party service. The API is hosted and operated solely by the plugin authors to provide accurate and real-time vulnerability data for WordPress sites.
+
+The VulnTitan API is developed, owned, and maintained by the same team behind this plugin. It is not a third-party service. The API is operated solely to provide accurate and real-time vulnerability intelligence for WordPress sites.
 
 = What data does the plugin send to the API? =
-The plugin sends only non-personal information such as plugin slugs, theme slugs, and WordPress core version numbers. No personal user data, login credentials, email addresses, or any sensitive site information is transmitted or stored.
 
-= Why does the plugin need to connect to the VulnTitan API? =
-The VulnTitan API provides up-to-date vulnerability data for plugins, themes, and the WordPress core. This connection is required to scan and detect known security issues based on your installed components.
+The plugin sends only non-personal technical information such as plugin slugs, theme slugs, and WordPress core version numbers. No personal data, login credentials, email addresses, or sensitive information is transmitted or stored.
 
-= Is API usage optional? =
-No. The API connection is required for the plugin to function as intended. However, no personal data is collected or stored, and the API is subject to fair use limits to ensure consistent availability.
+= Why is the API connection required? =
+
+The API provides up-to-date vulnerability data needed to detect known security issues affecting WordPress core, plugins, and themes. Without this connection, vulnerability detection would not function correctly.
+
+= Does VulnTitan remove malware? =
+
+Yes. When malware is detected, VulnTitan provides a guided safe-fix workflow with backup protection so you can review and safely remove infected files.
 
 == Changelog ==
 
-= v2.0.0 - 25 Feb, 2026 =
-* Major release with redesigned Vulnerability/Malware/Integrity scan UX.
-* Malware scanner now includes detailed problematic-files panel, code preview, and guided safe-fix actions.
-* Integrity scanner now includes better legends, problematic summary, next steps, and adaptive safe batch performance tuning.
-* New Firewall module added as a dedicated section, including MU runtime request guards and login lockout protection.
-* New WAF payload protection added for SQL injection and command injection with configurable whitelist path patterns.
-* Security hardening added for malware-fix backups (outside `ABSPATH` by default, web-root fallback disabled by default).
-* Automated cleanup/rotation added for integrity queues and malware backup files.
+= v2.0.1 - 03 Mar, 2026 =
+* Fixed Vulnerability scanner UI so the "Vulnerability Overview" section stays pinned at the top while results are scrolled.
+* Reduced Malware scanner false positives for benign CSS `content:` strings and similar static string-literal matches.
 
-For full release history and detailed notes, see `CHANGELOG.md` included in this plugin package.
+= v2.0.0 - 25 Feb, 2026 =
+* Major release with redesigned Malware, Vulnerability, and File Integrity scan UX.
+* Improved malware scanner with detailed problematic-files panel and guided safe-fix actions.
+* Enhanced vulnerability detection powered by updated API intelligence.
+* Improved file integrity scanner with clearer legends and performance tuning.
+* Added dedicated Firewall module with MU runtime guards and login lockout protection.
+* Added WAF payload protection for SQL injection and command injection.
+* Security hardening for backup storage and automated cleanup routines.
+
+For full release history, see `CHANGELOG.md` included in the plugin package.
