@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-03-10
+### Fixed
+- Reduced malware scanner false positives for base64-decoded signature and key material.
+- Avoided false positives from benign `data:image/*;base64,` CSS payloads embedded in PHP/JS strings.
+- Prevented false positives on large serialized option blobs (e.g., cached security rulesets) without execution/file-write indicators.
+
 ## [2.0.1] - 2026-03-03
 ### Fixed
 - Vulnerability scanner "Vulnerability Overview" panel now stays pinned at the top of the results area while scan content scrolls below it.
