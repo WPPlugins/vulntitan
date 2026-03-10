@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -127,6 +127,11 @@ The API provides up-to-date vulnerability data needed to detect known security i
 Yes. When malware is detected, VulnTitan provides a guided safe-fix workflow with backup protection so you can review and safely remove infected files.
 
 == Changelog ==
+
+= v2.0.3 - 10 Mar, 2026 =
+* Reduced false positives for benign decode-only utilities (e.g., base64 + gzuncompress).
+* Reduced false positives for safe data:image/svg+xml;base64 payloads.
+* Disabled auto-fix for low-risk malware findings to prevent accidental code removal.
 
 = v2.0.2 - 10 Mar, 2026 =
 * Reduced malware scanner false positives for base64-decoded signature and key material.

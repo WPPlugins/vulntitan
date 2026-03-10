@@ -240,6 +240,7 @@ class Admin
                 'malware_fixed' => esc_html__('Fixed', 'vulntitan'),
                 'malware_fix_confirm' => esc_html__('Apply safe fix for this suspicious line? A backup will be created.', 'vulntitan'),
                 'malware_fix_no_line' => esc_html__('This finding has no exact line, so auto-fix is not available.', 'vulntitan'),
+                'malware_fix_unavailable' => esc_html__('Auto-fix is disabled for low-risk findings.', 'vulntitan'),
                 'malware_fix_success' => esc_html__('Fix applied.', 'vulntitan'),
                 'malware_fix_error' => esc_html__('Auto-fix failed.', 'vulntitan'),
                 'malware_fix_backup' => esc_html__('Backup', 'vulntitan'),

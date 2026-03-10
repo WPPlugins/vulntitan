@@ -228,6 +228,10 @@ class Ajax
             wp_send_json_error(['message' => esc_html__('Invalid fix request.', 'vulntitan')]);
         }
 
+        if (!$this->isFixablePatternList($patterns)) {
+            wp_send_json_error(['message' => esc_html__('Auto-fix is disabled for low-risk findings.', 'vulntitan')]);
+        }
+
         $relativePath = ltrim(str_replace('\\', '/', $filePath), '/');
         $absolutePath = ABSPATH . $relativePath;
         $realAbsolute = realpath($absolutePath);
@@ -420,6 +424,31 @@ class Ajax
         $suffix = $normalizedPatterns ? ' [' . trim((string) $normalizedPatterns) . ']' : '';
 
         return sprintf('/* VulnTitan quarantine: suspicious code removed at line %d%s */', $lineNumber, $suffix);
+    }
+
+    protected function isFixablePatternList(string $patterns): bool
+    {
+        $items = array_filter(array_map('trim', explode(',', strtolower($patterns))));
+        if (empty($items)) {
+            return false;
+        }
+
+        $fixablePatterns = [
+            'eval', 'assert', 'create_function', 'preg_replace_eval',
+            'system', 'exec', 'shell_exec', 'passthru', 'popen', 'proc_open',
+            'include_user_input', 'file_put_contents', 'fwrite', 'move_uploaded_file',
+            'js_function_ctor', 'js_eval_accessor', 'js_timer_string',
+            'eval_base64_chain', 'decode_execution_chain', 'user_input_execution_chain',
+            'encoded_file_write_chain', 'upload_input_chain',
+        ];
+
+        foreach ($items as $pattern) {
+            if (in_array($pattern, $fixablePatterns, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function integrityScanInit(): void
