@@ -5,207 +5,200 @@ namespace VulnTitan\Admin\Pages;
 class Dashboard extends TemplateParts
 {
     public static function render() { ?>
-        <div class="wrap vulntitan-wrapper">
+        <div class="wrap vulntitan-wrapper vulntitan-wrapper--dashboard">
             <div class="vulntitan-layout">
                 <div class="vulntitan-main">
                     <?php self::header(); ?>
 
-                    <div class="vulntitan-dashboard-section-wrapper">
-                        <div class="vulntitan-dashboard-section">
-                            <div class="vulntitan-dashboard-card">
-                                <div class="vulntitan-card-header">
-                                    <h2 class="vulntitan-card-title">
-                                        <div class="vulntitan-card-icon">
-                                            <img src="<?php echo esc_url( VULNTITAN_PLUGIN_URL ); ?>/assets/img/vulnerability-icon.png">
-                                        </div> 
-                                        <?php esc_html_e('Vulnerability', 'vulntitan'); ?>
-                                    </h2>
-                                </div>
-
-                                <button type="button" class="vulntitan-scan-button" id="vulntitan-start-vulnerability-scan">
-                                    <?php esc_html_e('Start Scan', 'vulntitan'); ?>
-                                </button>
-                                
-                                <p class="vulntitan-card-description">
-                                    <?php esc_html_e('Detects known vulnerabilities in installed plugins, themes, and the WordPress core by comparing against a real-time vulnerability database.', 'vulntitan'); ?>
+                    <div class="vulntitan-dashboard-section-wrapper vulntitan-elite-dashboard">
+                        <section class="vulntitan-elite-hero">
+                            <div class="vulntitan-elite-hero-content">
+                                <span class="vulntitan-elite-kicker"><?php esc_html_e('Security Command Center', 'vulntitan'); ?></span>
+                                <h2 class="vulntitan-elite-title"><?php esc_html_e('Elite Threat Scanner', 'vulntitan'); ?></h2>
+                                <p class="vulntitan-elite-subtitle">
+                                    <?php esc_html_e('Run precision scans across your WordPress stack with real-time intelligence, forensic previews, and safe remediation workflows.', 'vulntitan'); ?>
                                 </p>
-                            </div>
-
-                            <div class="vulntitan-dashboard-card malware-scan-card">
-                                <div class="vulntitan-card-header">
-                                    <h2 class="vulntitan-card-title">
-                                        <div class="vulntitan-card-icon">
-                                            <img src="<?php echo esc_url( VULNTITAN_PLUGIN_URL ); ?>/assets/img/malware-icon.png">
-                                        </div> 
-                                        <?php esc_html_e('Malware', 'vulntitan'); ?>
-                                    </h2>
+                                <div class="vulntitan-elite-metrics">
+                                    <span class="vulntitan-metric-pill"><?php esc_html_e('Realtime Intelligence', 'vulntitan'); ?></span>
+                                    <span class="vulntitan-metric-pill"><?php esc_html_e('Safe Fix Engine', 'vulntitan'); ?></span>
+                                    <span class="vulntitan-metric-pill"><?php esc_html_e('Integrity Baselines', 'vulntitan'); ?></span>
                                 </div>
-                                
-                                <button type="button" class="vulntitan-scan-button" id="vulntitan-start-malware-scan">
-                                    <?php esc_html_e('Start Scan', 'vulntitan'); ?>
-                                </button>
-                                
-                                <p class="vulntitan-card-description">
-                                    <?php esc_html_e('Scans your WordPress files for malicious patterns, obfuscated code, and known backdoor behaviors to detect potential infections.', 'vulntitan'); ?>
-                                </p>
                             </div>
+                            <div class="vulntitan-elite-hero-panel">
+                                <div class="vulntitan-panel-title"><?php esc_html_e('Scanner Status', 'vulntitan'); ?></div>
+                                <div class="vulntitan-elite-status">
+                                    <span class="vulntitan-status-pill is-ready"><?php esc_html_e('Ready', 'vulntitan'); ?></span>
+                                    <span class="vulntitan-status-meta"><?php esc_html_e('Engine: VulnTitan', 'vulntitan'); ?></span>
+                                </div>
+                                <div class="vulntitan-elite-status-grid">
+                                    <div class="vulntitan-status-card">
+                                        <div class="vulntitan-status-label"><?php esc_html_e('Detection Layers', 'vulntitan'); ?></div>
+                                        <div class="vulntitan-status-value"><?php esc_html_e('Malware, Vulnerabilities, Integrity', 'vulntitan'); ?></div>
+                                    </div>
+                                    <div class="vulntitan-status-card">
+                                        <div class="vulntitan-status-label"><?php esc_html_e('Coverage', 'vulntitan'); ?></div>
+                                        <div class="vulntitan-status-value"><?php esc_html_e('Core, Plugins, Themes', 'vulntitan'); ?></div>
+                                    </div>
+                                    <div class="vulntitan-status-card">
+                                        <div class="vulntitan-status-label"><?php esc_html_e('Workflow', 'vulntitan'); ?></div>
+                                        <div class="vulntitan-status-value"><?php esc_html_e('Scan -> Review -> Resolve', 'vulntitan'); ?></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
 
-
-                            <div class="vulntitan-dashboard-card">
-                                <h2 class="vulntitan-card-title">
+                        <section class="vulntitan-elite-scan-grid">
+                            <article class="vulntitan-dashboard-card vulntitan-scan-card">
+                                <div class="vulntitan-scan-card-head">
                                     <div class="vulntitan-card-icon">
-                                        <img src="<?php echo esc_url( VULNTITAN_PLUGIN_URL ); ?>/assets/img/integrity-icon.png">
-                                    </div> 
-                                    <?php esc_html_e('Integrity', 'vulntitan'); ?>
-                                </h2>
-                            
-                                <button type="button" class="vulntitan-scan-button" id="vulntitan-start-integrity-scan">
-                                    <?php esc_html_e('Start Scan', 'vulntitan'); ?>
-                                </button>
+                                        <img src="<?php echo esc_url( VULNTITAN_PLUGIN_URL ); ?>/assets/img/vulnerability-icon.png" alt="">
+                                    </div>
+                                    <div class="vulntitan-scan-card-head-text">
+                                        <h3 class="vulntitan-scan-card-title"><?php esc_html_e('Vulnerability', 'vulntitan'); ?></h3>
+                                        <div class="vulntitan-scan-card-meta"><?php esc_html_e('Realtime threat intelligence', 'vulntitan'); ?></div>
+                                    </div>
+                                    <span class="vulntitan-scan-chip"><?php esc_html_e('Coverage: Full Stack', 'vulntitan'); ?></span>
+                                </div>
 
-                                <p class="vulntitan-card-description">
-                                    <?php esc_html_e('Verifies the integrity of core, plugin, and theme files by comparing their hashes against a secure baseline or official WordPress checksums.', 'vulntitan'); ?>
+                                <p class="vulntitan-scan-card-desc">
+                                    <?php esc_html_e('Detects known vulnerabilities in installed plugins, themes, and core by comparing against live intelligence feeds.', 'vulntitan'); ?>
                                 </p>
-                            </div>
-                        </div>
-                        
-                        <div id="vulntitan-scan-progress-bar-container" style="display: none;">
-                            <div id="vulntitan-scan-progress" style="height: 24px; background: #1f2937; border-radius: 4px; overflow: hidden; position: relative;">
-                                <div id="vulntitan-scan-progress-bar" style="height: 100%; width: 0%; background: #2052d7; transition: width 0.3s;">
-                                    <span id="vulntitan-scan-progress-text" style="position: absolute; left: 50%; top: 0; width: 100%; text-align: center; color: #fff; font-weight: bold; line-height: 24px; transform: translateX(-50%); margin:0 10px;">0%</span>
+
+                                <div class="vulntitan-scan-card-actions">
+                                    <button type="button" class="vulntitan-scan-button" id="vulntitan-start-vulnerability-scan">
+                                        <?php esc_html_e('Start Scan', 'vulntitan'); ?>
+                                    </button>
+                                </div>
+                            </article>
+
+                            <article class="vulntitan-dashboard-card vulntitan-scan-card vulntitan-scan-card--accent">
+                                <div class="vulntitan-scan-card-head">
+                                    <div class="vulntitan-card-icon">
+                                        <img src="<?php echo esc_url( VULNTITAN_PLUGIN_URL ); ?>/assets/img/malware-icon.png" alt="">
+                                    </div>
+                                    <div class="vulntitan-scan-card-head-text">
+                                        <h3 class="vulntitan-scan-card-title"><?php esc_html_e('Malware', 'vulntitan'); ?></h3>
+                                        <div class="vulntitan-scan-card-meta"><?php esc_html_e('Behavioral + signature analysis', 'vulntitan'); ?></div>
+                                    </div>
+                                    <span class="vulntitan-scan-chip"><?php esc_html_e('Signal: High', 'vulntitan'); ?></span>
+                                </div>
+
+                                <p class="vulntitan-scan-card-desc">
+                                    <?php esc_html_e('Scans your WordPress files for malicious patterns, obfuscated payloads, and backdoor behaviors.', 'vulntitan'); ?>
+                                </p>
+
+                                <div class="vulntitan-scan-card-actions">
+                                    <button type="button" class="vulntitan-scan-button" id="vulntitan-start-malware-scan">
+                                        <?php esc_html_e('Start Scan', 'vulntitan'); ?>
+                                    </button>
+                                </div>
+                            </article>
+
+                            <article class="vulntitan-dashboard-card vulntitan-scan-card">
+                                <div class="vulntitan-scan-card-head">
+                                    <div class="vulntitan-card-icon">
+                                        <img src="<?php echo esc_url( VULNTITAN_PLUGIN_URL ); ?>/assets/img/integrity-icon.png" alt="">
+                                    </div>
+                                    <div class="vulntitan-scan-card-head-text">
+                                        <h3 class="vulntitan-scan-card-title"><?php esc_html_e('Integrity', 'vulntitan'); ?></h3>
+                                        <div class="vulntitan-scan-card-meta"><?php esc_html_e('Baseline verification', 'vulntitan'); ?></div>
+                                    </div>
+                                    <span class="vulntitan-scan-chip"><?php esc_html_e('Zero Trust', 'vulntitan'); ?></span>
+                                </div>
+
+                                <p class="vulntitan-scan-card-desc">
+                                    <?php esc_html_e('Verifies core, plugin, and theme files against trusted baselines and official checksums.', 'vulntitan'); ?>
+                                </p>
+
+                                <div class="vulntitan-scan-card-actions">
+                                    <button type="button" class="vulntitan-scan-button" id="vulntitan-start-integrity-scan">
+                                        <?php esc_html_e('Start Scan', 'vulntitan'); ?>
+                                    </button>
+                                </div>
+                            </article>
+                        </section>
+
+                        <section class="vulntitan-elite-output">
+                            <div id="vulntitan-scan-progress-bar-container" class="vulntitan-panel vulntitan-panel--progress is-hidden">
+                                <div class="vulntitan-panel-title"><?php esc_html_e('Scan Progress', 'vulntitan'); ?></div>
+                                <div id="vulntitan-scan-progress">
+                                    <div id="vulntitan-scan-progress-bar"></div>
+                                    <span id="vulntitan-scan-progress-text">0%</span>
                                 </div>
                             </div>
-                        </div>
 
-                        <div id="vulntitan-integrity-legend-container" class="vuln-mt-20" style="display:none; border: 1px solid #20252F; background-color: #0F151C; border-radius: 8px; padding: 12px 14px;">
-                            <style>
-                                #vulntitan-integrity-legend-grid {
-                                    display: grid;
-                                    grid-template-columns: repeat(4, minmax(0, 1fr));
-                                    gap: 8px;
-                                    margin-top: 10px;
-                                }
-
-                                .vulntitan-integrity-legend-item {
-                                    display: flex;
-                                    align-items: flex-start;
-                                    gap: 8px;
-                                    border: 1px solid #20252F;
-                                    border-radius: 6px;
-                                    padding: 8px 10px;
-                                    background: #121b25;
-                                    min-width: 0;
-                                }
-
-                                .vulntitan-integrity-legend-dot {
-                                    width: 10px;
-                                    height: 10px;
-                                    border-radius: 50%;
-                                    flex: 0 0 10px;
-                                    margin-top: 3px;
-                                }
-
-                                .vulntitan-integrity-legend-text {
-                                    font-size: 12px;
-                                    color: #cbd5e1;
-                                    line-height: 1.45;
-                                }
-
-                                #vulntitan-integrity-legend-extra {
-                                    margin-top: 10px;
-                                    display: flex;
-                                    align-items: flex-start;
-                                    gap: 8px;
-                                    padding: 8px 10px;
-                                    border: 1px dashed #3a2f49;
-                                    border-radius: 6px;
-                                    background: #15131c;
-                                }
-
-                                #vulntitan-integrity-legend-extra .vulntitan-integrity-legend-text {
-                                    color: #ddd6fe;
-                                }
-
-                                @media (max-width: 782px) {
-                                    #vulntitan-integrity-legend-grid {
-                                        grid-template-columns: repeat(2, minmax(0, 1fr));
-                                    }
-                                }
-                            </style>
-
-                            <div style="font-size: 13px; font-weight: 700; color: #d8e2ef;">
-                                <?php esc_html_e('Integrity Status Legend', 'vulntitan'); ?>
-                            </div>
-                            <div style="font-size: 12px; color: #9fb3c8; margin-top: 4px;">
-                                <?php esc_html_e('Quick guide: each status color explains what the scanner found for that file.', 'vulntitan'); ?>
-                            </div>
-                            <div id="vulntitan-integrity-legend-grid">
-                                <div class="vulntitan-integrity-legend-item">
-                                    <span class="vulntitan-integrity-legend-dot" style="background:#10b981;"></span>
-                                    <span class="vulntitan-integrity-legend-text"><strong>OK</strong> - <?php esc_html_e('File hash matches expected baseline/checksum.', 'vulntitan'); ?></span>
+                            <div id="vulntitan-integrity-legend-container" class="vulntitan-panel vulntitan-panel--legend is-hidden">
+                                <div class="vulntitan-panel-title"><?php esc_html_e('Integrity Status Legend', 'vulntitan'); ?></div>
+                                <div class="vulntitan-panel-subtitle">
+                                    <?php esc_html_e('Quick guide: each status color explains what the scanner found for that file.', 'vulntitan'); ?>
                                 </div>
-                                <div class="vulntitan-integrity-legend-item">
-                                    <span class="vulntitan-integrity-legend-dot" style="background:#f59e0b;"></span>
-                                    <span class="vulntitan-integrity-legend-text"><strong>MODIFIED</strong> - <?php esc_html_e('File exists, but hash differs from expected value.', 'vulntitan'); ?></span>
+                                <div id="vulntitan-integrity-legend-grid" class="vulntitan-integrity-legend-grid">
+                                    <div class="vulntitan-integrity-legend-item">
+                                        <span class="vulntitan-integrity-legend-dot" style="background:#10b981;"></span>
+                                        <span class="vulntitan-integrity-legend-text"><strong>OK</strong> - <?php esc_html_e('File hash matches expected baseline/checksum.', 'vulntitan'); ?></span>
+                                    </div>
+                                    <div class="vulntitan-integrity-legend-item">
+                                        <span class="vulntitan-integrity-legend-dot" style="background:#f59e0b;"></span>
+                                        <span class="vulntitan-integrity-legend-text"><strong>MODIFIED</strong> - <?php esc_html_e('File exists, but hash differs from expected value.', 'vulntitan'); ?></span>
+                                    </div>
+                                    <div class="vulntitan-integrity-legend-item">
+                                        <span class="vulntitan-integrity-legend-dot" style="background:#ef4444;"></span>
+                                        <span class="vulntitan-integrity-legend-text"><strong>MISSING</strong> - <?php esc_html_e('File is expected but not present on disk.', 'vulntitan'); ?></span>
+                                    </div>
+                                    <div class="vulntitan-integrity-legend-item">
+                                        <span class="vulntitan-integrity-legend-dot" style="background:#38bdf8;"></span>
+                                        <span class="vulntitan-integrity-legend-text"><strong>UNEXPECTED</strong> - <?php esc_html_e('File was found, but no expected hash exists in baseline/checksum.', 'vulntitan'); ?></span>
+                                    </div>
                                 </div>
-                                <div class="vulntitan-integrity-legend-item">
-                                    <span class="vulntitan-integrity-legend-dot" style="background:#ef4444;"></span>
-                                    <span class="vulntitan-integrity-legend-text"><strong>MISSING</strong> - <?php esc_html_e('File is expected but not present on disk.', 'vulntitan'); ?></span>
-                                </div>
-                                <div class="vulntitan-integrity-legend-item">
-                                    <span class="vulntitan-integrity-legend-dot" style="background:#38bdf8;"></span>
-                                    <span class="vulntitan-integrity-legend-text"><strong>UNEXPECTED</strong> - <?php esc_html_e('File was found, but no expected hash exists in baseline/checksum.', 'vulntitan'); ?></span>
+                                <div id="vulntitan-integrity-legend-extra" class="vulntitan-integrity-legend-extra">
+                                    <span class="vulntitan-integrity-legend-dot" style="background:#a78bfa;"></span>
+                                    <span class="vulntitan-integrity-legend-text"><strong>ERROR</strong> - <?php esc_html_e('Scanner could not process this file due to a runtime/read issue.', 'vulntitan'); ?></span>
                                 </div>
                             </div>
-                            <div id="vulntitan-integrity-legend-extra">
-                                <span class="vulntitan-integrity-legend-dot" style="background:#a78bfa;"></span>
-                                <span class="vulntitan-integrity-legend-text"><strong>ERROR</strong> - <?php esc_html_e('Scanner could not process this file due to a runtime/read issue.', 'vulntitan'); ?></span>
-                            </div>
-                        </div>
 
-                        <div id="vulntitan-malware-overview-container" class="vuln-mt-20" style="display:none; border: 1px solid #20252F; background-color: #0F151C; border-radius: 8px; padding: 12px 14px;">
-                            <div id="vulntitan-malware-overview-content"></div>
-                        </div>
+                            <div id="vulntitan-malware-overview-container" class="vulntitan-panel is-hidden">
+                                <div id="vulntitan-malware-overview-content"></div>
+                            </div>
 
-                        <div id="vulntitan-malware-problematic-container" class="vuln-mt-20" style="display:none; border: 1px solid #3b2020; background-color: #140f12; border-radius: 8px; padding: 12px 14px;">
-                            <div style="font-size: 13px; font-weight: 700; color: #fecaca;">
-                                <?php esc_html_e('Problematic Malware Files', 'vulntitan'); ?>
+                            <div id="vulntitan-malware-problematic-container" class="vulntitan-panel vulntitan-panel--danger is-hidden">
+                                <div class="vulntitan-panel-title is-danger">
+                                    <?php esc_html_e('Problematic Malware Files', 'vulntitan'); ?>
+                                </div>
+                                <div class="vulntitan-panel-subtitle">
+                                    <?php esc_html_e('Review infected files and inspect suspicious code preview before taking action.', 'vulntitan'); ?>
+                                </div>
+                                <div id="vulntitan-malware-problematic-summary" class="vulntitan-panel-summary"></div>
+                                <div id="vulntitan-malware-problematic-list" class="vulntitan-panel-grid"></div>
                             </div>
-                            <div style="font-size: 12px; color: #fda4af; margin-top: 4px;">
-                                <?php esc_html_e('Review infected files and inspect suspicious code preview before taking action.', 'vulntitan'); ?>
-                            </div>
-                            <div id="vulntitan-malware-problematic-summary" style="margin-top: 10px;"></div>
-                            <div id="vulntitan-malware-problematic-list" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin-top: 10px;"></div>
-                        </div>
 
-                        <div id="vulntitan-scan-results-container" class="vuln-mt-30" style="display:none; border: 1px solid #20252F; background-color: #0F151C; max-height: 400px; height: 100%; overflow-y: auto; padding:0 20px;">
-                            <div id="vulntitan-scan-results" style="margin-top: 20px;"></div>
-                        </div>
+                            <div id="vulntitan-scan-results-container" class="vulntitan-panel vulntitan-panel--results is-hidden">
+                                <div class="vulntitan-panel-title"><?php esc_html_e('Scan Output', 'vulntitan'); ?></div>
+                                <div id="vulntitan-scan-results"></div>
+                            </div>
 
-                        <div id="vulntitan-integrity-problematic-container" class="vuln-mt-20" style="display:none; border: 1px solid #3b2020; background-color: #140f12; border-radius: 8px; padding: 12px 14px;">
-                            <div style="font-size: 13px; font-weight: 700; color: #fecaca;">
-                                <?php esc_html_e('Problematic Integrity Files', 'vulntitan'); ?>
+                            <div id="vulntitan-integrity-problematic-container" class="vulntitan-panel vulntitan-panel--danger is-hidden">
+                                <div class="vulntitan-panel-title is-danger">
+                                    <?php esc_html_e('Problematic Integrity Files', 'vulntitan'); ?>
+                                </div>
+                                <div class="vulntitan-panel-subtitle">
+                                    <?php esc_html_e('Files listed below require review because they differ from expected integrity state.', 'vulntitan'); ?>
+                                </div>
+                                <div id="vulntitan-integrity-problematic-summary" class="vulntitan-panel-summary"></div>
+                                <div id="vulntitan-integrity-problematic-list" class="vulntitan-panel-grid is-scrollable"></div>
                             </div>
-                            <div style="font-size: 12px; color: #fda4af; margin-top: 4px;">
-                                <?php esc_html_e('Files listed below require review because they differ from expected integrity state.', 'vulntitan'); ?>
-                            </div>
-                            <div id="vulntitan-integrity-problematic-summary" style="margin-top: 10px;"></div>
-                            <div id="vulntitan-integrity-problematic-list" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin-top: 10px; max-height: 260px; overflow-y: auto; padding-right: 4px;"></div>
-                        </div>
 
-                        <div id="vulntitan-integrity-next-steps-container" class="vuln-mt-20" style="display:none; border: 1px solid #1f3346; background-color: #101a24; border-radius: 8px; padding: 12px 14px;">
-                            <div style="font-size: 13px; font-weight: 700; color: #bfdbfe;">
-                                <?php esc_html_e('Recommended Next Steps', 'vulntitan'); ?>
+                            <div id="vulntitan-integrity-next-steps-container" class="vulntitan-panel vulntitan-panel--info is-hidden">
+                                <div class="vulntitan-panel-title is-info">
+                                    <?php esc_html_e('Recommended Next Steps', 'vulntitan'); ?>
+                                </div>
+                                <div class="vulntitan-panel-subtitle">
+                                    <?php esc_html_e('Follow these actions before deleting or replacing files.', 'vulntitan'); ?>
+                                </div>
+                                <ol id="vulntitan-integrity-next-steps-list" class="vulntitan-panel-list"></ol>
                             </div>
-                            <div style="font-size: 12px; color: #93c5fd; margin-top: 4px;">
-                                <?php esc_html_e('Follow these actions before deleting or replacing files.', 'vulntitan'); ?>
-                            </div>
-                            <ol id="vulntitan-integrity-next-steps-list" style="margin: 10px 0 0 20px; color: #dbeafe; font-size: 12px; line-height: 1.6;"></ol>
-                        </div>
-                        
+                        </section>
                     </div>
                 </div>
-                <?php self::sidebar(); ?>
             </div>
             <?php self::footer(); ?>
         </div>

@@ -261,7 +261,8 @@ class Admin
             'manage_options',
             'vulntitan',
             [Dashboard::class, 'render'],
-            VULNTITAN_PLUGIN_URL . '/assets/img/vulntitan-32x32.png?ver=0.1',
+            VULNTITAN_PLUGIN_URL . '/assets/img/vulntitan-32x32.png?ver=2.0',
+            74
         );
 
         add_submenu_page(

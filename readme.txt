@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,7 @@ The external service is provided and operated by VulnTitan.com.
 3. Vulnerability scanner results showing vulnerable plugins and themes.
 4. File integrity scan results with baseline comparison.
 5. Firewall and WAF protection settings panel.
+6. Vulnerability scan progress bar.
 
 == Installation ==
 
@@ -127,6 +128,13 @@ The API provides up-to-date vulnerability data needed to detect known security i
 Yes. When malware is detected, VulnTitan provides a guided safe-fix workflow with backup protection so you can review and safely remove infected files.
 
 == Changelog ==
+
+= v2.0.4 - 10 Mar, 2026 =
+* Redesigned the VulnTitan Dashboard into an elite, professional security command center layout.
+* Redesigned the Firewall page into a professional command center layout.
+* Removed the dashboard sidebar to keep the UI focused on scan operations.
+* Redesigned the top navigation bar to match the new elite dashboard and firewall style.
+* Fixed scan progress indicator layout in the redesigned dashboard.
 
 = v2.0.3 - 10 Mar, 2026 =
 * Reduced false positives for benign decode-only utilities (e.g., base64 + gzuncompress).

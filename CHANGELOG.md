@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.4] - 2026-03-10
+### Changed
+- Redesigned the VulnTitan Dashboard into a more professional security layout.
+- Redesigned the Firewall page into a more professional layout.
+- Removed the dashboard sidebar to keep the UI focused on scan operations.
+- Redesigned the top navigation bar to match the dashboard and firewall style.
+
+### Fixed
+- Fixed scan progress indicator layout in the redesigned dashboard.
+
 ## [2.0.3] - 2026-03-10
 ### Fixed
 - Reduced false positives for benign decode-only utilities (e.g., base64 + gzuncompress).
