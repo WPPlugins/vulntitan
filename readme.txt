@@ -1,13 +1,13 @@
-=== WordPress Malware & Vulnerability Scanner – VulnTitan ===
+=== VulnTitan - Malware Scanner, Vulnerability Scanner & Security ===
 Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress malware & vulnerability scanner. Detect and remove malware, vulnerable plugins and file changes instantly.
+VulnTitan malware & vulnerability scanner for WordPress sites. Detect and remove malware, vulnerable plugins and file changes instantly.
 
 == Description ==
 
