@@ -39,60 +39,169 @@ class Firewall extends TemplateParts
                                 </div>
 
                                 <div class="vulntitan-firewall-form">
-                                    <div class="vulntitan-firewall-section">
-                                        <div class="vulntitan-firewall-section-title"><?php esc_html_e('Core Protection', 'vulntitan'); ?></div>
-                                        <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Master switches for the firewall runtime and login shield.', 'vulntitan'); ?></div>
+                                    <div class="vulntitan-firewall-workspace">
+                                        <div class="vulntitan-firewall-tabs" role="tablist" aria-label="<?php esc_attr_e('Firewall setting groups', 'vulntitan'); ?>">
+                                            <button
+                                                type="button"
+                                                class="vulntitan-firewall-tab is-active"
+                                                id="vulntitan-firewall-tab-access"
+                                                data-firewall-tab="access"
+                                                role="tab"
+                                                aria-selected="true"
+                                                aria-controls="vulntitan-firewall-panel-access"
+                                            >
+                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Access Shield', 'vulntitan'); ?></span>
+                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Runtime, login gate, and hidden entry path.', 'vulntitan'); ?></span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="vulntitan-firewall-tab"
+                                                id="vulntitan-firewall-tab-waf"
+                                                data-firewall-tab="waf"
+                                                role="tab"
+                                                aria-selected="false"
+                                                aria-controls="vulntitan-firewall-panel-waf"
+                                                tabindex="-1"
+                                            >
+                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('WAF Rules', 'vulntitan'); ?></span>
+                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Payload inspection and safe route exceptions.', 'vulntitan'); ?></span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="vulntitan-firewall-tab"
+                                                id="vulntitan-firewall-tab-lockouts"
+                                                data-firewall-tab="lockouts"
+                                                role="tab"
+                                                aria-selected="false"
+                                                aria-controls="vulntitan-firewall-panel-lockouts"
+                                                tabindex="-1"
+                                            >
+                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Lockouts & Logs', 'vulntitan'); ?></span>
+                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Brute-force thresholds, lock windows, and retention.', 'vulntitan'); ?></span>
+                                            </button>
+                                        </div>
 
-                                        <label class="vulntitan-firewall-toggle">
-                                            <input type="checkbox" id="vulntitan-firewall-enabled" class="vulntitan-firewall-checkbox" checked>
-                                            <span><?php esc_html_e('Enable Firewall', 'vulntitan'); ?></span>
-                                        </label>
+                                        <div class="vulntitan-firewall-tab-panels">
+                                            <section
+                                                class="vulntitan-firewall-tab-panel is-active"
+                                                id="vulntitan-firewall-panel-access"
+                                                data-firewall-tab-panel="access"
+                                                role="tabpanel"
+                                                aria-labelledby="vulntitan-firewall-tab-access"
+                                            >
+                                                <div class="vulntitan-firewall-tab-panel-head">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Access Shield', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Control the live firewall runtime and hide the default WordPress login endpoints behind a custom entry path.', 'vulntitan'); ?></div>
+                                                </div>
 
-                                        <label class="vulntitan-firewall-toggle">
-                                            <input type="checkbox" id="vulntitan-firewall-login-protection" class="vulntitan-firewall-checkbox" checked>
-                                            <span><?php esc_html_e('Enable Login Protection', 'vulntitan'); ?></span>
-                                        </label>
-                                    </div>
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Core Protection', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Master switches for the firewall runtime and login shield.', 'vulntitan'); ?></div>
 
-                                    <div class="vulntitan-firewall-section">
-                                        <div class="vulntitan-firewall-section-title"><?php esc_html_e('WAF Payload Protection', 'vulntitan'); ?></div>
-                                        <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Inspect request parameters for common SQL injection and command injection payloads.', 'vulntitan'); ?></div>
+                                                    <label class="vulntitan-firewall-toggle">
+                                                        <input type="checkbox" id="vulntitan-firewall-enabled" class="vulntitan-firewall-checkbox" checked>
+                                                        <span><?php esc_html_e('Enable Firewall', 'vulntitan'); ?></span>
+                                                    </label>
 
-                                        <label class="vulntitan-firewall-toggle">
-                                            <input type="checkbox" id="vulntitan-firewall-waf-sqli-enabled" class="vulntitan-firewall-checkbox" checked>
-                                            <span><?php esc_html_e('Enable SQL Injection Rule Set', 'vulntitan'); ?></span>
-                                        </label>
+                                                    <label class="vulntitan-firewall-toggle">
+                                                        <input type="checkbox" id="vulntitan-firewall-login-protection" class="vulntitan-firewall-checkbox" checked>
+                                                        <span><?php esc_html_e('Enable Login Protection', 'vulntitan'); ?></span>
+                                                    </label>
+                                                </div>
 
-                                        <label class="vulntitan-firewall-toggle">
-                                            <input type="checkbox" id="vulntitan-firewall-waf-command-enabled" class="vulntitan-firewall-checkbox" checked>
-                                            <span><?php esc_html_e('Enable Command Injection Rule Set', 'vulntitan'); ?></span>
-                                        </label>
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Hidden Login Route', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Replace the public login path with a private slug known only to administrators.', 'vulntitan'); ?></div>
 
-                                        <label class="vulntitan-firewall-field">
-                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('WAF Whitelist (Path patterns)', 'vulntitan'); ?></span>
-                                            <textarea id="vulntitan-firewall-waf-whitelist-paths" class="vulntitan-firewall-input vulntitan-firewall-textarea" rows="5" placeholder="/wp-json/my-plugin/*&#10;/custom-safe-endpoint"></textarea>
-                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('One pattern per line. Use * wildcard only when needed. Whitelist applies to SQLi/Command rules, not traversal/sensitive-file blocks.', 'vulntitan'); ?></small>
-                                        </label>
-                                    </div>
+                                                    <label class="vulntitan-firewall-field">
+                                                        <span class="vulntitan-firewall-field-label"><?php esc_html_e('Custom Login Slug', 'vulntitan'); ?></span>
+                                                        <input type="text" id="vulntitan-firewall-custom-login-slug" class="vulntitan-firewall-input" placeholder="secure-portal" autocomplete="off" spellcheck="false">
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Leave blank to keep the default WordPress login URLs. When set, logged-out visitors hitting wp-login.php or wp-admin will receive a 404 instead of the login screen.', 'vulntitan'); ?></small>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Use a unique slug that is not already used by an existing page.', 'vulntitan'); ?></small>
+                                                        <small class="vulntitan-firewall-field-help">
+                                                            <?php esc_html_e('Active login URL:', 'vulntitan'); ?>
+                                                            <code id="vulntitan-firewall-custom-login-url" class="vulntitan-firewall-runtime-path"><?php esc_html_e('Disabled', 'vulntitan'); ?></code>
+                                                        </small>
+                                                    </label>
+                                                </div>
+                                            </section>
 
-                                    <div class="vulntitan-firewall-section">
-                                        <div class="vulntitan-firewall-section-title"><?php esc_html_e('Login Lockout Policy', 'vulntitan'); ?></div>
-                                        <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Tighten brute force resilience with adaptive limits and retention.', 'vulntitan'); ?></div>
+                                            <section
+                                                class="vulntitan-firewall-tab-panel"
+                                                id="vulntitan-firewall-panel-waf"
+                                                data-firewall-tab-panel="waf"
+                                                role="tabpanel"
+                                                aria-labelledby="vulntitan-firewall-tab-waf"
+                                                hidden
+                                            >
+                                                <div class="vulntitan-firewall-tab-panel-head">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('WAF Rules', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Tune payload inspection so risky requests are blocked early while known-safe paths stay operational.', 'vulntitan'); ?></div>
+                                                </div>
 
-                                        <label class="vulntitan-firewall-field">
-                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Max failed attempts', 'vulntitan'); ?></span>
-                                            <input type="number" id="vulntitan-firewall-max-attempts" class="vulntitan-firewall-input" min="2" max="20" value="5">
-                                        </label>
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Payload Protection', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Inspect request parameters for common SQL injection and command injection payloads.', 'vulntitan'); ?></div>
 
-                                        <label class="vulntitan-firewall-field">
-                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Lockout duration (minutes)', 'vulntitan'); ?></span>
-                                            <input type="number" id="vulntitan-firewall-lockout-minutes" class="vulntitan-firewall-input" min="5" max="240" value="15">
-                                        </label>
+                                                    <label class="vulntitan-firewall-toggle">
+                                                        <input type="checkbox" id="vulntitan-firewall-waf-sqli-enabled" class="vulntitan-firewall-checkbox" checked>
+                                                        <span><?php esc_html_e('Enable SQL Injection Rule Set', 'vulntitan'); ?></span>
+                                                    </label>
 
-                                        <label class="vulntitan-firewall-field">
-                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Log retention (days)', 'vulntitan'); ?></span>
-                                            <input type="number" id="vulntitan-firewall-log-retention" class="vulntitan-firewall-input" min="1" max="365" value="30">
-                                        </label>
+                                                    <label class="vulntitan-firewall-toggle">
+                                                        <input type="checkbox" id="vulntitan-firewall-waf-command-enabled" class="vulntitan-firewall-checkbox" checked>
+                                                        <span><?php esc_html_e('Enable Command Injection Rule Set', 'vulntitan'); ?></span>
+                                                    </label>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Trusted Exceptions', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Whitelist routes that should bypass payload rules, without weakening traversal or sensitive-file protection.', 'vulntitan'); ?></div>
+
+                                                    <label class="vulntitan-firewall-field">
+                                                        <span class="vulntitan-firewall-field-label"><?php esc_html_e('WAF Whitelist (Path patterns)', 'vulntitan'); ?></span>
+                                                        <textarea id="vulntitan-firewall-waf-whitelist-paths" class="vulntitan-firewall-input vulntitan-firewall-textarea" rows="5" placeholder="/wp-json/my-plugin/*&#10;/custom-safe-endpoint"></textarea>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('One pattern per line. Use * wildcard only when needed. Whitelist applies to SQLi/Command rules, not traversal/sensitive-file blocks.', 'vulntitan'); ?></small>
+                                                    </label>
+                                                </div>
+                                            </section>
+
+                                            <section
+                                                class="vulntitan-firewall-tab-panel"
+                                                id="vulntitan-firewall-panel-lockouts"
+                                                data-firewall-tab-panel="lockouts"
+                                                role="tabpanel"
+                                                aria-labelledby="vulntitan-firewall-tab-lockouts"
+                                                hidden
+                                            >
+                                                <div class="vulntitan-firewall-tab-panel-head">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Lockouts & Logs', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Set aggressive but safe thresholds for failed logins and determine how long firewall intelligence stays available in the log store.', 'vulntitan'); ?></div>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Login Lockout Policy', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Tighten brute force resilience with adaptive limits and retention.', 'vulntitan'); ?></div>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Max failed attempts', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-max-attempts" class="vulntitan-firewall-input" min="2" max="20" value="5">
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Lockout duration (minutes)', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-lockout-minutes" class="vulntitan-firewall-input" min="5" max="240" value="15">
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Log retention (days)', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-log-retention" class="vulntitan-firewall-input" min="1" max="365" value="30">
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </section>
+                                        </div>
                                     </div>
                                 </div>
 

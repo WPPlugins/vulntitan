@@ -20,6 +20,7 @@ class FirewallService
         return [
             'enabled' => 1,
             'login_protection_enabled' => 1,
+            'custom_login_slug' => '',
             'waf_sqli_enabled' => 1,
             'waf_command_injection_enabled' => 1,
             'waf_whitelist_paths' => [],
@@ -49,6 +50,70 @@ class FirewallService
         update_option(self::OPTION_SETTINGS, $normalized, false);
 
         return $normalized;
+    }
+
+    public static function getCustomLoginSlug(): string
+    {
+        $settings = self::getSettings();
+
+        return (string) ($settings['custom_login_slug'] ?? '');
+    }
+
+    public static function isCustomLoginEnabled(): bool
+    {
+        return self::getCustomLoginSlug() !== '';
+    }
+
+    public static function getCustomLoginUrl(array $queryArgs = [], string $scheme = 'login'): string
+    {
+        $slug = self::getCustomLoginSlug();
+        if ($slug === '') {
+            return '';
+        }
+
+        $url = home_url('/' . user_trailingslashit($slug), $scheme);
+
+        if ($queryArgs) {
+            $url = add_query_arg($queryArgs, $url);
+        }
+
+        return $url;
+    }
+
+    public static function getLoginAccessData(): array
+    {
+        $slug = self::getCustomLoginSlug();
+
+        return [
+            'enabled' => $slug !== '',
+            'slug' => $slug,
+            'url' => $slug !== '' ? self::getCustomLoginUrl() : '',
+        ];
+    }
+
+    public static function validateCustomLoginSlug($input): array
+    {
+        $raw = is_scalar($input) ? trim((string) $input) : '';
+        $slug = self::sanitizeCustomLoginSlug($input);
+
+        if ($raw !== '' && $slug === '') {
+            return [
+                'slug' => '',
+                'error' => 'invalid',
+            ];
+        }
+
+        if ($slug !== '' && self::customLoginSlugConflicts($slug)) {
+            return [
+                'slug' => '',
+                'error' => 'conflict',
+            ];
+        }
+
+        return [
+            'slug' => $slug,
+            'error' => '',
+        ];
     }
 
     public static function getTableName(): string
@@ -552,6 +617,7 @@ class FirewallService
         return [
             'enabled' => !empty($settings['enabled']) ? 1 : 0,
             'login_protection_enabled' => !empty($settings['login_protection_enabled']) ? 1 : 0,
+            'custom_login_slug' => self::sanitizeCustomLoginSlug($settings['custom_login_slug'] ?? $defaults['custom_login_slug']),
             'waf_sqli_enabled' => !empty($settings['waf_sqli_enabled']) ? 1 : 0,
             'waf_command_injection_enabled' => !empty($settings['waf_command_injection_enabled']) ? 1 : 0,
             'waf_whitelist_paths' => $wafWhitelistPaths,
@@ -559,6 +625,83 @@ class FirewallService
             'lockout_minutes' => max(5, min(240, (int)($settings['lockout_minutes'] ?? $defaults['lockout_minutes']))),
             'log_retention_days' => max(1, min(365, (int)($settings['log_retention_days'] ?? $defaults['log_retention_days']))),
         ];
+    }
+
+    public static function sanitizeCustomLoginSlug($input): string
+    {
+        if (!is_scalar($input)) {
+            return '';
+        }
+
+        $value = trim((string) $input);
+        if ($value === '') {
+            return '';
+        }
+
+        $value = preg_replace('/[\?#].*$/', '', $value);
+        $value = str_replace('\\', '/', (string) $value);
+        $value = preg_replace('#/+#', '/', (string) $value);
+        $value = trim((string) $value, "/ \t\n\r\0\x0B.");
+
+        if ($value === '') {
+            return '';
+        }
+
+        $segments = explode('/', $value);
+        $normalized = [];
+
+        foreach ($segments as $segment) {
+            $segment = sanitize_title_with_dashes((string) $segment, '', 'save');
+            $segment = trim($segment, '-');
+
+            if ($segment === '') {
+                continue;
+            }
+
+            $normalized[] = substr($segment, 0, 40);
+
+            if (count($normalized) >= 4) {
+                break;
+            }
+        }
+
+        if (!$normalized) {
+            return '';
+        }
+
+        $slug = implode('/', $normalized);
+        $slug = substr($slug, 0, 90);
+        $slug = trim($slug, '/');
+
+        if ($slug === '') {
+            return '';
+        }
+
+        $reservedPaths = [
+            'admin',
+            'admin-ajax.php',
+            'admin-post.php',
+            'feed',
+            'index.php',
+            'login',
+            'robots.txt',
+            'sitemap.xml',
+            'wp-admin',
+            'wp-json',
+            'wp-login',
+            'wp-login.php',
+            'xmlrpc.php',
+        ];
+
+        if (in_array($slug, $reservedPaths, true)) {
+            return '';
+        }
+
+        if (preg_match('#(^|/)(?:wp-admin|wp-login(?:\.php)?|wp-json|xmlrpc(?:\.php)?|admin-ajax(?:\.php)?|admin-post(?:\.php)?)(/|$)#', $slug)) {
+            return '';
+        }
+
+        return $slug;
     }
 
     protected static function sanitizeWhitelistPaths($input): array
@@ -597,6 +740,29 @@ class FirewallService
         }
 
         return array_keys($normalized);
+    }
+
+    protected static function customLoginSlugConflicts(string $slug): bool
+    {
+        if ($slug === '') {
+            return false;
+        }
+
+        if (function_exists('url_to_postid')) {
+            $postId = url_to_postid(home_url('/' . user_trailingslashit($slug)));
+            if ($postId > 0) {
+                return true;
+            }
+        }
+
+        if (function_exists('get_page_by_path')) {
+            $page = get_page_by_path($slug, OBJECT, ['page']);
+            if ($page instanceof \WP_Post) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected static function sanitizeEventType(string $eventType): string

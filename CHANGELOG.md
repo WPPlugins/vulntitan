@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.6] - 2026-03-12
+### Added
+- Added configurable custom login slug support so administrators can expose a private login URL instead of the default `wp-login.php` path.
+
+### Changed
+- Reworked the Firewall admin page into a tabbed settings workspace with more breathing room between controls and a dedicated full-width recent events section.
+- Replaced inline Firewall action notices with floating toast feedback for save, refresh, clear-log, warning, and error states.
+
+### Security
+- Hidden login access now blocks direct guest access to `wp-login.php` and default `wp-admin` entry points with `404` responses while preserving the custom login route.
+
 ## [2.0.5] - 2026-03-11
 ### Changed
 - Updated plugin display name to comply with WordPress.org naming guidelines.

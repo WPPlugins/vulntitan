@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.5
+Stable tag: 2.0.6
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,7 +15,7 @@ VulnTitan is a lightweight WordPress malware scanner and malware removal tool th
 
 Instantly scan your WordPress site for malware infections and known vulnerabilities, review detailed results, and clean or remove malware safely using a guided fix workflow with automatic backups.
 
-Unlike heavy security suites, VulnTitan focuses on practical protection: vulnerability detection, malware scanning and removal, file integrity monitoring, and essential firewall protection — without unnecessary bloat.
+Unlike heavy security suites, VulnTitan focuses on practical protection: vulnerability detection, malware scanning and removal, file integrity monitoring, essential firewall protection, and hidden custom login access — without unnecessary bloat.
 
 = Malware Scanner =
 
@@ -46,7 +46,7 @@ Monitor unauthorized file changes and unexpected modifications.
 
 = Firewall & Login Protection =
 
-VulnTitan includes lightweight firewall and WAF protection to block common attack patterns.
+VulnTitan includes lightweight firewall and WAF protection to block common attack patterns and protect the WordPress login surface.
 
 - Early MU-plugin runtime request guards
 - SQL injection (SQLi) payload protection
@@ -54,6 +54,8 @@ VulnTitan includes lightweight firewall and WAF protection to block common attac
 - Suspicious path traversal blocking
 - Endpoint whitelisting controls
 - Login lockout protection against brute-force attacks
+- Configurable custom login slug so administrators can use a private login URL instead of the default `wp-login.php`
+- Default `wp-login.php` and guest `wp-admin` access can be hidden behind a `404` response when custom login is enabled
 
 = Security-First Architecture =
 
@@ -85,6 +87,7 @@ The external service is provided and operated by VulnTitan.com.
 4. File integrity scan results with baseline comparison.
 5. Firewall and WAF protection settings panel.
 6. Vulnerability scan progress bar.
+7. Firewall hidden custom login configuration and protected access screen.
 
 == Installation ==
 
@@ -128,6 +131,11 @@ The API provides up-to-date vulnerability data needed to detect known security i
 Yes. When malware is detected, VulnTitan provides a guided safe-fix workflow with backup protection so you can review and safely remove infected files.
 
 == Changelog ==
+
+= v2.0.6 - 12 Mar, 2026 =
+* Added configurable custom login slug support so administrators can use a private login URL instead of the default `wp-login.php` path.
+* Hidden direct guest access to default `wp-login.php` and `wp-admin` entry points when custom login protection is enabled.
+* Reworked the Firewall page with a tabbed settings layout, a wider recent events section, and toast-style action feedback.
 
 = v2.0.4 - 10 Mar, 2026 =
 * Redesigned the VulnTitan Dashboard into an elite, professional security command center layout.

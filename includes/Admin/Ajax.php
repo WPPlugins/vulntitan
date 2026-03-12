@@ -45,6 +45,7 @@ class Ajax
             'settings' => FirewallService::getSettings(),
             'summary' => FirewallService::getSummary(24),
             'logs' => FirewallService::getRecentLogs(80),
+            'login_access' => FirewallService::getLoginAccessData(),
             'mu_loader' => FirewallService::getMuLoaderStatus(),
         ]);
     }
@@ -57,9 +58,14 @@ class Ajax
             wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
         }
 
+        $customLoginValidation = FirewallService::validateCustomLoginSlug(
+            isset($_POST['custom_login_slug']) ? (string) wp_unslash($_POST['custom_login_slug']) : ''
+        );
+
         $input = [
             'enabled' => isset($_POST['enabled']) ? (int) wp_unslash($_POST['enabled']) : 1,
             'login_protection_enabled' => isset($_POST['login_protection_enabled']) ? (int) wp_unslash($_POST['login_protection_enabled']) : 1,
+            'custom_login_slug' => $customLoginValidation['slug'],
             'waf_sqli_enabled' => isset($_POST['waf_sqli_enabled']) ? (int) wp_unslash($_POST['waf_sqli_enabled']) : 1,
             'waf_command_injection_enabled' => isset($_POST['waf_command_injection_enabled']) ? (int) wp_unslash($_POST['waf_command_injection_enabled']) : 1,
             'waf_whitelist_paths' => isset($_POST['waf_whitelist_paths']) ? (string) wp_unslash($_POST['waf_whitelist_paths']) : '',
@@ -70,13 +76,22 @@ class Ajax
 
         $settings = FirewallService::saveSettings($input);
         $muLoaderResult = FirewallService::installMuLoader();
+        $notice = '';
+
+        if (($customLoginValidation['error'] ?? '') === 'invalid') {
+            $notice = esc_html__('Custom login slug was not saved because it is invalid or reserved.', 'vulntitan');
+        } elseif (($customLoginValidation['error'] ?? '') === 'conflict') {
+            $notice = esc_html__('Custom login slug was not saved because that path is already used by existing WordPress content.', 'vulntitan');
+        }
 
         wp_send_json_success([
             'settings' => $settings,
             'summary' => FirewallService::getSummary(24),
             'logs' => FirewallService::getRecentLogs(80),
+            'login_access' => FirewallService::getLoginAccessData(),
             'mu_loader' => FirewallService::getMuLoaderStatus(),
             'mu_loader_install' => $muLoaderResult,
+            'notice' => $notice,
         ]);
     }
 

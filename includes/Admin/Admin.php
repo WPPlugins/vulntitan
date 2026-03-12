@@ -117,6 +117,7 @@ class Admin
                     'firewall_mu_active' => esc_html__('MU loader active', 'vulntitan'),
                     'firewall_mu_inactive' => esc_html__('MU loader inactive', 'vulntitan'),
                     'firewall_no_logs' => esc_html__('No firewall events recorded yet.', 'vulntitan'),
+                    'firewall_custom_login_disabled' => esc_html__('Custom login URL is disabled. Leave the slug blank to keep the default WordPress login endpoints.', 'vulntitan'),
                     'firewall_event_unknown' => esc_html__('Unknown event', 'vulntitan'),
                     'firewall_event_login_failed' => esc_html__('Login failed', 'vulntitan'),
                     'firewall_event_login_blocked' => esc_html__('Login blocked', 'vulntitan'),

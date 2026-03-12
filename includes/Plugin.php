@@ -4,6 +4,7 @@ namespace VulnTitan;
 
 use VulnTitan\Admin\Admin;
 use VulnTitan\Services\FirewallService;
+use VulnTitan\Services\LoginAccessService;
 
 class Plugin {
     protected const INTEGRITY_QUEUE_CLEANUP_HOOK = 'vulntitan_cleanup_integrity_queues';
@@ -21,6 +22,7 @@ class Plugin {
         $this->maybe_generate_baseline();
         $this->ensure_firewall_components();
         $this->register_scheduled_events();
+        LoginAccessService::boot();
         $this->admin = new Admin();
         $this->admin->init();
     }
