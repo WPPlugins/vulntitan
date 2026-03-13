@@ -200,6 +200,25 @@ class Firewall extends TemplateParts
                                                         </label>
                                                     </div>
                                                 </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Executive Weekly Digest', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Send a polished HTML security summary to the main administrator with the previous 7 complete days of blocked events, login abuse, and WAF detections.', 'vulntitan'); ?></div>
+
+                                                    <label class="vulntitan-firewall-toggle">
+                                                        <input type="checkbox" id="vulntitan-firewall-weekly-summary-email-enabled" class="vulntitan-firewall-checkbox" checked>
+                                                        <span><?php esc_html_e('Enable Weekly Security Email', 'vulntitan'); ?></span>
+                                                    </label>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Recipient Email', 'vulntitan'); ?></span>
+                                                            <input type="email" id="vulntitan-firewall-weekly-summary-email-recipient" class="vulntitan-firewall-input" placeholder="admin@example.com" autocomplete="email" spellcheck="false">
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Defaults to the primary WordPress administrator email when left blank or invalid.', 'vulntitan'); ?></small>
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Digest is scheduled weekly and reports on the previous 7 complete days.', 'vulntitan'); ?></small>
+                                                        </label>
+                                                    </div>
+                                                </div>
                                             </section>
                                         </div>
                                     </div>

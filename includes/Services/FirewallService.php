@@ -27,6 +27,8 @@ class FirewallService
             'max_attempts' => 5,
             'lockout_minutes' => 15,
             'log_retention_days' => self::DEFAULT_LOG_RETENTION_DAYS,
+            'weekly_summary_email_enabled' => 1,
+            'weekly_summary_email_recipient' => sanitize_email((string) get_option('admin_email', '')),
         ];
     }
 
@@ -89,6 +91,25 @@ class FirewallService
             'slug' => $slug,
             'url' => $slug !== '' ? self::getCustomLoginUrl() : '',
         ];
+    }
+
+    public static function isWeeklySummaryEmailEnabled(): bool
+    {
+        $settings = self::getSettings();
+
+        return !empty($settings['weekly_summary_email_enabled']);
+    }
+
+    public static function getWeeklySummaryEmailRecipient(): string
+    {
+        $settings = self::getSettings();
+        $recipient = sanitize_email((string) ($settings['weekly_summary_email_recipient'] ?? ''));
+
+        if ($recipient === '') {
+            $recipient = sanitize_email((string) get_option('admin_email', ''));
+        }
+
+        return $recipient;
     }
 
     public static function validateCustomLoginSlug($input): array
@@ -440,6 +461,76 @@ class FirewallService
         return $deleted === false ? 0 : (int) $deleted;
     }
 
+    public static function getWeeklyDigestData(int $days = 7): array
+    {
+        $windowDays = max(1, min(30, $days));
+        $timezone = self::getWpTimezone();
+        $todayStartLocal = (new \DateTimeImmutable('now', $timezone))->setTime(0, 0, 0);
+        $periodEndLocal = $todayStartLocal;
+        $periodStartLocal = $periodEndLocal->modify('-' . $windowDays . ' days');
+        $periodStartUtc = $periodStartLocal->setTimezone(new \DateTimeZone('UTC'));
+        $periodEndUtc = $periodEndLocal->setTimezone(new \DateTimeZone('UTC'));
+
+        $data = [
+            'window_days' => $windowDays,
+            'period' => [
+                'key' => $periodStartLocal->format('Ymd') . '-' . $periodEndLocal->format('Ymd'),
+                'start_gmt' => $periodStartUtc->format('Y-m-d H:i:s'),
+                'end_gmt' => $periodEndUtc->format('Y-m-d H:i:s'),
+                'start_local' => $periodStartLocal->format('Y-m-d H:i:s'),
+                'end_local' => $periodEndLocal->format('Y-m-d H:i:s'),
+                'start_local_display' => self::formatLocalTimestamp($periodStartLocal->getTimestamp(), 'M j, Y'),
+                'end_local_display' => self::formatLocalTimestamp($periodEndLocal->modify('-1 second')->getTimestamp(), 'M j, Y'),
+            ],
+            'totals' => self::emptyDigestCounts(),
+            'daily' => [],
+            'top_paths' => [],
+            'top_rules' => [],
+        ];
+
+        for ($index = 0; $index < $windowDays; $index++) {
+            $dayStartLocal = $periodStartLocal->modify('+' . $index . ' days');
+
+            $data['daily'][] = [
+                'date' => $dayStartLocal->format('Y-m-d'),
+                'label' => self::formatLocalTimestamp($dayStartLocal->getTimestamp(), 'D, M j'),
+                'counts' => self::emptyDigestCounts(),
+            ];
+        }
+
+        if (!self::ensureTable()) {
+            return $data;
+        }
+
+        $data['totals'] = self::queryDigestCountsForWindow(
+            $periodStartUtc->format('Y-m-d H:i:s'),
+            $periodEndUtc->format('Y-m-d H:i:s')
+        );
+
+        foreach ($data['daily'] as $index => $day) {
+            $dayStartLocal = (new \DateTimeImmutable($day['date'] . ' 00:00:00', $timezone));
+            $dayEndLocal = $dayStartLocal->modify('+1 day');
+            $dayStartUtc = $dayStartLocal->setTimezone(new \DateTimeZone('UTC'));
+            $dayEndUtc = $dayEndLocal->setTimezone(new \DateTimeZone('UTC'));
+
+            $data['daily'][$index]['counts'] = self::queryDigestCountsForWindow(
+                $dayStartUtc->format('Y-m-d H:i:s'),
+                $dayEndUtc->format('Y-m-d H:i:s')
+            );
+        }
+
+        $data['top_paths'] = self::queryTopBlockedPaths(
+            $periodStartUtc->format('Y-m-d H:i:s'),
+            $periodEndUtc->format('Y-m-d H:i:s')
+        );
+        $data['top_rules'] = self::queryTopBlockedRules(
+            $periodStartUtc->format('Y-m-d H:i:s'),
+            $periodEndUtc->format('Y-m-d H:i:s')
+        );
+
+        return $data;
+    }
+
     public static function detectClientIp(): string
     {
         $candidates = [];
@@ -613,6 +704,11 @@ class FirewallService
     {
         $defaults = self::getDefaultSettings();
         $wafWhitelistPaths = self::sanitizeWhitelistPaths($settings['waf_whitelist_paths'] ?? $defaults['waf_whitelist_paths']);
+        $weeklySummaryRecipient = sanitize_email((string) ($settings['weekly_summary_email_recipient'] ?? $defaults['weekly_summary_email_recipient']));
+
+        if ($weeklySummaryRecipient === '') {
+            $weeklySummaryRecipient = sanitize_email((string) $defaults['weekly_summary_email_recipient']);
+        }
 
         return [
             'enabled' => !empty($settings['enabled']) ? 1 : 0,
@@ -624,7 +720,175 @@ class FirewallService
             'max_attempts' => max(2, min(20, (int)($settings['max_attempts'] ?? $defaults['max_attempts']))),
             'lockout_minutes' => max(5, min(240, (int)($settings['lockout_minutes'] ?? $defaults['lockout_minutes']))),
             'log_retention_days' => max(1, min(365, (int)($settings['log_retention_days'] ?? $defaults['log_retention_days']))),
+            'weekly_summary_email_enabled' => !empty($settings['weekly_summary_email_enabled']) ? 1 : 0,
+            'weekly_summary_email_recipient' => $weeklySummaryRecipient,
         ];
+    }
+
+    protected static function emptyDigestCounts(): array
+    {
+        return [
+            'total_events' => 0,
+            'blocked' => 0,
+            'login_failed' => 0,
+            'login_blocked' => 0,
+            'login_lockout' => 0,
+            'login_recovered' => 0,
+            'sqli' => 0,
+            'command_injection' => 0,
+            'path_traversal' => 0,
+            'sensitive_file_probe' => 0,
+            'unique_attackers' => 0,
+        ];
+    }
+
+    protected static function queryDigestCountsForWindow(string $startGmt, string $endGmt): array
+    {
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $blockedCondition = self::getBlockedSqlCondition();
+
+        $row = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT
+                    COUNT(*) AS total_events,
+                    SUM(CASE WHEN {$blockedCondition} THEN 1 ELSE 0 END) AS blocked,
+                    SUM(CASE WHEN event_type = 'login_failed' THEN 1 ELSE 0 END) AS login_failed,
+                    SUM(CASE WHEN event_type = 'login_blocked' THEN 1 ELSE 0 END) AS login_blocked,
+                    SUM(CASE WHEN event_type = 'login_lockout' THEN 1 ELSE 0 END) AS login_lockout,
+                    SUM(CASE WHEN event_type = 'login_recovered' THEN 1 ELSE 0 END) AS login_recovered,
+                    SUM(CASE WHEN event_type = 'request_blocked' AND rule_group = 'waf_sqli' THEN 1 ELSE 0 END) AS sqli,
+                    SUM(CASE WHEN event_type = 'request_blocked' AND rule_group = 'waf_command_injection' THEN 1 ELSE 0 END) AS command_injection,
+                    SUM(CASE WHEN event_type = 'request_blocked' AND rule_id = 'path_traversal' THEN 1 ELSE 0 END) AS path_traversal,
+                    SUM(CASE WHEN event_type = 'request_blocked' AND rule_id = 'sensitive_file_probe' THEN 1 ELSE 0 END) AS sensitive_file_probe,
+                    COUNT(DISTINCT CASE WHEN {$blockedCondition} AND ip_hash <> '' THEN ip_hash ELSE NULL END) AS unique_attackers
+                 FROM {$tableName}
+                 WHERE created_at >= %s AND created_at < %s",
+                $startGmt,
+                $endGmt
+            ),
+            ARRAY_A
+        );
+
+        $defaults = self::emptyDigestCounts();
+
+        if (!is_array($row)) {
+            return $defaults;
+        }
+
+        foreach ($defaults as $key => $value) {
+            $defaults[$key] = (int) ($row[$key] ?? 0);
+        }
+
+        return $defaults;
+    }
+
+    protected static function queryTopBlockedPaths(string $startGmt, string $endGmt, int $limit = 5): array
+    {
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $safeLimit = max(1, min(10, $limit));
+        $blockedCondition = self::getBlockedSqlCondition();
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT request_path, COUNT(*) AS hits
+                 FROM {$tableName}
+                 WHERE created_at >= %s
+                   AND created_at < %s
+                   AND {$blockedCondition}
+                   AND request_path <> ''
+                 GROUP BY request_path
+                 ORDER BY hits DESC, request_path ASC
+                 LIMIT {$safeLimit}",
+                $startGmt,
+                $endGmt
+            ),
+            ARRAY_A
+        );
+
+        if (!is_array($rows)) {
+            return [];
+        }
+
+        return array_map(static function (array $row): array {
+            return [
+                'path' => (string) ($row['request_path'] ?? ''),
+                'hits' => (int) ($row['hits'] ?? 0),
+            ];
+        }, $rows);
+    }
+
+    protected static function queryTopBlockedRules(string $startGmt, string $endGmt, int $limit = 5): array
+    {
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $safeLimit = max(1, min(10, $limit));
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT rule_group, rule_id, matched_pattern, COUNT(*) AS hits
+                 FROM {$tableName}
+                 WHERE created_at >= %s
+                   AND created_at < %s
+                   AND event_type = 'request_blocked'
+                   AND (rule_group <> '' OR rule_id <> '' OR matched_pattern <> '')
+                 GROUP BY rule_group, rule_id, matched_pattern
+                 ORDER BY hits DESC, rule_group ASC, rule_id ASC
+                 LIMIT {$safeLimit}",
+                $startGmt,
+                $endGmt
+            ),
+            ARRAY_A
+        );
+
+        if (!is_array($rows)) {
+            return [];
+        }
+
+        return array_map(static function (array $row): array {
+            return [
+                'rule_group' => (string) ($row['rule_group'] ?? ''),
+                'rule_id' => (string) ($row['rule_id'] ?? ''),
+                'matched_pattern' => (string) ($row['matched_pattern'] ?? ''),
+                'hits' => (int) ($row['hits'] ?? 0),
+            ];
+        }, $rows);
+    }
+
+    protected static function getBlockedSqlCondition(): string
+    {
+        return "(blocked = 1 OR event_type IN ('request_blocked', 'login_blocked', 'login_lockout'))";
+    }
+
+    protected static function getWpTimezone(): \DateTimeZone
+    {
+        if (function_exists('wp_timezone')) {
+            return wp_timezone();
+        }
+
+        $timezoneString = (string) get_option('timezone_string', 'UTC');
+        if ($timezoneString !== '') {
+            try {
+                return new \DateTimeZone($timezoneString);
+            } catch (\Exception $exception) {
+                // Fall through to UTC.
+            }
+        }
+
+        return new \DateTimeZone('UTC');
+    }
+
+    protected static function formatLocalTimestamp(int $timestamp, string $format): string
+    {
+        if (function_exists('wp_date')) {
+            return wp_date($format, $timestamp, self::getWpTimezone());
+        }
+
+        return date_i18n($format, $timestamp, false);
     }
 
     public static function sanitizeCustomLoginSlug($input): string

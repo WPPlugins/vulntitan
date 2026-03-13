@@ -5,6 +5,7 @@ namespace VulnTitan;
 use VulnTitan\Admin\Admin;
 use VulnTitan\Services\FirewallService;
 use VulnTitan\Services\LoginAccessService;
+use VulnTitan\Services\WeeklySummaryEmailService;
 
 class Plugin {
     protected const INTEGRITY_QUEUE_CLEANUP_HOOK = 'vulntitan_cleanup_integrity_queues';
@@ -14,6 +15,7 @@ class Plugin {
     protected const MALWARE_BACKUP_KEEP_PER_SOURCE = 5;
     protected const MALWARE_BACKUP_MAX_FILES = 500;
     protected const FIREWALL_LOG_CLEANUP_HOOK = 'vulntitan_cleanup_firewall_logs';
+    protected const WEEKLY_SUMMARY_EMAIL_HOOK = 'vulntitan_send_weekly_summary_email';
 
     public $admin;
 
@@ -29,9 +31,11 @@ class Plugin {
 
     public static function activate(): void
     {
+        add_filter('cron_schedules', [self::class, 'registerCronSchedules']);
         self::schedule_integrity_queue_cleanup();
         self::schedule_malware_backup_cleanup();
         self::schedule_firewall_log_cleanup();
+        self::schedule_weekly_summary_email();
         FirewallService::createTable();
         FirewallService::installMuLoader();
     }
@@ -41,17 +45,21 @@ class Plugin {
         wp_clear_scheduled_hook(self::INTEGRITY_QUEUE_CLEANUP_HOOK);
         wp_clear_scheduled_hook(self::MALWARE_BACKUP_CLEANUP_HOOK);
         wp_clear_scheduled_hook(self::FIREWALL_LOG_CLEANUP_HOOK);
+        wp_clear_scheduled_hook(self::WEEKLY_SUMMARY_EMAIL_HOOK);
         FirewallService::removeMuLoader();
     }
 
     protected function register_scheduled_events(): void
     {
+        add_filter('cron_schedules', [self::class, 'registerCronSchedules']);
         add_action(self::INTEGRITY_QUEUE_CLEANUP_HOOK, [$this, 'cleanup_integrity_queue_files']);
         add_action(self::MALWARE_BACKUP_CLEANUP_HOOK, [$this, 'cleanup_malware_backup_files']);
         add_action(self::FIREWALL_LOG_CLEANUP_HOOK, [$this, 'cleanup_firewall_logs']);
+        add_action(self::WEEKLY_SUMMARY_EMAIL_HOOK, [WeeklySummaryEmailService::class, 'sendScheduledDigest']);
         self::schedule_integrity_queue_cleanup();
         self::schedule_malware_backup_cleanup();
         self::schedule_firewall_log_cleanup();
+        self::schedule_weekly_summary_email();
     }
 
     protected static function schedule_integrity_queue_cleanup(): void
@@ -79,6 +87,31 @@ class Plugin {
         }
 
         wp_schedule_event(time() + (3 * HOUR_IN_SECONDS), 'daily', self::FIREWALL_LOG_CLEANUP_HOOK);
+    }
+
+    protected static function schedule_weekly_summary_email(): void
+    {
+        if (wp_next_scheduled(self::WEEKLY_SUMMARY_EMAIL_HOOK)) {
+            return;
+        }
+
+        wp_schedule_event(
+            WeeklySummaryEmailService::getNextScheduleTimestamp(),
+            'vulntitan_weekly',
+            self::WEEKLY_SUMMARY_EMAIL_HOOK
+        );
+    }
+
+    public static function registerCronSchedules(array $schedules): array
+    {
+        if (!isset($schedules['vulntitan_weekly'])) {
+            $schedules['vulntitan_weekly'] = [
+                'interval' => 7 * DAY_IN_SECONDS,
+                'display' => __('Once Weekly (VulnTitan)', 'vulntitan'),
+            ];
+        }
+
+        return $schedules;
     }
 
     public function maybe_generate_baseline()

@@ -18,6 +18,8 @@ jQuery(document).ready(function ($) {
     const $firewallMaxAttempts = $('#vulntitan-firewall-max-attempts');
     const $firewallLockoutMinutes = $('#vulntitan-firewall-lockout-minutes');
     const $firewallLogRetention = $('#vulntitan-firewall-log-retention');
+    const $firewallWeeklySummaryEmailEnabled = $('#vulntitan-firewall-weekly-summary-email-enabled');
+    const $firewallWeeklySummaryEmailRecipient = $('#vulntitan-firewall-weekly-summary-email-recipient');
     const $firewallSaveSettings = $('#vulntitan-firewall-save-settings');
     const $firewallRefresh = $('#vulntitan-firewall-refresh');
     const $firewallClearLogs = $('#vulntitan-firewall-clear-logs');
@@ -248,6 +250,8 @@ jQuery(document).ready(function ($) {
         $firewallMaxAttempts.val(Number(data.max_attempts || 5));
         $firewallLockoutMinutes.val(Number(data.lockout_minutes || 15));
         $firewallLogRetention.val(Number(data.log_retention_days || 30));
+        $firewallWeeklySummaryEmailEnabled.prop('checked', !!Number(data.weekly_summary_email_enabled || 0));
+        $firewallWeeklySummaryEmailRecipient.val(String(data.weekly_summary_email_recipient || ''));
     }
 
     function renderLogs(logs) {
@@ -306,6 +310,8 @@ jQuery(document).ready(function ($) {
         $firewallMaxAttempts.prop('disabled', isBusy);
         $firewallLockoutMinutes.prop('disabled', isBusy);
         $firewallLogRetention.prop('disabled', isBusy);
+        $firewallWeeklySummaryEmailEnabled.prop('disabled', isBusy);
+        $firewallWeeklySummaryEmailRecipient.prop('disabled', isBusy);
     }
 
     function loadFirewallData(showLoadingNotice) {
@@ -356,7 +362,9 @@ jQuery(document).ready(function ($) {
             waf_whitelist_paths: String($firewallWafWhitelistPaths.val() || ''),
             max_attempts: Number($firewallMaxAttempts.val() || 5),
             lockout_minutes: Number($firewallLockoutMinutes.val() || 15),
-            log_retention_days: Number($firewallLogRetention.val() || 30)
+            log_retention_days: Number($firewallLogRetention.val() || 30),
+            weekly_summary_email_enabled: $firewallWeeklySummaryEmailEnabled.is(':checked') ? 1 : 0,
+            weekly_summary_email_recipient: String($firewallWeeklySummaryEmailRecipient.val() || '')
         }, function (response) {
             if (!response || !response.success) {
                 const message = (response && response.data && response.data.message)
