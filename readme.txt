@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.6
+Stable tag: 2.0.7
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,10 @@ The API provides up-to-date vulnerability data needed to detect known security i
 Yes. When malware is detected, VulnTitan provides a guided safe-fix workflow with backup protection so you can review and safely remove infected files.
 
 == Changelog ==
+
+= v2.0.7 - 13 Mar, 2026 =
+* Fixed custom login logout requests on some Nginx-backed WordPress sites so hidden login logout no longer triggers `502 Bad Gateway` responses.
+* Stabilized hidden login request bootstrapping and canonical custom login route handling for logout/login flows.
 
 = v2.0.6 - 12 Mar, 2026 =
 * Added configurable custom login slug support so administrators can use a private login URL instead of the default `wp-login.php` path.

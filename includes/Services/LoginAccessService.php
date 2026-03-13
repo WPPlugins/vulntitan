@@ -13,6 +13,7 @@ class LoginAccessService
 
     protected static bool $booted = false;
     protected static bool $customLoginRequest = false;
+    protected static bool $customLoginContextPrimed = false;
 
     public static function boot(): void
     {
@@ -21,6 +22,7 @@ class LoginAccessService
         }
 
         self::$booted = true;
+        self::primeCustomLoginRequestContext();
 
         add_action('init', [__CLASS__, 'interceptRequests'], 0);
         add_action('wp_loaded', [__CLASS__, 'maybeRenderCustomLogin'], 0);
@@ -50,7 +52,7 @@ class LoginAccessService
         }
 
         if (self::isCustomLoginPath($requestPath)) {
-            self::$customLoginRequest = true;
+            self::markCustomLoginRequest();
             return;
         }
 
@@ -77,6 +79,9 @@ class LoginAccessService
             return;
         }
 
+        self::maybeRedirectCanonicalCustomLoginPath();
+        self::primeCustomLoginContext();
+
         global $pagenow, $action, $error, $interim_login, $user_login;
 
         $pagenow = 'wp-login.php';
@@ -84,12 +89,6 @@ class LoginAccessService
         $error = is_string($error ?? null) ? $error : '';
         $interim_login = $interim_login ?? false;
         $user_login = is_string($user_login ?? null) ? $user_login : '';
-
-        $scriptPath = (string) wp_parse_url(site_url('wp-login.php', 'login'), PHP_URL_PATH);
-        if ($scriptPath !== '') {
-            $_SERVER['SCRIPT_NAME'] = $scriptPath;
-            $_SERVER['PHP_SELF'] = $scriptPath;
-        }
 
         require_once ABSPATH . 'wp-login.php';
         exit;
@@ -221,6 +220,79 @@ class LoginAccessService
         return $customUrl;
     }
 
+    protected static function primeCustomLoginRequestContext(): void
+    {
+        if (!FirewallService::isCustomLoginEnabled()) {
+            return;
+        }
+
+        if ((defined('WP_CLI') && WP_CLI) || (defined('XMLRPC_REQUEST') && XMLRPC_REQUEST)) {
+            return;
+        }
+
+        $requestPath = self::getCurrentRequestPath();
+        if ($requestPath === '' || !self::isCustomLoginPath($requestPath)) {
+            return;
+        }
+
+        self::markCustomLoginRequest();
+    }
+
+    protected static function markCustomLoginRequest(): void
+    {
+        self::$customLoginRequest = true;
+        self::primeCustomLoginContext();
+    }
+
+    protected static function primeCustomLoginContext(): void
+    {
+        if (self::$customLoginContextPrimed) {
+            return;
+        }
+
+        self::$customLoginContextPrimed = true;
+
+        global $pagenow;
+
+        $pagenow = 'wp-login.php';
+
+        $scriptPath = self::getWpLoginScriptPath();
+        if ($scriptPath !== '') {
+            $_SERVER['SCRIPT_NAME'] = $scriptPath;
+            $_SERVER['PHP_SELF'] = $scriptPath;
+        }
+    }
+
+    protected static function maybeRedirectCanonicalCustomLoginPath(): void
+    {
+        if (!get_option('permalink_structure')) {
+            return;
+        }
+
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'GET') {
+            return;
+        }
+
+        $requestPath = self::getCurrentRequestPath();
+        $canonicalPath = self::stripSiteBasePath((string) wp_parse_url(FirewallService::getCustomLoginUrl(), PHP_URL_PATH));
+        if ($requestPath === '' || $canonicalPath === '') {
+            return;
+        }
+
+        if ($requestPath === $canonicalPath || untrailingslashit($requestPath) !== untrailingslashit($canonicalPath)) {
+            return;
+        }
+
+        $redirectUrl = FirewallService::getCustomLoginUrl();
+        $queryString = (string) ($_SERVER['QUERY_STRING'] ?? '');
+        if ($queryString !== '') {
+            $redirectUrl .= '?' . $queryString;
+        }
+
+        wp_safe_redirect($redirectUrl);
+        exit;
+    }
+
     protected static function getRelativeLoginUrlPattern(): string
     {
         $slug = trim(FirewallService::getCustomLoginSlug(), '/');
@@ -323,6 +395,19 @@ class LoginAccessService
         }
 
         return '/' . ltrim($normalizedPath, '/');
+    }
+
+    protected static function getWpLoginScriptPath(): string
+    {
+        $sitePath = (string) wp_parse_url(site_url('/'), PHP_URL_PATH);
+        $sitePath = '/' . trim($sitePath, '/');
+        $sitePath = $sitePath === '//' ? '/' : $sitePath;
+
+        if ($sitePath === '/') {
+            return '/wp-login.php';
+        }
+
+        return rtrim($sitePath, '/') . '/wp-login.php';
     }
 
     protected static function denyAccess(string $ruleId, string $reason, string $matchedPattern): void
