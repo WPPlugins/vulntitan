@@ -160,6 +160,10 @@ class Dashboard extends TemplateParts
                                 <div id="vulntitan-malware-overview-content"></div>
                             </div>
 
+                            <div id="vulntitan-vuln-overview-container" class="vulntitan-panel vulntitan-panel--vuln-overview is-hidden">
+                                <div id="vulntitan-vuln-overview-content"></div>
+                            </div>
+
                             <div id="vulntitan-malware-problematic-container" class="vulntitan-panel vulntitan-panel--danger is-hidden">
                                 <div class="vulntitan-panel-title is-danger">
                                     <?php esc_html_e('Problematic Malware Files', 'vulntitan'); ?>

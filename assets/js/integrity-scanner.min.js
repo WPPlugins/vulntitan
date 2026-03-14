@@ -14,6 +14,8 @@ jQuery(document).ready(function ($) {
         const $malwareProblematicContainer = $('#vulntitan-malware-problematic-container');
         const $malwareProblematicSummary = $('#vulntitan-malware-problematic-summary');
         const $malwareProblematicList = $('#vulntitan-malware-problematic-list');
+        const $vulnOverviewContainer = $('#vulntitan-vuln-overview-container');
+        const $vulnOverviewContent = $('#vulntitan-vuln-overview-content');
         const $resultsContainer = $('#vulntitan-scan-results-container');
         const $resultsList = $('#vulntitan-scan-results');
         const $progressBarContainer = $('#vulntitan-scan-progress-bar-container');
@@ -210,12 +212,14 @@ jQuery(document).ready(function ($) {
         $nextStepsContainer.hide();
         $malwareOverviewContainer.hide();
         $malwareOverviewContent.empty();
+        $vulnOverviewContainer.hide();
+        $vulnOverviewContent.empty();
         $malwareProblematicContainer.hide();
         $malwareProblematicSummary.empty();
         $malwareProblematicList.empty();
         $resultsContainer.find('.vuln-scan-result-item, .vulntitan-scan-result').remove();
         $resultsList.empty();
-        $resultsContainer.show();
+        $resultsContainer.show().removeClass('is-vulnerability-layout');
         $progressBarContainer.show();
 
         $('#vulntitan-scan-progress-bar').css('width', '0%');

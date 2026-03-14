@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.2] - 2026-03-14
+### Changed
+- Refined the Vulnerability scanner UI with a more professional overview, findings hierarchy, and visual treatment.
+- Moved the sticky Vulnerability Overview outside the scrolling results container so the summary remains separate from live findings.
+- Clean-result messages now explicitly reference the scanned plugin, theme, or WordPress core component instead of a generic component label.
+
 ## [2.1.1] - 2026-03-14
 ### Added
 - Added a live-updating Firewall security feed with pause/resume controls, quick event filters, search, and per-event forensic detail panels.

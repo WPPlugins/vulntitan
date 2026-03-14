@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,11 @@ The API provides up-to-date vulnerability data needed to detect known security i
 Yes. When malware is detected, VulnTitan provides a guided safe-fix workflow with backup protection so you can review and safely remove infected files.
 
 == Changelog ==
+
+= v2.1.2 - 14 Mar, 2026 =
+* Refined the Vulnerability scanner UI with a more professional overview and findings layout.
+* Moved the Vulnerability Overview panel outside the scrolling results area so it stays sticky as a separate summary block.
+* Improved clean-result messaging so results now explicitly reference the scanned plugin, theme, or WordPress core component.
 
 = v2.1.1 - 14 Mar, 2026 =
 * Added a live-updating Firewall security feed with auto-refresh, pause/resume controls, quick filters, search, and per-event forensic detail panels.
