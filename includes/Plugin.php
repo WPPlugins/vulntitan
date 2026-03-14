@@ -4,9 +4,11 @@ namespace VulnTitan;
 
 use VulnTitan\Admin\Admin;
 use VulnTitan\Cli\ScanCommand;
+use VulnTitan\Services\CaptchaService;
 use VulnTitan\Services\CommentSpamService;
 use VulnTitan\Services\FirewallService;
 use VulnTitan\Services\LoginAccessService;
+use VulnTitan\Services\LoginSecurityService;
 use VulnTitan\Services\WeeklySummaryEmailService;
 
 class Plugin {
@@ -28,6 +30,8 @@ class Plugin {
         $this->register_scheduled_events();
         $this->register_cli_commands();
         LoginAccessService::boot();
+        LoginSecurityService::boot();
+        CaptchaService::boot();
         CommentSpamService::boot();
         $this->admin = new Admin();
         $this->admin->init();

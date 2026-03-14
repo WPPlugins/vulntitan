@@ -2444,6 +2444,57 @@
     gap: 8px;
 }
 
+.vulntitan-wrapper--firewall .vulntitan-firewall-guidance-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.vulntitan-wrapper--firewall .vulntitan-firewall-guidance-card {
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(51, 209, 160, 0.18);
+    background: linear-gradient(135deg, rgba(51, 209, 160, 0.08), rgba(90, 176, 255, 0.08)), rgba(9, 14, 20, 0.76);
+    display: grid;
+    gap: 10px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+.vulntitan-wrapper--firewall .vulntitan-firewall-guidance-kicker {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(8, 14, 21, 0.84);
+    border: 1px solid rgba(90, 176, 255, 0.22);
+    color: #d7e8fb;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.vulntitan-wrapper--firewall .vulntitan-firewall-guidance-title {
+    margin: 0;
+    font-size: 15px;
+    color: #edf5ff;
+}
+
+.vulntitan-wrapper--firewall .vulntitan-firewall-guidance-list {
+    margin: 0;
+    padding-left: 18px;
+    color: #c9d9ea;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.vulntitan-wrapper--firewall .vulntitan-firewall-guidance-list li + li {
+    margin-top: 6px;
+}
+
 .vulntitan-firewall-section {
     padding: 16px 18px;
     border-radius: 14px;
@@ -2784,7 +2835,8 @@
         grid-template-columns: 1fr;
     }
 
-    .vulntitan-wrapper--firewall .vulntitan-firewall-tab-panel {
+    .vulntitan-wrapper--firewall .vulntitan-firewall-tab-panel,
+    .vulntitan-wrapper--firewall .vulntitan-firewall-guidance-grid {
         grid-template-columns: 1fr;
     }
 

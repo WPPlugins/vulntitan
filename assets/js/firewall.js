@@ -20,6 +20,20 @@ jQuery(document).ready(function ($) {
     const $firewallLoginProtection = $('#vulntitan-firewall-login-protection');
     const $firewallCustomLoginSlug = $('#vulntitan-firewall-custom-login-slug');
     const $firewallCustomLoginUrl = $('#vulntitan-firewall-custom-login-url');
+    const $firewallTwoFactorEnabled = $('#vulntitan-firewall-two-factor-enabled');
+    const $firewallTrustedDeviceDays = $('#vulntitan-firewall-trusted-device-days');
+    const $firewallCaptchaProvider = $('#vulntitan-firewall-captcha-provider');
+    const $firewallCaptchaSiteKey = $('#vulntitan-firewall-captcha-site-key');
+    const $firewallCaptchaSecretKey = $('#vulntitan-firewall-captcha-secret-key');
+    const $firewallCaptchaLoginEnabled = $('#vulntitan-firewall-captcha-login-enabled');
+    const $firewallCaptchaRegisterEnabled = $('#vulntitan-firewall-captcha-register-enabled');
+    const $firewallCaptchaLostPasswordEnabled = $('#vulntitan-firewall-captcha-lostpassword-enabled');
+    const $firewallCaptchaCommentEnabled = $('#vulntitan-firewall-captcha-comment-enabled');
+    const $firewallXmlrpcPolicy = $('#vulntitan-firewall-xmlrpc-policy');
+    const $firewallXmlrpcAllowlist = $('#vulntitan-firewall-xmlrpc-allowlist');
+    const $firewallXmlrpcRateLimitAttempts = $('#vulntitan-firewall-xmlrpc-rate-limit-attempts');
+    const $firewallXmlrpcRateLimitWindowMinutes = $('#vulntitan-firewall-xmlrpc-rate-limit-window-minutes');
+    const $firewallWeakPasswordBlockingEnabled = $('#vulntitan-firewall-weak-password-blocking-enabled');
     const $firewallWafSqliEnabled = $('#vulntitan-firewall-waf-sqli-enabled');
     const $firewallWafCommandEnabled = $('#vulntitan-firewall-waf-command-enabled');
     const $firewallWafWhitelistPaths = $('#vulntitan-firewall-waf-whitelist-paths');
@@ -377,12 +391,45 @@ jQuery(document).ready(function ($) {
         });
     }
 
+    function refreshIdentityControlState() {
+        const isTwoFactorEnabled = $firewallTwoFactorEnabled.is(':checked');
+        const captchaProvider = String($firewallCaptchaProvider.val() || 'none');
+        const hasCaptchaProvider = captchaProvider !== 'none';
+        const isXmlrpcRateLimit = String($firewallXmlrpcPolicy.val() || 'allow') === 'rate_limit';
+
+        $firewallTrustedDeviceDays.prop('disabled', state.hardBusy || !isTwoFactorEnabled);
+        $firewallCaptchaSiteKey.prop('disabled', state.hardBusy || !hasCaptchaProvider);
+        $firewallCaptchaSecretKey.prop('disabled', state.hardBusy || !hasCaptchaProvider);
+        $firewallCaptchaLoginEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider);
+        $firewallCaptchaRegisterEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider);
+        $firewallCaptchaLostPasswordEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider);
+        $firewallCaptchaCommentEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider);
+        $firewallXmlrpcRateLimitAttempts.prop('disabled', state.hardBusy || !isXmlrpcRateLimit);
+        $firewallXmlrpcRateLimitWindowMinutes.prop('disabled', state.hardBusy || !isXmlrpcRateLimit);
+    }
+
     function applySettings(settings) {
         const data = settings || {};
 
         $firewallEnabled.prop('checked', !!Number(data.enabled || 0));
         $firewallLoginProtection.prop('checked', !!Number(data.login_protection_enabled || 0));
         $firewallCustomLoginSlug.val(String(data.custom_login_slug || ''));
+        $firewallTwoFactorEnabled.prop('checked', !!Number(data.two_factor_enabled || 0));
+        $firewallTrustedDeviceDays.val(Number(data.trusted_device_days || 30));
+        $firewallCaptchaProvider.val(String(data.captcha_provider || 'none'));
+        $firewallCaptchaSiteKey.val(String(data.captcha_site_key || ''));
+        $firewallCaptchaSecretKey.val(String(data.captcha_secret_key || ''));
+        $firewallCaptchaLoginEnabled.prop('checked', !!Number(data.captcha_login_enabled || 0));
+        $firewallCaptchaRegisterEnabled.prop('checked', !!Number(data.captcha_register_enabled || 0));
+        $firewallCaptchaLostPasswordEnabled.prop('checked', !!Number(data.captcha_lostpassword_enabled || 0));
+        $firewallCaptchaCommentEnabled.prop('checked', !!Number(data.captcha_comment_enabled || 0));
+        $firewallXmlrpcPolicy.val(String(data.xmlrpc_policy || 'allow'));
+        $firewallXmlrpcAllowlist.val(
+            Array.isArray(data.xmlrpc_allowlist_ips) ? data.xmlrpc_allowlist_ips.join('\n') : ''
+        );
+        $firewallXmlrpcRateLimitAttempts.val(Number(data.xmlrpc_rate_limit_attempts || 20));
+        $firewallXmlrpcRateLimitWindowMinutes.val(Number(data.xmlrpc_rate_limit_window_minutes || 10));
+        $firewallWeakPasswordBlockingEnabled.prop('checked', !!Number(data.weak_password_blocking_enabled || 0));
         $firewallWafSqliEnabled.prop('checked', !!Number(data.waf_sqli_enabled || 0));
         $firewallWafCommandEnabled.prop('checked', !!Number(data.waf_command_injection_enabled || 0));
         $firewallWafWhitelistPaths.val(
@@ -399,6 +446,7 @@ jQuery(document).ready(function ($) {
         $firewallLogRetention.val(Number(data.log_retention_days || 30));
         $firewallWeeklySummaryEmailEnabled.prop('checked', !!Number(data.weekly_summary_email_enabled || 0));
         $firewallWeeklySummaryEmailRecipient.val(String(data.weekly_summary_email_recipient || ''));
+        refreshIdentityControlState();
     }
 
     function matchesFeedFilter(row) {
@@ -692,6 +740,11 @@ jQuery(document).ready(function ($) {
         $firewallEnabled.prop('disabled', !!isBusy);
         $firewallLoginProtection.prop('disabled', !!isBusy);
         $firewallCustomLoginSlug.prop('disabled', !!isBusy);
+        $firewallTwoFactorEnabled.prop('disabled', !!isBusy);
+        $firewallCaptchaProvider.prop('disabled', !!isBusy);
+        $firewallXmlrpcPolicy.prop('disabled', !!isBusy);
+        $firewallXmlrpcAllowlist.prop('disabled', !!isBusy);
+        $firewallWeakPasswordBlockingEnabled.prop('disabled', !!isBusy);
         $firewallWafSqliEnabled.prop('disabled', !!isBusy);
         $firewallWafCommandEnabled.prop('disabled', !!isBusy);
         $firewallWafWhitelistPaths.prop('disabled', !!isBusy);
@@ -706,6 +759,7 @@ jQuery(document).ready(function ($) {
         $firewallLogRetention.prop('disabled', !!isBusy);
         $firewallWeeklySummaryEmailEnabled.prop('disabled', !!isBusy);
         $firewallWeeklySummaryEmailRecipient.prop('disabled', !!isBusy);
+        refreshIdentityControlState();
     }
 
     function loadFirewallData(options) {
@@ -789,6 +843,20 @@ jQuery(document).ready(function ($) {
             enabled: $firewallEnabled.is(':checked') ? 1 : 0,
             login_protection_enabled: $firewallLoginProtection.is(':checked') ? 1 : 0,
             custom_login_slug: String($firewallCustomLoginSlug.val() || ''),
+            two_factor_enabled: $firewallTwoFactorEnabled.is(':checked') ? 1 : 0,
+            trusted_device_days: Number($firewallTrustedDeviceDays.val() || 30),
+            captcha_provider: String($firewallCaptchaProvider.val() || 'none'),
+            captcha_site_key: String($firewallCaptchaSiteKey.val() || ''),
+            captcha_secret_key: String($firewallCaptchaSecretKey.val() || ''),
+            captcha_login_enabled: $firewallCaptchaLoginEnabled.is(':checked') ? 1 : 0,
+            captcha_register_enabled: $firewallCaptchaRegisterEnabled.is(':checked') ? 1 : 0,
+            captcha_lostpassword_enabled: $firewallCaptchaLostPasswordEnabled.is(':checked') ? 1 : 0,
+            captcha_comment_enabled: $firewallCaptchaCommentEnabled.is(':checked') ? 1 : 0,
+            xmlrpc_policy: String($firewallXmlrpcPolicy.val() || 'allow'),
+            xmlrpc_allowlist_ips: String($firewallXmlrpcAllowlist.val() || ''),
+            xmlrpc_rate_limit_attempts: Number($firewallXmlrpcRateLimitAttempts.val() || 20),
+            xmlrpc_rate_limit_window_minutes: Number($firewallXmlrpcRateLimitWindowMinutes.val() || 10),
+            weak_password_blocking_enabled: $firewallWeakPasswordBlockingEnabled.is(':checked') ? 1 : 0,
             waf_sqli_enabled: $firewallWafSqliEnabled.is(':checked') ? 1 : 0,
             waf_command_injection_enabled: $firewallWafCommandEnabled.is(':checked') ? 1 : 0,
             waf_whitelist_paths: String($firewallWafWhitelistPaths.val() || ''),
@@ -960,6 +1028,18 @@ jQuery(document).ready(function ($) {
 
     $firewallTabs.off('click').on('click', function () {
         activateTab($(this).data('firewallTab'));
+    });
+
+    $firewallTwoFactorEnabled.off('change').on('change', function () {
+        refreshIdentityControlState();
+    });
+
+    $firewallCaptchaProvider.off('change').on('change', function () {
+        refreshIdentityControlState();
+    });
+
+    $firewallXmlrpcPolicy.off('change').on('change', function () {
+        refreshIdentityControlState();
     });
 
     $firewallTabs.off('keydown').on('keydown', function (event) {

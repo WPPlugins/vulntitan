@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.3
+Stable tag: 2.1.4
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,11 @@ VulnTitan includes firewall, WAF, login protection, and comment anti-spam contro
 - Suspicious path traversal blocking
 - Endpoint whitelisting controls
 - Login lockout protection against brute-force attacks
+- TOTP-based two-factor authentication for Administrator and Editor accounts
+- Recovery codes and trusted-device support for enrolled accounts
+- CAPTCHA protection for login, registration, lost-password, and optional comment forms
+- XML-RPC allow, disable, or rate-limit policy controls with IP allowlisting
+- Weak-password blocking during profile updates, password resets, and compatible registrations
 - Comment Shield with honeypot, submit-time validation, duplicate detection, guest link limits, and IP rate limiting
 - Suspicious comments can be held for moderation or blocked immediately
 - Configurable custom login slug so administrators can use a private login URL instead of the default `wp-login.php`
@@ -158,6 +163,11 @@ Examples:
 - `wp vulntitan scan vulnerability --fail-on-findings`
 
 == Changelog ==
+
+= v2.1.4 - 14 Mar, 2026 =
+* Added a Login Security Pack with TOTP-based 2FA, recovery codes, trusted devices, CAPTCHA form protection, XML-RPC policy controls, and weak-password blocking.
+* Reworked the 2FA setup UX into a clearer step-by-step profile flow with QR provisioning and inline activation feedback.
+* Fixed 2FA setup and challenge-screen issues so activation errors return to the verification step and the public login flow no longer depends on admin-only helpers.
 
 = v2.1.3 - 14 Mar, 2026 =
 * Added WP-CLI scan commands for malware, integrity, vulnerability, and combined scan execution.

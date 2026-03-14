@@ -11,6 +11,7 @@ class Runtime
 {
     protected const FAILED_KEY_PREFIX = 'vulntitan_fw_failed_';
     protected const LOCK_KEY_PREFIX = 'vulntitan_fw_lock_';
+    protected const XMLRPC_RATE_KEY_PREFIX = 'vulntitan_fw_xmlrpc_';
     protected const MAX_INSPECTION_TOKENS = 120;
     protected const MAX_TOKEN_LENGTH = 320;
     protected const MAX_NESTED_DEPTH = 3;
@@ -62,6 +63,11 @@ class Runtime
         $path = (string)(parse_url($decoded, PHP_URL_PATH) ?: '');
         $normalizedPath = strtolower($path);
         $requestMethod = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        $ipAddress = FirewallService::detectClientIp();
+
+        if (self::maybeBlockXmlrpcRequest($normalizedPath, $requestUri, $requestMethod, $ipAddress)) {
+            return;
+        }
 
         $isTraversal = strpos($decoded, '../') !== false
             || strpos($decoded, '..\\') !== false
@@ -309,6 +315,66 @@ class Runtime
         $settings = FirewallService::getSettings();
 
         return !empty($settings['enabled']) && !empty($settings['waf_command_injection_enabled']);
+    }
+
+    protected static function maybeBlockXmlrpcRequest(string $normalizedPath, string $requestUri, string $requestMethod, string $ipAddress): bool
+    {
+        if ($normalizedPath !== '/xmlrpc.php' && strpos($normalizedPath, '/xmlrpc.php') !== 0) {
+            return false;
+        }
+
+        $policy = FirewallService::getXmlrpcPolicy();
+        if ($policy === 'allow') {
+            return false;
+        }
+
+        if ($ipAddress !== '' && FirewallService::isXmlrpcIpAllowlisted($ipAddress)) {
+            return false;
+        }
+
+        if ($policy === 'disable') {
+            self::blockRequest([
+                'reason' => 'Blocked XML-RPC request by policy.',
+                'rule_group' => 'xmlrpc_policy',
+                'rule_id' => 'xmlrpc_disabled',
+                'matched_pattern' => 'xmlrpc.php',
+                'details' => [
+                    'request_method' => $requestMethod,
+                    'policy' => $policy,
+                ],
+            ], $requestUri);
+
+            return true;
+        }
+
+        $settings = FirewallService::getSettings();
+        $maxAttempts = max(1, (int) ($settings['xmlrpc_rate_limit_attempts'] ?? 20));
+        $windowMinutes = max(1, (int) ($settings['xmlrpc_rate_limit_window_minutes'] ?? 10));
+        $rateKey = self::xmlrpcRateKey($ipAddress);
+        $count = (int) get_transient($rateKey);
+        $count++;
+        set_transient($rateKey, $count, $windowMinutes * MINUTE_IN_SECONDS);
+
+        if ($count <= $maxAttempts) {
+            return false;
+        }
+
+        self::blockRequest([
+            'reason' => 'XML-RPC rate limit exceeded.',
+            'rule_group' => 'xmlrpc_policy',
+            'rule_id' => 'xmlrpc_rate_limit',
+            'matched_pattern' => 'xmlrpc.php',
+            'response_code' => 429,
+            'details' => [
+                'request_method' => $requestMethod,
+                'policy' => $policy,
+                'attempts' => $count,
+                'max_attempts' => $maxAttempts,
+                'window_minutes' => $windowMinutes,
+            ],
+        ], $requestUri);
+
+        return true;
     }
 
     protected static function isRequestWhitelisted(string $requestUri, string $requestPath): bool
@@ -598,5 +664,10 @@ class Runtime
     protected static function lockKey(string $ipAddress): string
     {
         return self::LOCK_KEY_PREFIX . md5($ipAddress);
+    }
+
+    protected static function xmlrpcRateKey(string $ipAddress): string
+    {
+        return self::XMLRPC_RATE_KEY_PREFIX . md5($ipAddress === '' ? 'unknown' : $ipAddress);
     }
 }

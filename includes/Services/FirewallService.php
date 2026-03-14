@@ -21,6 +21,20 @@ class FirewallService
             'enabled' => 1,
             'login_protection_enabled' => 1,
             'custom_login_slug' => '',
+            'two_factor_enabled' => 0,
+            'trusted_device_days' => 30,
+            'captcha_provider' => 'none',
+            'captcha_site_key' => '',
+            'captcha_secret_key' => '',
+            'captcha_login_enabled' => 0,
+            'captcha_register_enabled' => 0,
+            'captcha_lostpassword_enabled' => 0,
+            'captcha_comment_enabled' => 0,
+            'xmlrpc_policy' => 'allow',
+            'xmlrpc_allowlist_ips' => [],
+            'xmlrpc_rate_limit_attempts' => 20,
+            'xmlrpc_rate_limit_window_minutes' => 10,
+            'weak_password_blocking_enabled' => 0,
             'waf_sqli_enabled' => 1,
             'waf_command_injection_enabled' => 1,
             'waf_whitelist_paths' => [],
@@ -97,6 +111,30 @@ class FirewallService
             'slug' => $slug,
             'url' => $slug !== '' ? self::getCustomLoginUrl() : '',
         ];
+    }
+
+    public static function getXmlrpcPolicy(): string
+    {
+        $settings = self::getSettings();
+
+        return (string) ($settings['xmlrpc_policy'] ?? 'allow');
+    }
+
+    public static function isXmlrpcIpAllowlisted(string $ipAddress): bool
+    {
+        $ipAddress = self::sanitizeIp($ipAddress);
+        if ($ipAddress === '') {
+            return false;
+        }
+
+        $settings = self::getSettings();
+        $allowlist = $settings['xmlrpc_allowlist_ips'] ?? [];
+
+        if (!is_array($allowlist) || !$allowlist) {
+            return false;
+        }
+
+        return in_array($ipAddress, $allowlist, true);
     }
 
     public static function isWeeklySummaryEmailEnabled(): bool
@@ -727,6 +765,7 @@ class FirewallService
     {
         $defaults = self::getDefaultSettings();
         $wafWhitelistPaths = self::sanitizeWhitelistPaths($settings['waf_whitelist_paths'] ?? $defaults['waf_whitelist_paths']);
+        $xmlrpcAllowlist = self::sanitizeIpList($settings['xmlrpc_allowlist_ips'] ?? $defaults['xmlrpc_allowlist_ips']);
         $weeklySummaryRecipient = sanitize_email((string) ($settings['weekly_summary_email_recipient'] ?? $defaults['weekly_summary_email_recipient']));
 
         if ($weeklySummaryRecipient === '') {
@@ -737,6 +776,20 @@ class FirewallService
             'enabled' => !empty($settings['enabled']) ? 1 : 0,
             'login_protection_enabled' => !empty($settings['login_protection_enabled']) ? 1 : 0,
             'custom_login_slug' => self::sanitizeCustomLoginSlug($settings['custom_login_slug'] ?? $defaults['custom_login_slug']),
+            'two_factor_enabled' => !empty($settings['two_factor_enabled']) ? 1 : 0,
+            'trusted_device_days' => max(0, min(90, (int)($settings['trusted_device_days'] ?? $defaults['trusted_device_days']))),
+            'captcha_provider' => self::sanitizeCaptchaProvider($settings['captcha_provider'] ?? $defaults['captcha_provider']),
+            'captcha_site_key' => self::sanitizeShortText((string) ($settings['captcha_site_key'] ?? $defaults['captcha_site_key']), 255),
+            'captcha_secret_key' => self::sanitizeShortText((string) ($settings['captcha_secret_key'] ?? $defaults['captcha_secret_key']), 255),
+            'captcha_login_enabled' => !empty($settings['captcha_login_enabled']) ? 1 : 0,
+            'captcha_register_enabled' => !empty($settings['captcha_register_enabled']) ? 1 : 0,
+            'captcha_lostpassword_enabled' => !empty($settings['captcha_lostpassword_enabled']) ? 1 : 0,
+            'captcha_comment_enabled' => !empty($settings['captcha_comment_enabled']) ? 1 : 0,
+            'xmlrpc_policy' => self::sanitizeXmlrpcPolicy($settings['xmlrpc_policy'] ?? $defaults['xmlrpc_policy']),
+            'xmlrpc_allowlist_ips' => $xmlrpcAllowlist,
+            'xmlrpc_rate_limit_attempts' => max(1, min(500, (int)($settings['xmlrpc_rate_limit_attempts'] ?? $defaults['xmlrpc_rate_limit_attempts']))),
+            'xmlrpc_rate_limit_window_minutes' => max(1, min(240, (int)($settings['xmlrpc_rate_limit_window_minutes'] ?? $defaults['xmlrpc_rate_limit_window_minutes']))),
+            'weak_password_blocking_enabled' => !empty($settings['weak_password_blocking_enabled']) ? 1 : 0,
             'waf_sqli_enabled' => !empty($settings['waf_sqli_enabled']) ? 1 : 0,
             'waf_command_injection_enabled' => !empty($settings['waf_command_injection_enabled']) ? 1 : 0,
             'waf_whitelist_paths' => $wafWhitelistPaths,
@@ -752,6 +805,50 @@ class FirewallService
             'weekly_summary_email_enabled' => !empty($settings['weekly_summary_email_enabled']) ? 1 : 0,
             'weekly_summary_email_recipient' => $weeklySummaryRecipient,
         ];
+    }
+
+    protected static function sanitizeCaptchaProvider($value): string
+    {
+        $provider = sanitize_key((string) $value);
+
+        if (!in_array($provider, ['none', 'turnstile', 'hcaptcha'], true)) {
+            return 'none';
+        }
+
+        return $provider;
+    }
+
+    protected static function sanitizeXmlrpcPolicy($value): string
+    {
+        $policy = sanitize_key((string) $value);
+
+        if (!in_array($policy, ['allow', 'disable', 'rate_limit'], true)) {
+            return 'allow';
+        }
+
+        return $policy;
+    }
+
+    protected static function sanitizeIpList($value): array
+    {
+        if (is_array($value)) {
+            $rawItems = $value;
+        } else {
+            $rawItems = preg_split('/[\r\n,]+/', (string) $value) ?: [];
+        }
+
+        $ips = [];
+
+        foreach ($rawItems as $item) {
+            $ip = self::sanitizeIp((string) $item);
+            if ($ip === '') {
+                continue;
+            }
+
+            $ips[$ip] = $ip;
+        }
+
+        return array_values($ips);
     }
 
     protected static function emptyDigestCounts(): array

@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.4] - 2026-03-14
+### Added
+- Added a Login Security Pack with TOTP-based 2FA for Administrator and Editor accounts, trusted devices, recovery codes, CAPTCHA challenges, XML-RPC policy controls, and weak-password blocking.
+
+### Changed
+- Reworked the 2FA profile experience into a step-by-step setup flow with local QR provisioning, clearer activation states, and inline verification guidance.
+- Improved the Firewall Identity Security workspace with rollout guidance for 2FA and CAPTCHA configuration.
+
+### Fixed
+- Fixed the 2FA login challenge screen so it no longer calls admin-only helpers on the public login flow.
+- Fixed 2FA profile setup validation so activation errors return directly to the verification step instead of surfacing only as a generic top-of-page profile error.
+
 ## [2.1.3] - 2026-03-14
 ### Added
 - Added WP-CLI scan commands for malware, integrity, vulnerability, and combined scan execution.

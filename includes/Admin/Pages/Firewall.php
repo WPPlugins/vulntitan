@@ -56,6 +56,19 @@ class Firewall extends TemplateParts
                                             <button
                                                 type="button"
                                                 class="vulntitan-firewall-tab"
+                                                id="vulntitan-firewall-tab-identity"
+                                                data-firewall-tab="identity"
+                                                role="tab"
+                                                aria-selected="false"
+                                                aria-controls="vulntitan-firewall-panel-identity"
+                                                tabindex="-1"
+                                            >
+                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Identity Security', 'vulntitan'); ?></span>
+                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('2FA, CAPTCHA, XML-RPC policy, and password rules.', 'vulntitan'); ?></span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="vulntitan-firewall-tab"
                                                 id="vulntitan-firewall-tab-waf"
                                                 data-firewall-tab="waf"
                                                 role="tab"
@@ -135,6 +148,156 @@ class Firewall extends TemplateParts
                                                             <?php esc_html_e('Active login URL:', 'vulntitan'); ?>
                                                             <code id="vulntitan-firewall-custom-login-url" class="vulntitan-firewall-runtime-path"><?php esc_html_e('Disabled', 'vulntitan'); ?></code>
                                                         </small>
+                                                    </label>
+                                                </div>
+                                            </section>
+
+                                            <section
+                                                class="vulntitan-firewall-tab-panel"
+                                                id="vulntitan-firewall-panel-identity"
+                                                data-firewall-tab-panel="identity"
+                                                role="tabpanel"
+                                                aria-labelledby="vulntitan-firewall-tab-identity"
+                                                hidden
+                                            >
+                                                <div class="vulntitan-firewall-tab-panel-head">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Identity Security', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Add multi-step login verification, challenge-based bot resistance, XML-RPC controls, and stronger credential hygiene.', 'vulntitan'); ?></div>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-guidance-grid">
+                                                    <article class="vulntitan-firewall-guidance-card">
+                                                        <span class="vulntitan-firewall-guidance-kicker"><?php esc_html_e('2FA Rollout', 'vulntitan'); ?></span>
+                                                        <h4 class="vulntitan-firewall-guidance-title"><?php esc_html_e('Recommended administrator rollout', 'vulntitan'); ?></h4>
+                                                        <ol class="vulntitan-firewall-guidance-list">
+                                                            <li><?php esc_html_e('Enable global 2FA enforcement here first.', 'vulntitan'); ?></li>
+                                                            <li><?php esc_html_e('Have each Administrator and Editor open their WordPress profile and enroll an authenticator app.', 'vulntitan'); ?></li>
+                                                            <li><?php esc_html_e('Confirm recovery codes are stored offline before enforcing sign-in changes team-wide.', 'vulntitan'); ?></li>
+                                                            <li><?php esc_html_e('Use trusted devices only on managed machines.', 'vulntitan'); ?></li>
+                                                        </ol>
+                                                    </article>
+
+                                                    <article class="vulntitan-firewall-guidance-card">
+                                                        <span class="vulntitan-firewall-guidance-kicker"><?php esc_html_e('CAPTCHA Setup', 'vulntitan'); ?></span>
+                                                        <h4 class="vulntitan-firewall-guidance-title"><?php esc_html_e('Recommended challenge rollout', 'vulntitan'); ?></h4>
+                                                        <ol class="vulntitan-firewall-guidance-list">
+                                                            <li><?php esc_html_e('Choose Cloudflare Turnstile or hCaptcha and save both the site key and secret key.', 'vulntitan'); ?></li>
+                                                            <li><?php esc_html_e('Start with login and lost-password protection, then expand to registration or comments if your site uses them.', 'vulntitan'); ?></li>
+                                                            <li><?php esc_html_e('Test every protected form once before considering the rollout complete.', 'vulntitan'); ?></li>
+                                                        </ol>
+                                                    </article>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Two-Factor Authentication', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Require a TOTP authenticator code for Administrator and Editor accounts that enable 2FA on their profile page.', 'vulntitan'); ?></div>
+
+                                                    <label class="vulntitan-firewall-toggle">
+                                                        <input type="checkbox" id="vulntitan-firewall-two-factor-enabled" class="vulntitan-firewall-checkbox">
+                                                        <span><?php esc_html_e('Enable TOTP 2FA for Administrator and Editor accounts', 'vulntitan'); ?></span>
+                                                    </label>
+                                                    <small class="vulntitan-firewall-field-help"><?php esc_html_e('Enrollment is self-service from each user profile under "VulnTitan Login Security".', 'vulntitan'); ?></small>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Trusted device duration (days)', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-trusted-device-days" class="vulntitan-firewall-input" min="0" max="90" value="30">
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Set to 0 to require 2FA on every sign-in. Administrators and editors can enroll from their WordPress profile page.', 'vulntitan'); ?></small>
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('CAPTCHA Challenge Layer', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Deploy Cloudflare Turnstile or hCaptcha to login, register, lost-password, and optional comment submission screens.', 'vulntitan'); ?></div>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Provider', 'vulntitan'); ?></span>
+                                                            <select id="vulntitan-firewall-captcha-provider" class="vulntitan-firewall-input">
+                                                                <option value="none"><?php esc_html_e('Disabled', 'vulntitan'); ?></option>
+                                                                <option value="turnstile"><?php esc_html_e('Cloudflare Turnstile', 'vulntitan'); ?></option>
+                                                                <option value="hcaptcha"><?php esc_html_e('hCaptcha', 'vulntitan'); ?></option>
+                                                            </select>
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Challenge forms only activate when a provider and both API keys are saved.', 'vulntitan'); ?></small>
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Site Key', 'vulntitan'); ?></span>
+                                                            <input type="text" id="vulntitan-firewall-captcha-site-key" class="vulntitan-firewall-input" autocomplete="off" spellcheck="false">
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Public key rendered in the widget shown to visitors.', 'vulntitan'); ?></small>
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Secret Key', 'vulntitan'); ?></span>
+                                                            <input type="text" id="vulntitan-firewall-captcha-secret-key" class="vulntitan-firewall-input" autocomplete="off" spellcheck="false">
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Private server-side credential used to verify challenge responses.', 'vulntitan'); ?></small>
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-toggle">
+                                                            <input type="checkbox" id="vulntitan-firewall-captcha-login-enabled" class="vulntitan-firewall-checkbox">
+                                                            <span><?php esc_html_e('Protect login form', 'vulntitan'); ?></span>
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-toggle">
+                                                            <input type="checkbox" id="vulntitan-firewall-captcha-register-enabled" class="vulntitan-firewall-checkbox">
+                                                            <span><?php esc_html_e('Protect registration form', 'vulntitan'); ?></span>
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-toggle">
+                                                            <input type="checkbox" id="vulntitan-firewall-captcha-lostpassword-enabled" class="vulntitan-firewall-checkbox">
+                                                            <span><?php esc_html_e('Protect lost password form', 'vulntitan'); ?></span>
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-toggle">
+                                                            <input type="checkbox" id="vulntitan-firewall-captcha-comment-enabled" class="vulntitan-firewall-checkbox">
+                                                            <span><?php esc_html_e('Protect comment form', 'vulntitan'); ?></span>
+                                                        </label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('XML-RPC Policy', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Allow, disable, or rate-limit XML-RPC traffic, with optional IP allowlisting for trusted integrations.', 'vulntitan'); ?></div>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Policy', 'vulntitan'); ?></span>
+                                                            <select id="vulntitan-firewall-xmlrpc-policy" class="vulntitan-firewall-input">
+                                                                <option value="allow"><?php esc_html_e('Allow XML-RPC', 'vulntitan'); ?></option>
+                                                                <option value="disable"><?php esc_html_e('Disable XML-RPC', 'vulntitan'); ?></option>
+                                                                <option value="rate_limit"><?php esc_html_e('Rate-limit XML-RPC', 'vulntitan'); ?></option>
+                                                            </select>
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Disable XML-RPC unless you actively rely on the WordPress mobile app, Jetpack, or another remote publishing integration.', 'vulntitan'); ?></small>
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Rate limit attempts', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-xmlrpc-rate-limit-attempts" class="vulntitan-firewall-input" min="1" max="500" value="20">
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Rate limit window (minutes)', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-xmlrpc-rate-limit-window-minutes" class="vulntitan-firewall-input" min="1" max="240" value="10">
+                                                        </label>
+                                                    </div>
+
+                                                    <label class="vulntitan-firewall-field">
+                                                        <span class="vulntitan-firewall-field-label"><?php esc_html_e('XML-RPC IP Allowlist', 'vulntitan'); ?></span>
+                                                        <textarea id="vulntitan-firewall-xmlrpc-allowlist" class="vulntitan-firewall-input vulntitan-firewall-textarea" rows="4" placeholder="203.0.113.10&#10;198.51.100.42"></textarea>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('One IPv4 or IPv6 address per line. Allowlisted IPs bypass XML-RPC disable and rate-limit rules.', 'vulntitan'); ?></small>
+                                                    </label>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Password Policy', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Reject weak passwords during profile updates, password resets, and compatible registration flows.', 'vulntitan'); ?></div>
+
+                                                    <label class="vulntitan-firewall-toggle">
+                                                        <input type="checkbox" id="vulntitan-firewall-weak-password-blocking-enabled" class="vulntitan-firewall-checkbox">
+                                                        <span><?php esc_html_e('Block weak passwords', 'vulntitan'); ?></span>
                                                     </label>
                                                 </div>
                                             </section>
@@ -244,7 +407,7 @@ class Firewall extends TemplateParts
                                             >
                                                 <div class="vulntitan-firewall-tab-panel-head">
                                                     <div class="vulntitan-firewall-section-title"><?php esc_html_e('Comment Shield', 'vulntitan'); ?></div>
-                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Deploy anti-spam protection for WordPress comments using honeypot fields, submit-time checks, duplicate detection, and IP rate throttling.', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Deploy anti-spam protection for WordPress comments using honeypot fields, submit-time checks, duplicate detection, IP rate throttling, and optional CAPTCHA from Identity Security.', 'vulntitan'); ?></div>
                                                 </div>
 
                                                 <div class="vulntitan-firewall-section">
