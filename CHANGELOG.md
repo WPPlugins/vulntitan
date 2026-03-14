@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-03-14
+### Added
+- Added a live-updating Firewall security feed with pause/resume controls, quick event filters, search, and per-event forensic detail panels.
+
+### Changed
+- Expanded Firewall log payloads in the admin feed so recent events expose richer request, actor, and detection metadata for incident review.
+- Background Firewall feed refresh now keeps unsaved settings intact while still updating overview telemetry and recent events.
+
+## [2.1.0] - 2026-03-13
+### Added
+- Added Comment Shield anti-spam protection for WordPress comments with honeypot, submit-time validation, duplicate detection, guest link limits, and IP rate limiting.
+- Added comment spam metrics to the Firewall overview and weekly executive digest.
+
+### Changed
+- Updated plugin positioning and readme messaging to reflect the expanded security scope beyond the original lightweight framing.
+- Firewall MU loader status now shows WordPress-relative paths such as `wp-content/mu-plugins/vulntitan-firewall.php` instead of exposing absolute server filesystem paths.
+
 ## [2.0.8] - 2026-03-13
 ### Added
 - Added a weekly executive security digest email for administrators with 7-day firewall telemetry, login abuse summaries, WAF detections, and top targeted paths/rules.
@@ -117,7 +134,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Integrity scanner now uses server-side queued batches to avoid loading full file lists in the browser.
 - Integrity scope reduced to core checksums plus plugin/theme/MU baselines and high-risk root files.
-- Baseline generation is now lazy and lightweight with improved filtering and core checksum caching.
+- Baseline generation is now lazy and efficient with improved filtering and core checksum caching.
 
 ## [1.0.7] - 2025-05-28
 ### Changed

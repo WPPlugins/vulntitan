@@ -79,6 +79,19 @@ class Firewall extends TemplateParts
                                                 <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Lockouts & Logs', 'vulntitan'); ?></span>
                                                 <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Brute-force thresholds, lock windows, and retention.', 'vulntitan'); ?></span>
                                             </button>
+                                            <button
+                                                type="button"
+                                                class="vulntitan-firewall-tab"
+                                                id="vulntitan-firewall-tab-comments"
+                                                data-firewall-tab="comments"
+                                                role="tab"
+                                                aria-selected="false"
+                                                aria-controls="vulntitan-firewall-panel-comments"
+                                                tabindex="-1"
+                                            >
+                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Comment Shield', 'vulntitan'); ?></span>
+                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Honeypot, duplicate, link, and rate controls for comments.', 'vulntitan'); ?></span>
+                                            </button>
                                         </div>
 
                                         <div class="vulntitan-firewall-tab-panels">
@@ -220,6 +233,69 @@ class Firewall extends TemplateParts
                                                     </div>
                                                 </div>
                                             </section>
+
+                                            <section
+                                                class="vulntitan-firewall-tab-panel"
+                                                id="vulntitan-firewall-panel-comments"
+                                                data-firewall-tab-panel="comments"
+                                                role="tabpanel"
+                                                aria-labelledby="vulntitan-firewall-tab-comments"
+                                                hidden
+                                            >
+                                                <div class="vulntitan-firewall-tab-panel-head">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Comment Shield', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Deploy anti-spam protection for WordPress comments using honeypot fields, submit-time checks, duplicate detection, and IP rate throttling.', 'vulntitan'); ?></div>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Comment Protection', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Guard standard comment submissions without adding CAPTCHA friction for normal visitors.', 'vulntitan'); ?></div>
+
+                                                    <label class="vulntitan-firewall-toggle">
+                                                        <input type="checkbox" id="vulntitan-firewall-comment-shield-enabled" class="vulntitan-firewall-checkbox">
+                                                        <span><?php esc_html_e('Enable Comment Shield', 'vulntitan'); ?></span>
+                                                    </label>
+
+                                                    <label class="vulntitan-firewall-field">
+                                                        <span class="vulntitan-firewall-field-label"><?php esc_html_e('Suspicious Comment Action', 'vulntitan'); ?></span>
+                                                        <select id="vulntitan-firewall-comment-suspicious-action" class="vulntitan-firewall-input">
+                                                            <option value="hold"><?php esc_html_e('Hold for moderation', 'vulntitan'); ?></option>
+                                                            <option value="block"><?php esc_html_e('Block immediately', 'vulntitan'); ?></option>
+                                                        </select>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Objective bot signals like honeypot fills and repeated rate-limit abuse are always blocked. This setting controls how softer heuristics behave.', 'vulntitan'); ?></small>
+                                                    </label>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Heuristic Thresholds', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Tune how quickly the shield reacts to fast submissions, repeated attempts, and link-heavy guest comments.', 'vulntitan'); ?></div>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Minimum submit time (seconds)', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-comment-min-submit-seconds" class="vulntitan-firewall-input" min="1" max="30" value="3">
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Guest link limit', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-comment-max-links" class="vulntitan-firewall-input" min="0" max="20" value="2">
+                                                        </label>
+
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Rate limit attempts', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-comment-rate-limit-attempts" class="vulntitan-firewall-input" min="1" max="20" value="3">
+                                                        </label>
+                                                    </div>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Rate limit window (minutes)', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-comment-rate-limit-window-minutes" class="vulntitan-firewall-input" min="1" max="120" value="10">
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('The same time window is also used for duplicate-comment detection from the same visitor fingerprint.', 'vulntitan'); ?></small>
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </section>
                                         </div>
                                     </div>
                                 </div>
@@ -232,10 +308,38 @@ class Firewall extends TemplateParts
                             </section>
 
                             <section class="vulntitan-firewall-panel vulntitan-firewall-panel--logs">
-                                <div class="vulntitan-firewall-panel-head">
-                                    <h3 class="vulntitan-firewall-panel-title"><?php esc_html_e('Recent Firewall Events', 'vulntitan'); ?></h3>
-                                    <span class="vulntitan-firewall-panel-meta"><?php esc_html_e('Realtime telemetry feed', 'vulntitan'); ?></span>
+                                <div class="vulntitan-firewall-panel-head vulntitan-firewall-panel-head--feed">
+                                    <div class="vulntitan-firewall-panel-head-copy">
+                                        <h3 class="vulntitan-firewall-panel-title"><?php esc_html_e('Live Security Feed', 'vulntitan'); ?></h3>
+                                        <span id="vulntitan-firewall-feed-meta" class="vulntitan-firewall-panel-meta"><?php esc_html_e('Auto-refresh every 5 seconds', 'vulntitan'); ?></span>
+                                    </div>
+                                    <div class="vulntitan-firewall-feed-live">
+                                        <span id="vulntitan-firewall-feed-status" class="vulntitan-firewall-live-pill is-live"><?php esc_html_e('Live', 'vulntitan'); ?></span>
+                                        <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary vulntitan-fw-btn-compact" id="vulntitan-firewall-feed-toggle"><?php esc_html_e('Pause', 'vulntitan'); ?></button>
+                                    </div>
                                 </div>
+                                <div class="vulntitan-firewall-feed-toolbar" role="toolbar" aria-label="<?php esc_attr_e('Live security feed controls', 'vulntitan'); ?>">
+                                    <div class="vulntitan-firewall-feed-filters" role="group" aria-label="<?php esc_attr_e('Feed filters', 'vulntitan'); ?>">
+                                        <button type="button" class="vulntitan-firewall-filter-chip is-active" data-firewall-feed-filter="all"><?php esc_html_e('All', 'vulntitan'); ?></button>
+                                        <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="blocked"><?php esc_html_e('Blocked', 'vulntitan'); ?></button>
+                                        <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="login"><?php esc_html_e('Login', 'vulntitan'); ?></button>
+                                        <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="spam"><?php esc_html_e('Spam', 'vulntitan'); ?></button>
+                                        <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="waf"><?php esc_html_e('WAF', 'vulntitan'); ?></button>
+                                    </div>
+                                    <label class="vulntitan-firewall-feed-search">
+                                        <span class="screen-reader-text"><?php esc_html_e('Search live security feed', 'vulntitan'); ?></span>
+                                        <input
+                                            type="search"
+                                            id="vulntitan-firewall-feed-search"
+                                            class="vulntitan-firewall-input"
+                                            placeholder="<?php echo esc_attr__('Search IP, path, username, or rule', 'vulntitan'); ?>"
+                                            autocomplete="off"
+                                            spellcheck="false"
+                                        >
+                                    </label>
+                                </div>
+                                <div id="vulntitan-firewall-feed-summary" class="vulntitan-firewall-feed-summary" aria-live="polite"></div>
+                                <div id="vulntitan-firewall-log-detail" class="vulntitan-firewall-log-detail" hidden></div>
                                 <div id="vulntitan-firewall-logs-empty" class="vulntitan-firewall-empty">
                                     <?php esc_html_e('No firewall events recorded yet.', 'vulntitan'); ?>
                                 </div>

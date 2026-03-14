@@ -3,19 +3,19 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.0.8
+Stable tag: 2.1.1
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-VulnTitan malware & vulnerability scanner for WordPress sites. Detect and remove malware, vulnerable plugins and file changes instantly.
+VulnTitan security toolkit for WordPress sites. Detect and remove malware, vulnerable plugins, risky file changes, and comment spam.
 
 == Description ==
 
-VulnTitan is a lightweight WordPress malware scanner and malware removal tool that detects infected files and vulnerable plugins before they can be exploited.
+VulnTitan is a WordPress security plugin focused on malware scanning and removal, vulnerability detection, file integrity monitoring, firewall protection, and comment anti-spam controls.
 
 Instantly scan your WordPress site for malware infections and known vulnerabilities, review detailed results, and clean or remove malware safely using a guided fix workflow with automatic backups.
 
-Unlike heavy security suites, VulnTitan focuses on practical protection: vulnerability detection, malware scanning and removal, file integrity monitoring, essential firewall protection, and hidden custom login access — without unnecessary bloat.
+VulnTitan focuses on practical protection: vulnerability detection, malware scanning and removal, file integrity monitoring, firewall protection, comment anti-spam defense, hidden custom login access, and a weekly executive security digest every 7 days.
 
 = Malware Scanner =
 
@@ -44,9 +44,9 @@ Monitor unauthorized file changes and unexpected modifications.
 - Visual status legends for fast review
 - Actionable next steps for suspicious changes
 
-= Firewall & Login Protection =
+= Firewall, Login & Comment Protection =
 
-VulnTitan includes lightweight firewall and WAF protection to block common attack patterns and protect the WordPress login surface.
+VulnTitan includes firewall, WAF, login protection, and comment anti-spam controls to block common attack patterns and protect the WordPress login and comment surfaces.
 
 - Early MU-plugin runtime request guards
 - SQL injection (SQLi) payload protection
@@ -54,8 +54,11 @@ VulnTitan includes lightweight firewall and WAF protection to block common attac
 - Suspicious path traversal blocking
 - Endpoint whitelisting controls
 - Login lockout protection against brute-force attacks
+- Comment Shield with honeypot, submit-time validation, duplicate detection, guest link limits, and IP rate limiting
+- Suspicious comments can be held for moderation or blocked immediately
 - Configurable custom login slug so administrators can use a private login URL instead of the default `wp-login.php`
 - Default `wp-login.php` and guest `wp-admin` access can be hidden behind a `404` response when custom login is enabled
+- Weekly executive security report email with 7-day firewall, login abuse, WAF, and comment spam statistics
 
 = Security-First Architecture =
 
@@ -131,6 +134,16 @@ The API provides up-to-date vulnerability data needed to detect known security i
 Yes. When malware is detected, VulnTitan provides a guided safe-fix workflow with backup protection so you can review and safely remove infected files.
 
 == Changelog ==
+
+= v2.1.1 - 14 Mar, 2026 =
+* Added a live-updating Firewall security feed with auto-refresh, pause/resume controls, quick filters, search, and per-event forensic detail panels.
+* Expanded Firewall feed event data so administrators can inspect richer request, actor, and rule context directly in the admin UI.
+* Improved live refresh behavior so recent event polling no longer overwrites unsaved Firewall settings while the page is open.
+
+= v2.1.0 - 13 Mar, 2026 =
+* Added Comment Shield anti-spam protection for WordPress comments with honeypot, submit-time validation, duplicate detection, link controls, and IP rate limiting.
+* Added Firewall dashboard and weekly digest statistics for blocked or moderated comment spam activity.
+* Changed Firewall MU loader status to show WordPress-relative paths such as `wp-content/mu-plugins/vulntitan-firewall.php` instead of absolute server filesystem paths.
 
 = v2.0.8 - 13 Mar, 2026 =
 * Added a weekly executive security digest email with 7-day firewall telemetry, login abuse summaries, WAF detections, and top targeted paths/rules.

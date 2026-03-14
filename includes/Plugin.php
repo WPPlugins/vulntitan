@@ -3,6 +3,7 @@
 namespace VulnTitan;
 
 use VulnTitan\Admin\Admin;
+use VulnTitan\Services\CommentSpamService;
 use VulnTitan\Services\FirewallService;
 use VulnTitan\Services\LoginAccessService;
 use VulnTitan\Services\WeeklySummaryEmailService;
@@ -25,6 +26,7 @@ class Plugin {
         $this->ensure_firewall_components();
         $this->register_scheduled_events();
         LoginAccessService::boot();
+        CommentSpamService::boot();
         $this->admin = new Admin();
         $this->admin->init();
     }

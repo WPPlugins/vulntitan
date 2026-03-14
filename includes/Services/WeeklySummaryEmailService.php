@@ -168,6 +168,9 @@ class WeeklySummaryEmailService
         $lockouts = (int) ($totals['login_lockout'] ?? 0);
         $sqli = (int) ($totals['sqli'] ?? 0);
         $commandInjection = (int) ($totals['command_injection'] ?? 0);
+        $commentSpamBlocked = (int) ($totals['comment_spam_blocked'] ?? 0);
+        $commentSpamHeld = (int) ($totals['comment_spam_held'] ?? 0);
+        $commentRateLimited = (int) ($totals['comment_rate_limited'] ?? 0);
         $uniqueAttackers = (int) ($totals['unique_attackers'] ?? 0);
         $posture = self::getPostureSummary($totals);
         $preheader = sprintf(
@@ -186,7 +189,7 @@ class WeeklySummaryEmailService
             [
                 'label' => __('Blocked Events', 'vulntitan'),
                 'value' => $blockedTotal,
-                'note' => __('Firewall + lockout interventions', 'vulntitan'),
+                'note' => __('Firewall, comment shield, and lockout interventions', 'vulntitan'),
                 'accent' => '#0f9bd7',
             ],
             [
@@ -206,6 +209,18 @@ class WeeklySummaryEmailService
                 'value' => $sqli,
                 'note' => __('Malicious query payloads denied', 'vulntitan'),
                 'accent' => '#22c55e',
+            ],
+            [
+                'label' => __('Comment Spam Blocks', 'vulntitan'),
+                'value' => $commentSpamBlocked + $commentRateLimited,
+                'note' => __('Spam comments denied before publication', 'vulntitan'),
+                'accent' => '#8b5cf6',
+            ],
+            [
+                'label' => __('Comment Spam Held', 'vulntitan'),
+                'value' => $commentSpamHeld,
+                'note' => __('Suspicious comments sent to moderation', 'vulntitan'),
+                'accent' => '#f97316',
             ],
         ];
 
@@ -229,6 +244,16 @@ class WeeklySummaryEmailService
                 'label' => __('Blocked Login Attempts', 'vulntitan'),
                 'value' => (int) ($totals['login_blocked'] ?? 0),
                 'tone' => '#e11d48',
+            ],
+            [
+                'label' => __('Comment Spam Held', 'vulntitan'),
+                'value' => $commentSpamHeld,
+                'tone' => '#0f9bd7',
+            ],
+            [
+                'label' => __('Comment Rate Limits', 'vulntitan'),
+                'value' => $commentRateLimited,
+                'tone' => '#7c3aed',
             ],
             [
                 'label' => __('Recovered Login Sessions', 'vulntitan'),
@@ -497,7 +522,7 @@ class WeeklySummaryEmailService
                     ),
                 ];
             },
-            __('No WAF rules were triggered in this period.', 'vulntitan')
+            __('No firewall or comment-shield rules were triggered in this period.', 'vulntitan')
         );
 
         return $html;
@@ -565,6 +590,24 @@ class WeeklySummaryEmailService
                 'value' => sprintf(
                     __('%s minutes', 'vulntitan'),
                     self::formatNumber((int) ($settings['lockout_minutes'] ?? 0))
+                ),
+            ],
+            [
+                'label' => __('Comment Shield', 'vulntitan'),
+                'value' => !empty($settings['comment_shield_enabled']) ? __('Enabled', 'vulntitan') : __('Disabled', 'vulntitan'),
+            ],
+            [
+                'label' => __('Suspicious Comment Action', 'vulntitan'),
+                'value' => (($settings['comment_suspicious_action'] ?? 'hold') === 'block')
+                    ? __('Block immediately', 'vulntitan')
+                    : __('Hold for moderation', 'vulntitan'),
+            ],
+            [
+                'label' => __('Comment Rate Window', 'vulntitan'),
+                'value' => sprintf(
+                    __('%1$s attempts / %2$s minutes', 'vulntitan'),
+                    self::formatNumber((int) ($settings['comment_rate_limit_attempts'] ?? 0)),
+                    self::formatNumber((int) ($settings['comment_rate_limit_window_minutes'] ?? 0))
                 ),
             ],
             [

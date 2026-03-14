@@ -26,6 +26,12 @@ class FirewallService
             'waf_whitelist_paths' => [],
             'max_attempts' => 5,
             'lockout_minutes' => 15,
+            'comment_shield_enabled' => 0,
+            'comment_min_submit_seconds' => 3,
+            'comment_max_links' => 2,
+            'comment_rate_limit_attempts' => 3,
+            'comment_rate_limit_window_minutes' => 10,
+            'comment_suspicious_action' => 'hold',
             'log_retention_days' => self::DEFAULT_LOG_RETENTION_DAYS,
             'weekly_summary_email_enabled' => 1,
             'weekly_summary_email_recipient' => sanitize_email((string) get_option('admin_email', '')),
@@ -353,6 +359,8 @@ class FirewallService
                 'blocked' => 0,
                 'login_failed' => 0,
                 'lockouts' => 0,
+                'spam_blocked' => 0,
+                'spam_held' => 0,
             ];
         }
 
@@ -381,12 +389,25 @@ class FirewallService
             $wpdb->prepare("SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s AND event_type = 'login_lockout'", $since)
         );
 
+        $spamBlocked = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s AND event_type IN ('comment_spam_blocked', 'comment_rate_limited')",
+                $since
+            )
+        );
+
+        $spamHeld = (int) $wpdb->get_var(
+            $wpdb->prepare("SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s AND event_type = 'comment_spam_held'", $since)
+        );
+
         return [
             'window_hours' => $windowHours,
             'total' => $total,
             'blocked' => $blocked,
             'login_failed' => $loginFailed,
             'lockouts' => $lockouts,
+            'spam_blocked' => $spamBlocked,
+            'spam_held' => $spamHeld,
         ];
     }
 
@@ -403,8 +424,10 @@ class FirewallService
 
         $rows = $wpdb->get_results(
             "SELECT id, event_uuid, event_type, event_action, event_source, severity, blocked, response_code,
-                    ip_address, username, user_id, request_method, request_host, request_uri, request_path,
-                    matched_pattern, rule_id, rule_group, reason, details, context_json, created_at
+                    ip_address, forwarded_for, country_code, username, user_id, session_id, request_id,
+                    request_method, request_scheme, request_host, request_uri, request_path, query_string,
+                    referer, user_agent, matched_pattern, rule_id, rule_group, is_authenticated, is_ajax,
+                    is_rest, is_xmlrpc, is_wp_login, reason, details, context_json, created_at
              FROM {$tableName}
              ORDER BY id DESC
              LIMIT {$safeLimit}",
@@ -587,14 +610,14 @@ class FirewallService
         $loaderDir = dirname($loaderPath);
         if (!is_dir($loaderDir) && !wp_mkdir_p($loaderDir)) {
             $result['error'] = 'Unable to create MU plugin directory.';
-            $result['path'] = $loaderPath;
+            $result['path'] = self::getDisplayPath($loaderPath);
             self::storeMuStatus($result);
             return $result;
         }
 
         if (!is_writable($loaderDir)) {
             $result['error'] = 'MU plugin directory is not writable.';
-            $result['path'] = $loaderPath;
+            $result['path'] = self::getDisplayPath($loaderPath);
             self::storeMuStatus($result);
             return $result;
         }
@@ -613,14 +636,14 @@ class FirewallService
             $written = file_put_contents($loaderPath, $content, LOCK_EX);
             if ($written === false) {
                 $result['error'] = 'Unable to write MU loader file.';
-                $result['path'] = $loaderPath;
+                $result['path'] = self::getDisplayPath($loaderPath);
                 self::storeMuStatus($result);
                 return $result;
             }
         }
 
         $result['success'] = true;
-        $result['path'] = $loaderPath;
+        $result['path'] = self::getDisplayPath($loaderPath);
         $result['error'] = '';
         self::storeMuStatus($result);
 
@@ -636,7 +659,7 @@ class FirewallService
 
         update_option(self::OPTION_MU_STATUS, [
             'success' => false,
-            'path' => $loaderPath,
+            'path' => self::getDisplayPath($loaderPath),
             'error' => '',
             'updated_at' => current_time('mysql'),
         ], false);
@@ -656,7 +679,7 @@ class FirewallService
 
         return [
             'installed' => $loaderPath !== '' && file_exists($loaderPath),
-            'path' => $loaderPath,
+            'path' => self::getDisplayPath($loaderPath),
             'dir_writable' => $loaderPath !== '' && is_writable(dirname($loaderPath)),
             'runtime_exists' => $runtimePath !== '' && file_exists($runtimePath),
             'last_update' => (string)($stored['updated_at'] ?? ''),
@@ -719,6 +742,12 @@ class FirewallService
             'waf_whitelist_paths' => $wafWhitelistPaths,
             'max_attempts' => max(2, min(20, (int)($settings['max_attempts'] ?? $defaults['max_attempts']))),
             'lockout_minutes' => max(5, min(240, (int)($settings['lockout_minutes'] ?? $defaults['lockout_minutes']))),
+            'comment_shield_enabled' => !empty($settings['comment_shield_enabled']) ? 1 : 0,
+            'comment_min_submit_seconds' => max(1, min(30, (int)($settings['comment_min_submit_seconds'] ?? $defaults['comment_min_submit_seconds']))),
+            'comment_max_links' => max(0, min(20, (int)($settings['comment_max_links'] ?? $defaults['comment_max_links']))),
+            'comment_rate_limit_attempts' => max(1, min(20, (int)($settings['comment_rate_limit_attempts'] ?? $defaults['comment_rate_limit_attempts']))),
+            'comment_rate_limit_window_minutes' => max(1, min(120, (int)($settings['comment_rate_limit_window_minutes'] ?? $defaults['comment_rate_limit_window_minutes']))),
+            'comment_suspicious_action' => (($settings['comment_suspicious_action'] ?? $defaults['comment_suspicious_action']) === 'block') ? 'block' : 'hold',
             'log_retention_days' => max(1, min(365, (int)($settings['log_retention_days'] ?? $defaults['log_retention_days']))),
             'weekly_summary_email_enabled' => !empty($settings['weekly_summary_email_enabled']) ? 1 : 0,
             'weekly_summary_email_recipient' => $weeklySummaryRecipient,
@@ -738,6 +767,9 @@ class FirewallService
             'command_injection' => 0,
             'path_traversal' => 0,
             'sensitive_file_probe' => 0,
+            'comment_spam_blocked' => 0,
+            'comment_spam_held' => 0,
+            'comment_rate_limited' => 0,
             'unique_attackers' => 0,
         ];
     }
@@ -762,6 +794,9 @@ class FirewallService
                     SUM(CASE WHEN event_type = 'request_blocked' AND rule_group = 'waf_command_injection' THEN 1 ELSE 0 END) AS command_injection,
                     SUM(CASE WHEN event_type = 'request_blocked' AND rule_id = 'path_traversal' THEN 1 ELSE 0 END) AS path_traversal,
                     SUM(CASE WHEN event_type = 'request_blocked' AND rule_id = 'sensitive_file_probe' THEN 1 ELSE 0 END) AS sensitive_file_probe,
+                    SUM(CASE WHEN event_type = 'comment_spam_blocked' THEN 1 ELSE 0 END) AS comment_spam_blocked,
+                    SUM(CASE WHEN event_type = 'comment_spam_held' THEN 1 ELSE 0 END) AS comment_spam_held,
+                    SUM(CASE WHEN event_type = 'comment_rate_limited' THEN 1 ELSE 0 END) AS comment_rate_limited,
                     COUNT(DISTINCT CASE WHEN {$blockedCondition} AND ip_hash <> '' THEN ip_hash ELSE NULL END) AS unique_attackers
                  FROM {$tableName}
                  WHERE created_at >= %s AND created_at < %s",
@@ -827,6 +862,7 @@ class FirewallService
 
         $tableName = self::getTableName();
         $safeLimit = max(1, min(10, $limit));
+        $blockedCondition = self::getBlockedSqlCondition();
 
         $rows = $wpdb->get_results(
             $wpdb->prepare(
@@ -834,7 +870,7 @@ class FirewallService
                  FROM {$tableName}
                  WHERE created_at >= %s
                    AND created_at < %s
-                   AND event_type = 'request_blocked'
+                   AND {$blockedCondition}
                    AND (rule_group <> '' OR rule_id <> '' OR matched_pattern <> '')
                  GROUP BY rule_group, rule_id, matched_pattern
                  ORDER BY hits DESC, rule_group ASC, rule_id ASC
@@ -861,7 +897,7 @@ class FirewallService
 
     protected static function getBlockedSqlCondition(): string
     {
-        return "(blocked = 1 OR event_type IN ('request_blocked', 'login_blocked', 'login_lockout'))";
+        return "(blocked = 1 OR event_type IN ('request_blocked', 'login_blocked', 'login_lockout', 'comment_spam_blocked', 'comment_rate_limited'))";
     }
 
     protected static function getWpTimezone(): \DateTimeZone
@@ -1496,6 +1532,39 @@ class FirewallService
         return untrailingslashit(WPMU_PLUGIN_DIR) . '/' . self::MU_LOADER_FILENAME;
     }
 
+    protected static function getDisplayPath(string $path): string
+    {
+        $normalizedPath = trim($path);
+        if ($normalizedPath === '') {
+            return '';
+        }
+
+        $normalizedPath = wp_normalize_path($normalizedPath);
+
+        if (defined('ABSPATH')) {
+            $rootPath = trailingslashit(wp_normalize_path(ABSPATH));
+            if (strpos($normalizedPath, $rootPath) === 0) {
+                return ltrim(substr($normalizedPath, strlen($rootPath)), '/');
+            }
+        }
+
+        if (defined('WP_CONTENT_DIR')) {
+            $contentPath = trailingslashit(wp_normalize_path(WP_CONTENT_DIR));
+            if (strpos($normalizedPath, $contentPath) === 0) {
+                return 'wp-content/' . ltrim(substr($normalizedPath, strlen($contentPath)), '/');
+            }
+        }
+
+        if (defined('WPMU_PLUGIN_DIR')) {
+            $muPath = trailingslashit(wp_normalize_path(WPMU_PLUGIN_DIR));
+            if (strpos($normalizedPath, $muPath) === 0) {
+                return 'wp-content/mu-plugins/' . ltrim(substr($normalizedPath, strlen($muPath)), '/');
+            }
+        }
+
+        return basename($normalizedPath);
+    }
+
     protected static function buildMuLoaderContent(): string
     {
         $runtimePath = defined('VULNTITAN_PLUGIN_DIR')
@@ -1522,7 +1591,7 @@ class FirewallService
     {
         update_option(self::OPTION_MU_STATUS, [
             'success' => !empty($status['success']),
-            'path' => (string)($status['path'] ?? ''),
+            'path' => self::getDisplayPath((string)($status['path'] ?? '')),
             'error' => (string)($status['error'] ?? ''),
             'updated_at' => current_time('mysql'),
         ], false);

@@ -1,4 +1,5 @@
 jQuery(document).ready(function ($) {
+    const FEED_REFRESH_INTERVAL_MS = 5000;
     const $firewallRoot = $('#vulntitan-firewall-page');
     if (!$firewallRoot.length) {
         return;
@@ -8,6 +9,13 @@ jQuery(document).ready(function ($) {
     const $firewallFeedback = $('#vulntitan-firewall-feedback');
     const $firewallLogsList = $('#vulntitan-firewall-logs-list');
     const $firewallLogsEmpty = $('#vulntitan-firewall-logs-empty');
+    const $firewallLogDetail = $('#vulntitan-firewall-log-detail');
+    const $firewallFeedMeta = $('#vulntitan-firewall-feed-meta');
+    const $firewallFeedStatus = $('#vulntitan-firewall-feed-status');
+    const $firewallFeedToggle = $('#vulntitan-firewall-feed-toggle');
+    const $firewallFeedSearch = $('#vulntitan-firewall-feed-search');
+    const $firewallFeedSummary = $('#vulntitan-firewall-feed-summary');
+    const $firewallFeedFilters = $firewallRoot.find('[data-firewall-feed-filter]');
     const $firewallEnabled = $('#vulntitan-firewall-enabled');
     const $firewallLoginProtection = $('#vulntitan-firewall-login-protection');
     const $firewallCustomLoginSlug = $('#vulntitan-firewall-custom-login-slug');
@@ -17,6 +25,12 @@ jQuery(document).ready(function ($) {
     const $firewallWafWhitelistPaths = $('#vulntitan-firewall-waf-whitelist-paths');
     const $firewallMaxAttempts = $('#vulntitan-firewall-max-attempts');
     const $firewallLockoutMinutes = $('#vulntitan-firewall-lockout-minutes');
+    const $firewallCommentShieldEnabled = $('#vulntitan-firewall-comment-shield-enabled');
+    const $firewallCommentSuspiciousAction = $('#vulntitan-firewall-comment-suspicious-action');
+    const $firewallCommentMinSubmitSeconds = $('#vulntitan-firewall-comment-min-submit-seconds');
+    const $firewallCommentMaxLinks = $('#vulntitan-firewall-comment-max-links');
+    const $firewallCommentRateLimitAttempts = $('#vulntitan-firewall-comment-rate-limit-attempts');
+    const $firewallCommentRateLimitWindowMinutes = $('#vulntitan-firewall-comment-rate-limit-window-minutes');
     const $firewallLogRetention = $('#vulntitan-firewall-log-retention');
     const $firewallWeeklySummaryEmailEnabled = $('#vulntitan-firewall-weekly-summary-email-enabled');
     const $firewallWeeklySummaryEmailRecipient = $('#vulntitan-firewall-weekly-summary-email-recipient');
@@ -26,19 +40,31 @@ jQuery(document).ready(function ($) {
     const $firewallTabs = $firewallRoot.find('[data-firewall-tab]');
     const $firewallTabPanels = $firewallRoot.find('[data-firewall-tab-panel]');
     const i18n = (window.VulnTitan && window.VulnTitan.i18n) ? window.VulnTitan.i18n : {};
+    const state = {
+        hardBusy: false,
+        requestInFlight: false,
+        feedPaused: false,
+        activeFilter: 'all',
+        searchTerm: '',
+        allLogs: [],
+        selectedLogId: '',
+        lastUpdatedAt: null,
+        lastRefreshFailed: false,
+        refreshTimerId: null
+    };
     let latestMuLoaderStatus = null;
     let feedbackTimer = null;
     let feedbackHideTimer = null;
 
-    function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, function (m) {
+    function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (match) {
             return {
                 '&': '&amp;',
                 '<': '&lt;',
                 '>': '&gt;',
                 '"': '&quot;',
                 "'": '&#039;'
-            }[m];
+            }[match];
         });
     }
 
@@ -134,6 +160,12 @@ jQuery(document).ready(function ($) {
                 return i18n.firewall_event_login_recovered || 'Login recovered';
             case 'request_blocked':
                 return i18n.firewall_event_request_blocked || 'Request blocked';
+            case 'comment_spam_blocked':
+                return i18n.firewall_event_comment_spam_blocked || 'Comment spam blocked';
+            case 'comment_spam_held':
+                return i18n.firewall_event_comment_spam_held || 'Comment held for review';
+            case 'comment_rate_limited':
+                return i18n.firewall_event_comment_rate_limited || 'Comment rate limited';
             default:
                 return i18n.firewall_event_unknown || 'Unknown event';
         }
@@ -144,7 +176,10 @@ jQuery(document).ready(function ($) {
             case 'request_blocked':
             case 'login_blocked':
             case 'login_lockout':
+            case 'comment_spam_blocked':
+            case 'comment_rate_limited':
                 return 'is-danger';
+            case 'comment_spam_held':
             case 'login_failed':
                 return 'is-warning';
             case 'login_recovered':
@@ -152,6 +187,104 @@ jQuery(document).ready(function ($) {
             default:
                 return 'is-info';
         }
+    }
+
+    function isTruthy(value) {
+        return value === true || value === 1 || value === '1';
+    }
+
+    function buildRequestLine(row) {
+        const method = String(row.request_method || '').trim();
+        const target = String(row.request_uri || row.request_path || '/').trim() || '/';
+        return `${method} ${target}`.trim();
+    }
+
+    function formatLocalTime(date) {
+        if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+            return '';
+        }
+
+        try {
+            return date.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        } catch (error) {
+            return date.toTimeString().slice(0, 8);
+        }
+    }
+
+    function isEmptyStructuredValue(value) {
+        if (value == null || value === '') {
+            return true;
+        }
+
+        if (Array.isArray(value)) {
+            return value.length === 0;
+        }
+
+        if (typeof value === 'object') {
+            return Object.keys(value).length === 0;
+        }
+
+        return false;
+    }
+
+    function formatValue(value, emptyFallback) {
+        if (value == null || value === '') {
+            return emptyFallback || (i18n.firewall_feed_none || 'n/a');
+        }
+
+        if (typeof value === 'boolean') {
+            return value ? (i18n.firewall_feed_yes || 'Yes') : (i18n.firewall_feed_no || 'No');
+        }
+
+        if (Array.isArray(value)) {
+            return value.length ? value.join(', ') : (emptyFallback || (i18n.firewall_feed_none || 'n/a'));
+        }
+
+        if (typeof value === 'object') {
+            try {
+                return JSON.stringify(value);
+            } catch (error) {
+                return emptyFallback || (i18n.firewall_feed_none || 'n/a');
+            }
+        }
+
+        return String(value);
+    }
+
+    function formatFlag(value) {
+        return isTruthy(value) ? (i18n.firewall_feed_yes || 'Yes') : (i18n.firewall_feed_no || 'No');
+    }
+
+    function updateFeedChrome() {
+        let statusClass = 'is-live';
+        let statusLabel = i18n.firewall_feed_live || 'Live';
+        let metaText = i18n.firewall_feed_meta_live || 'Auto-refresh every 5 seconds';
+
+        if (state.feedPaused) {
+            statusClass = 'is-paused';
+            statusLabel = i18n.firewall_feed_paused || 'Paused';
+            metaText = i18n.firewall_feed_meta_paused || 'Live updates are paused';
+        } else if (state.requestInFlight) {
+            statusClass = 'is-updating';
+            statusLabel = i18n.firewall_feed_updating || 'Updating';
+        } else if (state.lastRefreshFailed) {
+            statusClass = 'is-warning';
+            metaText = i18n.firewall_feed_meta_failed || 'Refresh failed. Showing last successful snapshot.';
+        } else if (state.lastUpdatedAt instanceof Date) {
+            metaText = `${i18n.firewall_feed_updated_prefix || 'Updated'} ${formatLocalTime(state.lastUpdatedAt)} · ${i18n.firewall_feed_meta_live || 'Auto-refresh every 5 seconds'}`;
+        }
+
+        $firewallFeedStatus
+            .removeClass('is-live is-paused is-updating is-warning')
+            .addClass(statusClass)
+            .text(statusLabel);
+
+        $firewallFeedMeta.text(metaText);
+        $firewallFeedToggle.text(state.feedPaused ? (i18n.firewall_feed_resume || 'Resume') : (i18n.firewall_feed_pause || 'Pause'));
     }
 
     function renderOverview(summary, muLoader) {
@@ -185,6 +318,14 @@ jQuery(document).ready(function ($) {
                 <article class="vulntitan-firewall-stat-card is-accent">
                     <span class="vulntitan-firewall-stat-label">${escapeHtml(i18n.firewall_overview_lockouts || 'Lockouts (24h)')}</span>
                     <strong class="vulntitan-firewall-stat-value">${Number(data.lockouts || 0)}</strong>
+                </article>
+                <article class="vulntitan-firewall-stat-card is-danger">
+                    <span class="vulntitan-firewall-stat-label">${escapeHtml(i18n.firewall_overview_spam_blocked || 'Spam Blocked (24h)')}</span>
+                    <strong class="vulntitan-firewall-stat-value">${Number(data.spam_blocked || 0)}</strong>
+                </article>
+                <article class="vulntitan-firewall-stat-card is-warning">
+                    <span class="vulntitan-firewall-stat-label">${escapeHtml(i18n.firewall_overview_spam_held || 'Spam Held (24h)')}</span>
+                    <strong class="vulntitan-firewall-stat-value">${Number(data.spam_held || 0)}</strong>
                 </article>
             </div>
             <div class="vulntitan-firewall-runtime ${muInstalled ? 'is-active' : 'is-inactive'}">
@@ -249,35 +390,245 @@ jQuery(document).ready(function ($) {
         );
         $firewallMaxAttempts.val(Number(data.max_attempts || 5));
         $firewallLockoutMinutes.val(Number(data.lockout_minutes || 15));
+        $firewallCommentShieldEnabled.prop('checked', !!Number(data.comment_shield_enabled || 0));
+        $firewallCommentSuspiciousAction.val(String(data.comment_suspicious_action || 'hold'));
+        $firewallCommentMinSubmitSeconds.val(Number(data.comment_min_submit_seconds || 3));
+        $firewallCommentMaxLinks.val(Number(data.comment_max_links || 2));
+        $firewallCommentRateLimitAttempts.val(Number(data.comment_rate_limit_attempts || 3));
+        $firewallCommentRateLimitWindowMinutes.val(Number(data.comment_rate_limit_window_minutes || 10));
         $firewallLogRetention.val(Number(data.log_retention_days || 30));
         $firewallWeeklySummaryEmailEnabled.prop('checked', !!Number(data.weekly_summary_email_enabled || 0));
         $firewallWeeklySummaryEmailRecipient.val(String(data.weekly_summary_email_recipient || ''));
     }
 
-    function renderLogs(logs) {
-        if (!Array.isArray(logs) || !logs.length) {
+    function matchesFeedFilter(row) {
+        const eventType = String(row.event_type || '').toLowerCase();
+
+        switch (state.activeFilter) {
+            case 'blocked':
+                return isTruthy(row.blocked) || eventType === 'request_blocked' || eventType === 'login_blocked' || eventType === 'login_lockout';
+            case 'login':
+                return eventType.indexOf('login_') === 0;
+            case 'spam':
+                return eventType.indexOf('comment_') === 0;
+            case 'waf':
+                return eventType === 'request_blocked';
+            default:
+                return true;
+        }
+    }
+
+    function matchesFeedSearch(row) {
+        if (!state.searchTerm) {
+            return true;
+        }
+
+        const haystack = [
+            row.ip_address,
+            row.username,
+            row.request_uri,
+            row.request_path,
+            row.request_host,
+            row.reason,
+            row.rule_id,
+            row.rule_group,
+            row.matched_pattern
+        ].join(' ').toLowerCase();
+
+        return haystack.indexOf(state.searchTerm) !== -1;
+    }
+
+    function getVisibleLogs() {
+        return state.allLogs.filter(function (row) {
+            return matchesFeedFilter(row) && matchesFeedSearch(row);
+        });
+    }
+
+    function buildFeedSummary(visibleCount, totalCount) {
+        if (!totalCount) {
+            return '';
+        }
+
+        return `${i18n.firewall_feed_showing_prefix || 'Showing'} ${visibleCount} ${i18n.firewall_feed_of || 'of'} ${totalCount} ${i18n.firewall_feed_events || 'events'}`;
+    }
+
+    function buildDetailSection(title, contentHtml) {
+        if (!contentHtml) {
+            return '';
+        }
+
+        return `
+            <section class="vulntitan-firewall-detail-section">
+                <h4 class="vulntitan-firewall-detail-section-title">${escapeHtml(title)}</h4>
+                ${contentHtml}
+            </section>
+        `;
+    }
+
+    function buildKeyValueGrid(items) {
+        const rows = items.filter(function (item) {
+            return item && item.value != null && item.value !== '';
+        });
+
+        if (!rows.length) {
+            return '';
+        }
+
+        return `
+            <dl class="vulntitan-firewall-detail-grid">
+                ${rows.map(function (item) {
+                    return `
+                        <div class="vulntitan-firewall-detail-cell">
+                            <dt>${escapeHtml(item.label)}</dt>
+                            <dd>${escapeHtml(item.value)}</dd>
+                        </div>
+                    `;
+                }).join('')}
+            </dl>
+        `;
+    }
+
+    function buildStructuredBlock(value) {
+        if (isEmptyStructuredValue(value)) {
+            return '';
+        }
+
+        let serialized = '';
+
+        try {
+            serialized = JSON.stringify(value, null, 2);
+        } catch (error) {
+            serialized = String(value);
+        }
+
+        if (!serialized) {
+            return '';
+        }
+
+        return `<pre class="vulntitan-firewall-detail-pre">${escapeHtml(serialized)}</pre>`;
+    }
+
+    function renderLogDetail(log) {
+        if (!log) {
+            $firewallLogDetail.prop('hidden', true).empty();
+            return;
+        }
+
+        const detailHtml = `
+            <div class="vulntitan-firewall-detail-card">
+                <div class="vulntitan-firewall-detail-head">
+                    <div class="vulntitan-firewall-detail-head-copy">
+                        <span class="vulntitan-firewall-log-badge ${escapeHtml(getEventBadgeClass(log.event_type || ''))}">
+                            ${escapeHtml(getEventLabel(log.event_type || ''))}
+                        </span>
+                        <time class="vulntitan-firewall-log-time">${escapeHtml(log.created_at_local || log.created_at || '')}</time>
+                    </div>
+                    <button type="button" class="vulntitan-firewall-detail-close" data-firewall-detail-close>
+                        ${escapeHtml(i18n.firewall_feed_close_details || 'Close details')}
+                    </button>
+                </div>
+                <div class="vulntitan-firewall-detail-request">${escapeHtml(buildRequestLine(log))}</div>
+                ${buildDetailSection(
+                    i18n.firewall_feed_request || 'Request',
+                    buildKeyValueGrid([
+                        { label: 'Host', value: formatValue(log.request_host, '') },
+                        { label: 'Path', value: formatValue(log.request_path, '') },
+                        { label: 'Scheme', value: formatValue(log.request_scheme, '') },
+                        { label: 'Request ID', value: formatValue(log.request_id, '') },
+                        { label: 'Response', value: Number(log.response_code || 0) > 0 ? String(log.response_code) : '' },
+                        { label: 'Referer', value: formatValue(log.referer, '') },
+                        { label: 'User-Agent', value: formatValue(log.user_agent, '') }
+                    ])
+                )}
+                ${buildDetailSection(
+                    i18n.firewall_feed_actor || 'Actor',
+                    buildKeyValueGrid([
+                        { label: 'IP', value: formatValue(log.ip_address, '') },
+                        { label: 'Forwarded For', value: formatValue(log.forwarded_for, '') },
+                        { label: 'Country', value: formatValue(log.country_code, '') },
+                        { label: 'User', value: formatValue(log.username, '') },
+                        { label: 'User ID', value: Number(log.user_id || 0) > 0 ? String(log.user_id) : '' },
+                        { label: 'Session', value: formatValue(log.session_id, '') },
+                        { label: 'Source', value: formatValue(log.event_source, '') }
+                    ])
+                )}
+                ${buildDetailSection(
+                    i18n.firewall_feed_detection || 'Detection',
+                    buildKeyValueGrid([
+                        { label: 'Action', value: formatValue(log.event_action, '') },
+                        { label: 'Severity', value: Number(log.severity || 0) > 0 ? String(log.severity) : '' },
+                        { label: 'Rule ID', value: formatValue(log.rule_id, '') },
+                        { label: 'Rule Group', value: formatValue(log.rule_group, '') },
+                        { label: 'Pattern', value: formatValue(log.matched_pattern, '') },
+                        { label: 'Blocked', value: formatFlag(log.blocked) }
+                    ])
+                )}
+                ${buildDetailSection(
+                    i18n.firewall_feed_flags || 'Flags',
+                    buildKeyValueGrid([
+                        { label: 'Authenticated', value: formatFlag(log.is_authenticated) },
+                        { label: 'AJAX', value: formatFlag(log.is_ajax) },
+                        { label: 'REST', value: formatFlag(log.is_rest) },
+                        { label: 'XML-RPC', value: formatFlag(log.is_xmlrpc) },
+                        { label: 'WP Login', value: formatFlag(log.is_wp_login) }
+                    ])
+                )}
+                ${buildDetailSection(
+                    i18n.firewall_feed_reason || 'Reason',
+                    log.reason ? `<div class="vulntitan-firewall-detail-copy">${escapeHtml(log.reason)}</div>` : ''
+                )}
+                ${buildDetailSection(i18n.firewall_feed_details || 'Details', buildStructuredBlock(log.details))}
+                ${buildDetailSection(i18n.firewall_feed_context || 'Context', buildStructuredBlock(log.context))}
+            </div>
+        `;
+
+        $firewallLogDetail.html(detailHtml).prop('hidden', false);
+    }
+
+    function renderFeed() {
+        const visibleLogs = getVisibleLogs();
+        const totalLogs = state.allLogs.length;
+        const selectedVisible = visibleLogs.some(function (row) {
+            return String(row.id || '') === state.selectedLogId;
+        });
+
+        if (!selectedVisible) {
+            state.selectedLogId = '';
+        }
+
+        $firewallFeedFilters.each(function () {
+            const $button = $(this);
+            const isActive = String($button.data('firewallFeedFilter')) === state.activeFilter;
+            $button.toggleClass('is-active', isActive).attr('aria-pressed', isActive ? 'true' : 'false');
+        });
+
+        $firewallFeedSummary.text(buildFeedSummary(visibleLogs.length, totalLogs));
+
+        if (!visibleLogs.length) {
             $firewallLogsList.empty();
+            renderLogDetail(null);
             $firewallLogsEmpty
-                .text(i18n.firewall_no_logs || 'No firewall events recorded yet.')
+                .text(totalLogs ? (i18n.firewall_no_filtered_logs || 'No events match the current filters.') : (i18n.firewall_no_logs || 'No firewall events recorded yet.'))
                 .show();
             return;
         }
 
         $firewallLogsEmpty.hide();
-        $firewallLogsList.html(logs.map(function (row) {
+        $firewallLogsList.html(visibleLogs.map(function (row) {
             const eventType = String(row.event_type || '');
             const eventClass = getEventBadgeClass(eventType);
             const eventLabel = getEventLabel(eventType);
             const createdAt = row.created_at_local || row.created_at || '';
             const ipAddress = row.ip_address || '-';
             const username = row.username || '';
-            const method = row.request_method || '';
-            const requestUri = row.request_uri || '';
+            const requestLine = buildRequestLine(row);
             const reason = row.reason || '';
-            const requestLine = `${String(method || '').trim()} ${String(requestUri || '/').trim()}`.trim();
+            const source = row.event_source || '';
+            const ruleId = row.rule_id || '';
+            const isSelected = String(row.id || '') === state.selectedLogId;
 
             return `
-                <article class="vulntitan-firewall-log-item">
+                <button type="button" class="vulntitan-firewall-log-item ${isSelected ? 'is-selected' : ''}" data-firewall-log-id="${escapeHtml(String(row.id || ''))}">
                     <div class="vulntitan-firewall-log-head">
                         <span class="vulntitan-firewall-log-badge ${eventClass}">
                             ${escapeHtml(eventLabel)}
@@ -288,36 +639,96 @@ jQuery(document).ready(function ($) {
                     <div class="vulntitan-firewall-log-meta">
                         <span class="vulntitan-firewall-log-meta-item">IP: ${escapeHtml(ipAddress)}</span>
                         ${username ? `<span class="vulntitan-firewall-log-meta-item">User: ${escapeHtml(username)}</span>` : ''}
+                        ${source ? `<span class="vulntitan-firewall-log-meta-item">Source: ${escapeHtml(source)}</span>` : ''}
+                        ${ruleId ? `<span class="vulntitan-firewall-log-meta-item">Rule: ${escapeHtml(ruleId)}</span>` : ''}
                     </div>
                     ${reason ? `<div class="vulntitan-firewall-log-reason">${escapeHtml(reason)}</div>` : ''}
-                </article>
+                </button>
             `;
         }).join(''));
+
+        if (state.selectedLogId) {
+            const selectedLog = visibleLogs.find(function (row) {
+                return String(row.id || '') === state.selectedLogId;
+            }) || null;
+            renderLogDetail(selectedLog);
+        } else {
+            renderLogDetail(null);
+        }
+    }
+
+    function applyPayload(payload, options) {
+        const data = payload || {};
+        const config = $.extend({
+            syncSettings: true
+        }, options || {});
+
+        latestMuLoaderStatus = data.mu_loader || latestMuLoaderStatus;
+        state.allLogs = Array.isArray(data.logs) ? data.logs : [];
+        state.lastUpdatedAt = new Date();
+        state.lastRefreshFailed = false;
+
+        if (config.syncSettings) {
+            applySettings(data.settings || {});
+            renderLoginAccess(data.login_access || {});
+        }
+
+        renderOverview(data.summary || {}, latestMuLoaderStatus || {});
+        renderFeed();
+        updateFeedChrome();
     }
 
     function setBusyState(isBusy) {
-        $firewallRoot.toggleClass('is-busy', isBusy);
-        $firewallSaveSettings.prop('disabled', isBusy);
-        $firewallRefresh.prop('disabled', isBusy);
-        $firewallClearLogs.prop('disabled', isBusy);
-        $firewallTabs.prop('disabled', isBusy);
-        $firewallEnabled.prop('disabled', isBusy);
-        $firewallLoginProtection.prop('disabled', isBusy);
-        $firewallCustomLoginSlug.prop('disabled', isBusy);
-        $firewallWafSqliEnabled.prop('disabled', isBusy);
-        $firewallWafCommandEnabled.prop('disabled', isBusy);
-        $firewallWafWhitelistPaths.prop('disabled', isBusy);
-        $firewallMaxAttempts.prop('disabled', isBusy);
-        $firewallLockoutMinutes.prop('disabled', isBusy);
-        $firewallLogRetention.prop('disabled', isBusy);
-        $firewallWeeklySummaryEmailEnabled.prop('disabled', isBusy);
-        $firewallWeeklySummaryEmailRecipient.prop('disabled', isBusy);
+        state.hardBusy = !!isBusy;
+
+        $firewallRoot.toggleClass('is-busy', !!isBusy);
+        $firewallSaveSettings.prop('disabled', !!isBusy);
+        $firewallRefresh.prop('disabled', !!isBusy);
+        $firewallClearLogs.prop('disabled', !!isBusy);
+        $firewallFeedToggle.prop('disabled', !!isBusy);
+        $firewallFeedSearch.prop('disabled', !!isBusy);
+        $firewallFeedFilters.prop('disabled', !!isBusy);
+        $firewallTabs.prop('disabled', !!isBusy);
+        $firewallEnabled.prop('disabled', !!isBusy);
+        $firewallLoginProtection.prop('disabled', !!isBusy);
+        $firewallCustomLoginSlug.prop('disabled', !!isBusy);
+        $firewallWafSqliEnabled.prop('disabled', !!isBusy);
+        $firewallWafCommandEnabled.prop('disabled', !!isBusy);
+        $firewallWafWhitelistPaths.prop('disabled', !!isBusy);
+        $firewallMaxAttempts.prop('disabled', !!isBusy);
+        $firewallLockoutMinutes.prop('disabled', !!isBusy);
+        $firewallCommentShieldEnabled.prop('disabled', !!isBusy);
+        $firewallCommentSuspiciousAction.prop('disabled', !!isBusy);
+        $firewallCommentMinSubmitSeconds.prop('disabled', !!isBusy);
+        $firewallCommentMaxLinks.prop('disabled', !!isBusy);
+        $firewallCommentRateLimitAttempts.prop('disabled', !!isBusy);
+        $firewallCommentRateLimitWindowMinutes.prop('disabled', !!isBusy);
+        $firewallLogRetention.prop('disabled', !!isBusy);
+        $firewallWeeklySummaryEmailEnabled.prop('disabled', !!isBusy);
+        $firewallWeeklySummaryEmailRecipient.prop('disabled', !!isBusy);
     }
 
-    function loadFirewallData(showLoadingNotice) {
-        setBusyState(true);
+    function loadFirewallData(options) {
+        const config = $.extend({
+            showLoadingNotice: false,
+            hardBusy: false,
+            silentError: false,
+            clearFeedbackOnSuccess: false,
+            syncSettings: false
+        }, options || {});
 
-        if (showLoadingNotice) {
+        if (state.requestInFlight) {
+            return;
+        }
+
+        if (config.hardBusy) {
+            setBusyState(true);
+        }
+
+        state.requestInFlight = true;
+        updateFeedChrome();
+
+        if (config.showLoadingNotice) {
             setFeedback('info', i18n.firewall_refreshing || 'Refreshing firewall data...');
         }
 
@@ -326,29 +737,50 @@ jQuery(document).ready(function ($) {
             nonce: VulnTitan.nonce
         }, function (response) {
             if (!response || !response.success) {
-                const message = (response && response.data && response.data.message)
-                    ? response.data.message
-                    : (i18n.firewall_load_failed || 'Failed to load firewall data.');
-                setFeedback('error', message);
+                state.lastRefreshFailed = true;
+                updateFeedChrome();
+
+                if (!config.silentError) {
+                    const message = (response && response.data && response.data.message)
+                        ? response.data.message
+                        : (i18n.firewall_load_failed || 'Failed to load firewall data.');
+                    setFeedback('error', message);
+                }
                 return;
             }
 
-            const payload = response.data || {};
-            latestMuLoaderStatus = payload.mu_loader || null;
-            applySettings(payload.settings || {});
-            renderLoginAccess(payload.login_access || {});
-            renderOverview(payload.summary || {}, latestMuLoaderStatus || {});
-            renderLogs(payload.logs || []);
-            setFeedback('', '');
+            applyPayload(response.data || {}, {
+                syncSettings: config.syncSettings
+            });
+
+            if (config.clearFeedbackOnSuccess) {
+                setFeedback('', '');
+            }
         }).fail(function () {
-            setFeedback('error', i18n.firewall_load_failed || 'Failed to load firewall data.');
+            state.lastRefreshFailed = true;
+            updateFeedChrome();
+
+            if (!config.silentError) {
+                setFeedback('error', i18n.firewall_load_failed || 'Failed to load firewall data.');
+            }
         }).always(function () {
-            setBusyState(false);
+            state.requestInFlight = false;
+            updateFeedChrome();
+
+            if (config.hardBusy) {
+                setBusyState(false);
+            }
         });
     }
 
     function saveSettings() {
+        if (state.requestInFlight) {
+            return;
+        }
+
         setBusyState(true);
+        state.requestInFlight = true;
+        updateFeedChrome();
         setFeedback('info', i18n.firewall_saving || 'Saving firewall settings...');
 
         $.post(VulnTitan.ajaxUrl, {
@@ -362,6 +794,12 @@ jQuery(document).ready(function ($) {
             waf_whitelist_paths: String($firewallWafWhitelistPaths.val() || ''),
             max_attempts: Number($firewallMaxAttempts.val() || 5),
             lockout_minutes: Number($firewallLockoutMinutes.val() || 15),
+            comment_shield_enabled: $firewallCommentShieldEnabled.is(':checked') ? 1 : 0,
+            comment_suspicious_action: String($firewallCommentSuspiciousAction.val() || 'hold'),
+            comment_min_submit_seconds: Number($firewallCommentMinSubmitSeconds.val() || 3),
+            comment_max_links: Number($firewallCommentMaxLinks.val() || 2),
+            comment_rate_limit_attempts: Number($firewallCommentRateLimitAttempts.val() || 3),
+            comment_rate_limit_window_minutes: Number($firewallCommentRateLimitWindowMinutes.val() || 10),
             log_retention_days: Number($firewallLogRetention.val() || 30),
             weekly_summary_email_enabled: $firewallWeeklySummaryEmailEnabled.is(':checked') ? 1 : 0,
             weekly_summary_email_recipient: String($firewallWeeklySummaryEmailRecipient.val() || '')
@@ -375,11 +813,9 @@ jQuery(document).ready(function ($) {
             }
 
             const payload = response.data || {};
-            latestMuLoaderStatus = payload.mu_loader || latestMuLoaderStatus;
-            applySettings(payload.settings || {});
-            renderLoginAccess(payload.login_access || {});
-            renderOverview(payload.summary || {}, latestMuLoaderStatus || {});
-            renderLogs(payload.logs || []);
+            applyPayload(payload, {
+                syncSettings: true
+            });
 
             const muInstall = payload.mu_loader_install || {};
             if (payload.notice) {
@@ -396,17 +832,25 @@ jQuery(document).ready(function ($) {
         }).fail(function () {
             setFeedback('error', i18n.firewall_save_failed || 'Failed to save firewall settings.');
         }).always(function () {
+            state.requestInFlight = false;
+            updateFeedChrome();
             setBusyState(false);
         });
     }
 
     function clearLogs() {
+        if (state.requestInFlight) {
+            return;
+        }
+
         const confirmMessage = i18n.firewall_confirm_clear || 'Clear firewall log history?';
         if (!window.confirm(confirmMessage)) {
             return;
         }
 
         setBusyState(true);
+        state.requestInFlight = true;
+        updateFeedChrome();
         setFeedback('info', i18n.firewall_clearing || 'Clearing firewall logs...');
 
         $.post(VulnTitan.ajaxUrl, {
@@ -422,18 +866,58 @@ jQuery(document).ready(function ($) {
             }
 
             const payload = response.data || {};
+            state.selectedLogId = '';
+            state.allLogs = Array.isArray(payload.logs) ? payload.logs : [];
+            state.lastUpdatedAt = new Date();
+            state.lastRefreshFailed = false;
+
             renderOverview(payload.summary || {}, latestMuLoaderStatus || {});
-            renderLogs(payload.logs || []);
+            renderFeed();
+            updateFeedChrome();
             setFeedback('success', i18n.firewall_logs_cleared || 'Firewall logs cleared.');
         }).fail(function () {
             setFeedback('error', i18n.firewall_clear_failed || 'Failed to clear firewall logs.');
         }).always(function () {
+            state.requestInFlight = false;
+            updateFeedChrome();
             setBusyState(false);
         });
     }
 
+    function handleFeedToggle() {
+        state.feedPaused = !state.feedPaused;
+        updateFeedChrome();
+
+        if (!state.feedPaused && !state.requestInFlight) {
+            loadFirewallData({
+                silentError: true
+            });
+        }
+    }
+
+    function startRefreshTimer() {
+        if (state.refreshTimerId) {
+            window.clearInterval(state.refreshTimerId);
+        }
+
+        state.refreshTimerId = window.setInterval(function () {
+            if (state.feedPaused || state.hardBusy || state.requestInFlight || document.hidden) {
+                return;
+            }
+
+            loadFirewallData({
+                silentError: true
+            });
+        }, FEED_REFRESH_INTERVAL_MS);
+    }
+
     $firewallRefresh.off('click').on('click', function () {
-        loadFirewallData(true);
+        loadFirewallData({
+            showLoadingNotice: true,
+            hardBusy: true,
+            clearFeedbackOnSuccess: true,
+            syncSettings: true
+        });
     });
 
     $firewallSaveSettings.off('click').on('click', function () {
@@ -442,6 +926,32 @@ jQuery(document).ready(function ($) {
 
     $firewallClearLogs.off('click').on('click', function () {
         clearLogs();
+    });
+
+    $firewallFeedToggle.off('click').on('click', function () {
+        handleFeedToggle();
+    });
+
+    $firewallFeedFilters.off('click').on('click', function () {
+        state.activeFilter = String($(this).data('firewallFeedFilter') || 'all');
+        renderFeed();
+    });
+
+    $firewallFeedSearch.off('input').on('input', function () {
+        state.searchTerm = String($(this).val() || '').trim().toLowerCase();
+        renderFeed();
+    });
+
+    $firewallLogsList.off('click', '[data-firewall-log-id]').on('click', '[data-firewall-log-id]', function () {
+        const selectedId = String($(this).data('firewallLogId') || '');
+
+        state.selectedLogId = state.selectedLogId === selectedId ? '' : selectedId;
+        renderFeed();
+    });
+
+    $firewallLogDetail.off('click', '[data-firewall-detail-close]').on('click', '[data-firewall-detail-close]', function () {
+        state.selectedLogId = '';
+        renderFeed();
     });
 
     $firewallFeedback.off('click', '[data-firewall-toast-close]').on('click', '[data-firewall-toast-close]', function () {
@@ -482,7 +992,19 @@ jQuery(document).ready(function ($) {
         $nextTab.trigger('focus');
     });
 
-    activateTab($firewallTabs.filter('.is-active').first().data('firewallTab') || $firewallTabs.first().data('firewallTab'));
+    $(document).on('visibilitychange', function () {
+        if (!document.hidden && !state.feedPaused && !state.requestInFlight && !state.hardBusy) {
+            loadFirewallData({
+                silentError: true
+            });
+        }
+    });
 
-    loadFirewallData(false);
+    activateTab($firewallTabs.filter('.is-active').first().data('firewallTab') || $firewallTabs.first().data('firewallTab'));
+    updateFeedChrome();
+    startRefreshTimer();
+    loadFirewallData({
+        silentError: false,
+        syncSettings: true
+    });
 });

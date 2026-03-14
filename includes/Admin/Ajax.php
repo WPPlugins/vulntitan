@@ -44,7 +44,7 @@ class Ajax
         wp_send_json_success([
             'settings' => FirewallService::getSettings(),
             'summary' => FirewallService::getSummary(24),
-            'logs' => FirewallService::getRecentLogs(80),
+            'logs' => FirewallService::getRecentLogs(120),
             'login_access' => FirewallService::getLoginAccessData(),
             'mu_loader' => FirewallService::getMuLoaderStatus(),
         ]);
@@ -71,6 +71,12 @@ class Ajax
             'waf_whitelist_paths' => isset($_POST['waf_whitelist_paths']) ? (string) wp_unslash($_POST['waf_whitelist_paths']) : '',
             'max_attempts' => isset($_POST['max_attempts']) ? (int) wp_unslash($_POST['max_attempts']) : 5,
             'lockout_minutes' => isset($_POST['lockout_minutes']) ? (int) wp_unslash($_POST['lockout_minutes']) : 15,
+            'comment_shield_enabled' => isset($_POST['comment_shield_enabled']) ? (int) wp_unslash($_POST['comment_shield_enabled']) : 0,
+            'comment_min_submit_seconds' => isset($_POST['comment_min_submit_seconds']) ? (int) wp_unslash($_POST['comment_min_submit_seconds']) : 3,
+            'comment_max_links' => isset($_POST['comment_max_links']) ? (int) wp_unslash($_POST['comment_max_links']) : 2,
+            'comment_rate_limit_attempts' => isset($_POST['comment_rate_limit_attempts']) ? (int) wp_unslash($_POST['comment_rate_limit_attempts']) : 3,
+            'comment_rate_limit_window_minutes' => isset($_POST['comment_rate_limit_window_minutes']) ? (int) wp_unslash($_POST['comment_rate_limit_window_minutes']) : 10,
+            'comment_suspicious_action' => isset($_POST['comment_suspicious_action']) ? (string) wp_unslash($_POST['comment_suspicious_action']) : 'hold',
             'log_retention_days' => isset($_POST['log_retention_days']) ? (int) wp_unslash($_POST['log_retention_days']) : 30,
             'weekly_summary_email_enabled' => isset($_POST['weekly_summary_email_enabled']) ? (int) wp_unslash($_POST['weekly_summary_email_enabled']) : 1,
             'weekly_summary_email_recipient' => isset($_POST['weekly_summary_email_recipient']) ? (string) wp_unslash($_POST['weekly_summary_email_recipient']) : '',
@@ -89,7 +95,7 @@ class Ajax
         wp_send_json_success([
             'settings' => $settings,
             'summary' => FirewallService::getSummary(24),
-            'logs' => FirewallService::getRecentLogs(80),
+            'logs' => FirewallService::getRecentLogs(120),
             'login_access' => FirewallService::getLoginAccessData(),
             'mu_loader' => FirewallService::getMuLoaderStatus(),
             'mu_loader_install' => $muLoaderResult,
@@ -111,7 +117,7 @@ class Ajax
         wp_send_json_success([
             'deleted' => $deleted,
             'summary' => FirewallService::getSummary(24),
-            'logs' => FirewallService::getRecentLogs(80),
+            'logs' => FirewallService::getRecentLogs(120),
         ]);
     }
 
