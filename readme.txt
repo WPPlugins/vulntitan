@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.2
+Stable tag: 2.1.3
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,16 @@ VulnTitan includes firewall, WAF, login protection, and comment anti-spam contro
 - Secure storage and cleanup of scan queues and logs
 - Hardened backup handling outside `ABSPATH` by default
 - Adaptive performance tuning for safe large-site scanning
+
+= WP-CLI Support =
+
+VulnTitan supports WP-CLI commands for malware, integrity, and vulnerability scans so administrators can run checks from the terminal, scripts, or server automation.
+
+- `wp vulntitan scan malware`
+- `wp vulntitan scan integrity`
+- `wp vulntitan scan vulnerability`
+- `wp vulntitan scan all`
+- Optional flags: `--scope=plugins`, `--format=json`, `--fail-on-findings`
 
 == External services ==
 
@@ -133,7 +143,25 @@ The API provides up-to-date vulnerability data needed to detect known security i
 
 Yes. When malware is detected, VulnTitan provides a guided safe-fix workflow with backup protection so you can review and safely remove infected files.
 
+= Does VulnTitan support WP-CLI? =
+
+Yes. VulnTitan includes WP-CLI commands for malware, integrity, vulnerability, and combined scans.
+
+Examples:
+
+- `wp vulntitan scan malware`
+- `wp vulntitan scan integrity`
+- `wp vulntitan scan vulnerability`
+- `wp vulntitan scan all`
+- `wp vulntitan scan malware --scope=plugins`
+- `wp vulntitan scan all --format=json`
+- `wp vulntitan scan vulnerability --fail-on-findings`
+
 == Changelog ==
+
+= v2.1.3 - 14 Mar, 2026 =
+* Added WP-CLI scan commands for malware, integrity, vulnerability, and combined scan execution.
+* Added readme documentation and FAQ examples for running VulnTitan scans from the terminal.
 
 = v2.1.2 - 14 Mar, 2026 =
 * Refined the Vulnerability scanner UI with a more professional overview and findings layout.

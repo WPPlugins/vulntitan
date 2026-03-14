@@ -3,6 +3,7 @@
 namespace VulnTitan;
 
 use VulnTitan\Admin\Admin;
+use VulnTitan\Cli\ScanCommand;
 use VulnTitan\Services\CommentSpamService;
 use VulnTitan\Services\FirewallService;
 use VulnTitan\Services\LoginAccessService;
@@ -25,6 +26,7 @@ class Plugin {
         $this->maybe_generate_baseline();
         $this->ensure_firewall_components();
         $this->register_scheduled_events();
+        $this->register_cli_commands();
         LoginAccessService::boot();
         CommentSpamService::boot();
         $this->admin = new Admin();
@@ -129,6 +131,15 @@ class Plugin {
     {
         FirewallService::ensureTable();
         FirewallService::installMuLoader();
+    }
+
+    protected function register_cli_commands(): void
+    {
+        if (!defined('WP_CLI') || !WP_CLI || !class_exists('\WP_CLI')) {
+            return;
+        }
+
+        \WP_CLI::add_command('vulntitan scan', ScanCommand::class);
     }
 
     public function cleanup_integrity_queue_files(): void

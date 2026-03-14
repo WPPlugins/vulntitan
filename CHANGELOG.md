@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.3] - 2026-03-14
+### Added
+- Added WP-CLI scan commands for malware, integrity, vulnerability, and combined scan execution.
+
+### Changed
+- Added readme and FAQ documentation showing how to run VulnTitan scans from the terminal and automation scripts.
+
 ## [2.1.2] - 2026-03-14
 ### Changed
 - Refined the Vulnerability scanner UI with a more professional overview, findings hierarchy, and visual treatment.

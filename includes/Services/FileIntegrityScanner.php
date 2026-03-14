@@ -121,6 +121,17 @@ class FileIntegrityScanner
         return $files;
     }
 
+    public function collectQueuePaths(bool $includeUnexpected = true): array
+    {
+        $files = [];
+
+        foreach ($this->iterateQueuePaths($includeUnexpected) as $relativePath) {
+            $files[] = $relativePath;
+        }
+
+        return $files;
+    }
+
     public function writeFileQueue(string $queueFile): int
     {
         $dir = dirname($queueFile);
