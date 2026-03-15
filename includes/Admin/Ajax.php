@@ -24,6 +24,8 @@ class Ajax
         add_action('wp_ajax_vulntitan_firewall_get_data', [$this, 'firewallGetData']);
         add_action('wp_ajax_vulntitan_firewall_save_settings', [$this, 'firewallSaveSettings']);
         add_action('wp_ajax_vulntitan_firewall_clear_logs', [$this, 'firewallClearLogs']);
+        add_action('wp_ajax_vulntitan_firewall_unblock_ip', [$this, 'firewallUnblockIp']);
+        add_action('wp_ajax_vulntitan_firewall_allowlist_ip', [$this, 'firewallAllowlistIp']);
     }
 
     public function vulnerabilityScan(): void
@@ -67,6 +69,7 @@ class Ajax
             'login_protection_enabled' => isset($_POST['login_protection_enabled']) ? (int) wp_unslash($_POST['login_protection_enabled']) : 1,
             'custom_login_slug' => $customLoginValidation['slug'],
             'two_factor_enabled' => isset($_POST['two_factor_enabled']) ? (int) wp_unslash($_POST['two_factor_enabled']) : 0,
+            'two_factor_roles' => isset($_POST['two_factor_roles']) ? (array) wp_unslash($_POST['two_factor_roles']) : [],
             'trusted_device_days' => isset($_POST['trusted_device_days']) ? (int) wp_unslash($_POST['trusted_device_days']) : 30,
             'captcha_provider' => isset($_POST['captcha_provider']) ? (string) wp_unslash($_POST['captcha_provider']) : 'none',
             'captcha_site_key' => isset($_POST['captcha_site_key']) ? (string) wp_unslash($_POST['captcha_site_key']) : '',
@@ -77,6 +80,7 @@ class Ajax
             'captcha_comment_enabled' => isset($_POST['captcha_comment_enabled']) ? (int) wp_unslash($_POST['captcha_comment_enabled']) : 0,
             'xmlrpc_policy' => isset($_POST['xmlrpc_policy']) ? (string) wp_unslash($_POST['xmlrpc_policy']) : 'allow',
             'xmlrpc_allowlist_ips' => isset($_POST['xmlrpc_allowlist_ips']) ? (string) wp_unslash($_POST['xmlrpc_allowlist_ips']) : '',
+            'lockout_allowlist_ips' => isset($_POST['lockout_allowlist_ips']) ? (string) wp_unslash($_POST['lockout_allowlist_ips']) : '',
             'xmlrpc_rate_limit_attempts' => isset($_POST['xmlrpc_rate_limit_attempts']) ? (int) wp_unslash($_POST['xmlrpc_rate_limit_attempts']) : 20,
             'xmlrpc_rate_limit_window_minutes' => isset($_POST['xmlrpc_rate_limit_window_minutes']) ? (int) wp_unslash($_POST['xmlrpc_rate_limit_window_minutes']) : 10,
             'weak_password_blocking_enabled' => isset($_POST['weak_password_blocking_enabled']) ? (int) wp_unslash($_POST['weak_password_blocking_enabled']) : 0,
@@ -132,6 +136,64 @@ class Ajax
             'deleted' => $deleted,
             'summary' => FirewallService::getSummary(24),
             'logs' => FirewallService::getRecentLogs(120),
+        ]);
+    }
+
+    public function firewallUnblockIp(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $ipAddress = isset($_POST['ip']) ? trim((string) wp_unslash($_POST['ip'])) : '';
+        if ($ipAddress === '' || !filter_var($ipAddress, FILTER_VALIDATE_IP)) {
+            wp_send_json_error(['message' => esc_html__('Invalid IP address.', 'vulntitan')], 400);
+        }
+
+        $cleared = FirewallService::clearLoginLockout($ipAddress);
+
+        wp_send_json_success([
+            'ip' => $ipAddress,
+            'cleared' => $cleared,
+        ]);
+    }
+
+    public function firewallAllowlistIp(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $ipAddress = isset($_POST['ip']) ? trim((string) wp_unslash($_POST['ip'])) : '';
+        if ($ipAddress === '' || !filter_var($ipAddress, FILTER_VALIDATE_IP)) {
+            wp_send_json_error(['message' => esc_html__('Invalid IP address.', 'vulntitan')], 400);
+        }
+
+        $settings = FirewallService::getSettings();
+        $allowlist = $settings['lockout_allowlist_ips'] ?? [];
+
+        if (!is_array($allowlist)) {
+            $allowlist = [];
+        }
+
+        $alreadyAllowlisted = in_array($ipAddress, $allowlist, true);
+        if (!$alreadyAllowlisted) {
+            $allowlist[] = $ipAddress;
+            $settings = FirewallService::saveSettings([
+                'lockout_allowlist_ips' => $allowlist,
+            ]);
+        }
+
+        FirewallService::clearLoginLockout($ipAddress);
+
+        wp_send_json_success([
+            'ip' => $ipAddress,
+            'allowlisted' => !$alreadyAllowlisted,
+            'settings' => $settings,
         ]);
     }
 

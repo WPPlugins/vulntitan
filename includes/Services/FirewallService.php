@@ -22,6 +22,7 @@ class FirewallService
             'login_protection_enabled' => 1,
             'custom_login_slug' => '',
             'two_factor_enabled' => 0,
+            'two_factor_roles' => ['administrator', 'editor'],
             'trusted_device_days' => 30,
             'captcha_provider' => 'none',
             'captcha_site_key' => '',
@@ -32,6 +33,7 @@ class FirewallService
             'captcha_comment_enabled' => 0,
             'xmlrpc_policy' => 'allow',
             'xmlrpc_allowlist_ips' => [],
+            'lockout_allowlist_ips' => [],
             'xmlrpc_rate_limit_attempts' => 20,
             'xmlrpc_rate_limit_window_minutes' => 10,
             'weak_password_blocking_enabled' => 0,
@@ -135,6 +137,36 @@ class FirewallService
         }
 
         return in_array($ipAddress, $allowlist, true);
+    }
+
+    public static function isLockoutIpAllowlisted(string $ipAddress): bool
+    {
+        $ipAddress = self::sanitizeIp($ipAddress);
+        if ($ipAddress === '') {
+            return false;
+        }
+
+        $settings = self::getSettings();
+        $allowlist = $settings['lockout_allowlist_ips'] ?? [];
+
+        if (!is_array($allowlist) || !$allowlist) {
+            return false;
+        }
+
+        return in_array($ipAddress, $allowlist, true);
+    }
+
+    public static function clearLoginLockout(string $ipAddress): bool
+    {
+        $ipAddress = self::sanitizeIp($ipAddress);
+        if ($ipAddress === '') {
+            return false;
+        }
+
+        delete_transient('vulntitan_fw_failed_' . md5($ipAddress));
+        delete_transient('vulntitan_fw_lock_' . md5($ipAddress));
+
+        return true;
     }
 
     public static function isWeeklySummaryEmailEnabled(): bool
@@ -766,6 +798,11 @@ class FirewallService
         $defaults = self::getDefaultSettings();
         $wafWhitelistPaths = self::sanitizeWhitelistPaths($settings['waf_whitelist_paths'] ?? $defaults['waf_whitelist_paths']);
         $xmlrpcAllowlist = self::sanitizeIpList($settings['xmlrpc_allowlist_ips'] ?? $defaults['xmlrpc_allowlist_ips']);
+        $twoFactorRoles = self::sanitizeRoleList(
+            $settings['two_factor_roles'] ?? $defaults['two_factor_roles'],
+            $defaults['two_factor_roles']
+        );
+        $lockoutAllowlist = self::sanitizeIpList($settings['lockout_allowlist_ips'] ?? $defaults['lockout_allowlist_ips']);
         $weeklySummaryRecipient = sanitize_email((string) ($settings['weekly_summary_email_recipient'] ?? $defaults['weekly_summary_email_recipient']));
 
         if ($weeklySummaryRecipient === '') {
@@ -777,6 +814,7 @@ class FirewallService
             'login_protection_enabled' => !empty($settings['login_protection_enabled']) ? 1 : 0,
             'custom_login_slug' => self::sanitizeCustomLoginSlug($settings['custom_login_slug'] ?? $defaults['custom_login_slug']),
             'two_factor_enabled' => !empty($settings['two_factor_enabled']) ? 1 : 0,
+            'two_factor_roles' => $twoFactorRoles,
             'trusted_device_days' => max(0, min(90, (int)($settings['trusted_device_days'] ?? $defaults['trusted_device_days']))),
             'captcha_provider' => self::sanitizeCaptchaProvider($settings['captcha_provider'] ?? $defaults['captcha_provider']),
             'captcha_site_key' => self::sanitizeShortText((string) ($settings['captcha_site_key'] ?? $defaults['captcha_site_key']), 255),
@@ -787,6 +825,7 @@ class FirewallService
             'captcha_comment_enabled' => !empty($settings['captcha_comment_enabled']) ? 1 : 0,
             'xmlrpc_policy' => self::sanitizeXmlrpcPolicy($settings['xmlrpc_policy'] ?? $defaults['xmlrpc_policy']),
             'xmlrpc_allowlist_ips' => $xmlrpcAllowlist,
+            'lockout_allowlist_ips' => $lockoutAllowlist,
             'xmlrpc_rate_limit_attempts' => max(1, min(500, (int)($settings['xmlrpc_rate_limit_attempts'] ?? $defaults['xmlrpc_rate_limit_attempts']))),
             'xmlrpc_rate_limit_window_minutes' => max(1, min(240, (int)($settings['xmlrpc_rate_limit_window_minutes'] ?? $defaults['xmlrpc_rate_limit_window_minutes']))),
             'weak_password_blocking_enabled' => !empty($settings['weak_password_blocking_enabled']) ? 1 : 0,
@@ -849,6 +888,56 @@ class FirewallService
         }
 
         return array_values($ips);
+    }
+
+    protected static function sanitizeRoleList($value, array $fallback): array
+    {
+        $roles = self::normalizeRoleList($value);
+
+        if (!$roles) {
+            $roles = self::normalizeRoleList($fallback);
+        }
+
+        return $roles;
+    }
+
+    protected static function normalizeRoleList($value): array
+    {
+        if (is_array($value)) {
+            $rawItems = $value;
+        } else {
+            $rawItems = preg_split('/[\r\n,]+/', (string) $value) ?: [];
+        }
+
+        $knownRoles = self::getKnownRoles();
+        $roles = [];
+
+        foreach ($rawItems as $item) {
+            $role = sanitize_key((string) $item);
+            if ($role === '') {
+                continue;
+            }
+
+            if ($knownRoles && !in_array($role, $knownRoles, true)) {
+                continue;
+            }
+
+            $roles[$role] = $role;
+        }
+
+        return array_values($roles);
+    }
+
+    protected static function getKnownRoles(): array
+    {
+        if (!function_exists('wp_roles')) {
+            return [];
+        }
+
+        $wpRoles = wp_roles();
+        $roles = $wpRoles ? $wpRoles->roles : [];
+
+        return is_array($roles) ? array_keys($roles) : [];
     }
 
     protected static function emptyDigestCounts(): array

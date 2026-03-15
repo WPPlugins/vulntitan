@@ -171,7 +171,7 @@ class Firewall extends TemplateParts
                                                         <h4 class="vulntitan-firewall-guidance-title"><?php esc_html_e('Recommended administrator rollout', 'vulntitan'); ?></h4>
                                                         <ol class="vulntitan-firewall-guidance-list">
                                                             <li><?php esc_html_e('Enable global 2FA enforcement here first.', 'vulntitan'); ?></li>
-                                                            <li><?php esc_html_e('Have each Administrator and Editor open their WordPress profile and enroll an authenticator app.', 'vulntitan'); ?></li>
+                                                            <li><?php esc_html_e('Select the roles that must use 2FA, then have each of those users enroll from their WordPress profile.', 'vulntitan'); ?></li>
                                                             <li><?php esc_html_e('Confirm recovery codes are stored offline before enforcing sign-in changes team-wide.', 'vulntitan'); ?></li>
                                                             <li><?php esc_html_e('Use trusted devices only on managed machines.', 'vulntitan'); ?></li>
                                                         </ol>
@@ -190,13 +190,37 @@ class Firewall extends TemplateParts
 
                                                 <div class="vulntitan-firewall-section">
                                                     <div class="vulntitan-firewall-section-title"><?php esc_html_e('Two-Factor Authentication', 'vulntitan'); ?></div>
-                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Require a TOTP authenticator code for Administrator and Editor accounts that enable 2FA on their profile page.', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Require a TOTP authenticator code for users in selected roles. Enrollment is completed from each user profile.', 'vulntitan'); ?></div>
+
+                                                    <?php
+                                                    $roleOptions = function_exists('wp_roles') ? wp_roles()->get_names() : [];
+                                                    if (!is_array($roleOptions)) {
+                                                        $roleOptions = [];
+                                                    }
+                                                    $roleCount = count($roleOptions);
+                                                    $roleSize = min(8, max(3, $roleCount));
+                                                    ?>
 
                                                     <label class="vulntitan-firewall-toggle">
                                                         <input type="checkbox" id="vulntitan-firewall-two-factor-enabled" class="vulntitan-firewall-checkbox">
-                                                        <span><?php esc_html_e('Enable TOTP 2FA for Administrator and Editor accounts', 'vulntitan'); ?></span>
+                                                        <span><?php esc_html_e('Enable TOTP 2FA enforcement', 'vulntitan'); ?></span>
                                                     </label>
-                                                    <small class="vulntitan-firewall-field-help"><?php esc_html_e('Enrollment is self-service from each user profile under "VulnTitan Login Security".', 'vulntitan'); ?></small>
+                                                    <small class="vulntitan-firewall-field-help"><?php esc_html_e('Users in the selected roles must complete setup before using the admin dashboard.', 'vulntitan'); ?></small>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Roles that must enable 2FA', 'vulntitan'); ?></span>
+                                                            <select id="vulntitan-firewall-two-factor-roles" class="vulntitan-firewall-input" multiple size="<?php echo (int) $roleSize; ?>">
+                                                                <?php foreach ($roleOptions as $roleKey => $roleLabel) : ?>
+                                                                    <?php
+                                                                    $label = function_exists('translate_user_role') ? translate_user_role($roleLabel) : $roleLabel;
+                                                                    ?>
+                                                                    <option value="<?php echo esc_attr($roleKey); ?>"><?php echo esc_html($label); ?></option>
+                                                                <?php endforeach; ?>
+                                                            </select>
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Select one or more roles that must enroll in 2FA. Hold Command/Ctrl to select multiple roles.', 'vulntitan'); ?></small>
+                                                        </label>
+                                                    </div>
 
                                                     <div class="vulntitan-firewall-field-grid">
                                                         <label class="vulntitan-firewall-field">
@@ -375,6 +399,14 @@ class Firewall extends TemplateParts
                                                             <input type="number" id="vulntitan-firewall-log-retention" class="vulntitan-firewall-input" min="1" max="365" value="30">
                                                         </label>
                                                     </div>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Login Lockout IP Allowlist', 'vulntitan'); ?></span>
+                                                            <textarea id="vulntitan-firewall-lockout-allowlist" class="vulntitan-firewall-input vulntitan-firewall-textarea" rows="4" placeholder="203.0.113.10&#10;198.51.100.42"></textarea>
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Allowlisted IPs bypass login lockouts only. One IPv4 or IPv6 address per line.', 'vulntitan'); ?></small>
+                                                        </label>
+                                                    </div>
                                                 </div>
 
                                                 <div class="vulntitan-firewall-section">
@@ -468,45 +500,6 @@ class Firewall extends TemplateParts
                                     <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary" id="vulntitan-firewall-refresh"><?php esc_html_e('Refresh', 'vulntitan'); ?></button>
                                     <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-danger" id="vulntitan-firewall-clear-logs"><?php esc_html_e('Clear Logs', 'vulntitan'); ?></button>
                                 </div>
-                            </section>
-
-                            <section class="vulntitan-firewall-panel vulntitan-firewall-panel--logs">
-                                <div class="vulntitan-firewall-panel-head vulntitan-firewall-panel-head--feed">
-                                    <div class="vulntitan-firewall-panel-head-copy">
-                                        <h3 class="vulntitan-firewall-panel-title"><?php esc_html_e('Live Security Feed', 'vulntitan'); ?></h3>
-                                        <span id="vulntitan-firewall-feed-meta" class="vulntitan-firewall-panel-meta"><?php esc_html_e('Auto-refresh every 5 seconds', 'vulntitan'); ?></span>
-                                    </div>
-                                    <div class="vulntitan-firewall-feed-live">
-                                        <span id="vulntitan-firewall-feed-status" class="vulntitan-firewall-live-pill is-live"><?php esc_html_e('Live', 'vulntitan'); ?></span>
-                                        <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary vulntitan-fw-btn-compact" id="vulntitan-firewall-feed-toggle"><?php esc_html_e('Pause', 'vulntitan'); ?></button>
-                                    </div>
-                                </div>
-                                <div class="vulntitan-firewall-feed-toolbar" role="toolbar" aria-label="<?php esc_attr_e('Live security feed controls', 'vulntitan'); ?>">
-                                    <div class="vulntitan-firewall-feed-filters" role="group" aria-label="<?php esc_attr_e('Feed filters', 'vulntitan'); ?>">
-                                        <button type="button" class="vulntitan-firewall-filter-chip is-active" data-firewall-feed-filter="all"><?php esc_html_e('All', 'vulntitan'); ?></button>
-                                        <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="blocked"><?php esc_html_e('Blocked', 'vulntitan'); ?></button>
-                                        <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="login"><?php esc_html_e('Login', 'vulntitan'); ?></button>
-                                        <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="spam"><?php esc_html_e('Spam', 'vulntitan'); ?></button>
-                                        <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="waf"><?php esc_html_e('WAF', 'vulntitan'); ?></button>
-                                    </div>
-                                    <label class="vulntitan-firewall-feed-search">
-                                        <span class="screen-reader-text"><?php esc_html_e('Search live security feed', 'vulntitan'); ?></span>
-                                        <input
-                                            type="search"
-                                            id="vulntitan-firewall-feed-search"
-                                            class="vulntitan-firewall-input"
-                                            placeholder="<?php echo esc_attr__('Search IP, path, username, or rule', 'vulntitan'); ?>"
-                                            autocomplete="off"
-                                            spellcheck="false"
-                                        >
-                                    </label>
-                                </div>
-                                <div id="vulntitan-firewall-feed-summary" class="vulntitan-firewall-feed-summary" aria-live="polite"></div>
-                                <div id="vulntitan-firewall-log-detail" class="vulntitan-firewall-log-detail" hidden></div>
-                                <div id="vulntitan-firewall-logs-empty" class="vulntitan-firewall-empty">
-                                    <?php esc_html_e('No firewall events recorded yet.', 'vulntitan'); ?>
-                                </div>
-                                <div id="vulntitan-firewall-logs-list" class="vulntitan-firewall-log-list"></div>
                             </section>
                         </div>
                     </div>

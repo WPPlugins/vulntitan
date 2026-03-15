@@ -153,6 +153,10 @@ class Runtime
             return $user;
         }
 
+        if (FirewallService::isLockoutIpAllowlisted($ipAddress)) {
+            return $user;
+        }
+
         $lockData = self::getLockData($ipAddress);
         if (!$lockData['locked']) {
             return $user;
@@ -188,6 +192,10 @@ class Runtime
 
         $ipAddress = FirewallService::detectClientIp();
         if ($ipAddress === '') {
+            return;
+        }
+
+        if (FirewallService::isLockoutIpAllowlisted($ipAddress)) {
             return;
         }
 

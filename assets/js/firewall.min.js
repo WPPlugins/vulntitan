@@ -1,5 +1,6 @@
 jQuery(document).ready(function ($) {
     const FEED_REFRESH_INTERVAL_MS = 5000;
+    const LOG_PAGE_SIZE = 30;
     const $firewallRoot = $('#vulntitan-firewall-page');
     if (!$firewallRoot.length) {
         return;
@@ -10,6 +11,7 @@ jQuery(document).ready(function ($) {
     const $firewallLogsList = $('#vulntitan-firewall-logs-list');
     const $firewallLogsEmpty = $('#vulntitan-firewall-logs-empty');
     const $firewallLogDetail = $('#vulntitan-firewall-log-detail');
+    const $firewallLoadMore = $('#vulntitan-firewall-load-more');
     const $firewallFeedMeta = $('#vulntitan-firewall-feed-meta');
     const $firewallFeedStatus = $('#vulntitan-firewall-feed-status');
     const $firewallFeedToggle = $('#vulntitan-firewall-feed-toggle');
@@ -21,6 +23,7 @@ jQuery(document).ready(function ($) {
     const $firewallCustomLoginSlug = $('#vulntitan-firewall-custom-login-slug');
     const $firewallCustomLoginUrl = $('#vulntitan-firewall-custom-login-url');
     const $firewallTwoFactorEnabled = $('#vulntitan-firewall-two-factor-enabled');
+    const $firewallTwoFactorRoles = $('#vulntitan-firewall-two-factor-roles');
     const $firewallTrustedDeviceDays = $('#vulntitan-firewall-trusted-device-days');
     const $firewallCaptchaProvider = $('#vulntitan-firewall-captcha-provider');
     const $firewallCaptchaSiteKey = $('#vulntitan-firewall-captcha-site-key');
@@ -46,6 +49,7 @@ jQuery(document).ready(function ($) {
     const $firewallCommentRateLimitAttempts = $('#vulntitan-firewall-comment-rate-limit-attempts');
     const $firewallCommentRateLimitWindowMinutes = $('#vulntitan-firewall-comment-rate-limit-window-minutes');
     const $firewallLogRetention = $('#vulntitan-firewall-log-retention');
+    const $firewallLockoutAllowlist = $('#vulntitan-firewall-lockout-allowlist');
     const $firewallWeeklySummaryEmailEnabled = $('#vulntitan-firewall-weekly-summary-email-enabled');
     const $firewallWeeklySummaryEmailRecipient = $('#vulntitan-firewall-weekly-summary-email-recipient');
     const $firewallSaveSettings = $('#vulntitan-firewall-save-settings');
@@ -62,6 +66,7 @@ jQuery(document).ready(function ($) {
         searchTerm: '',
         allLogs: [],
         selectedLogId: '',
+        visibleLogLimit: LOG_PAGE_SIZE,
         lastUpdatedAt: null,
         lastRefreshFailed: false,
         refreshTimerId: null
@@ -397,6 +402,7 @@ jQuery(document).ready(function ($) {
         const hasCaptchaProvider = captchaProvider !== 'none';
         const isXmlrpcRateLimit = String($firewallXmlrpcPolicy.val() || 'allow') === 'rate_limit';
 
+        $firewallTwoFactorRoles.prop('disabled', state.hardBusy || !isTwoFactorEnabled);
         $firewallTrustedDeviceDays.prop('disabled', state.hardBusy || !isTwoFactorEnabled);
         $firewallCaptchaSiteKey.prop('disabled', state.hardBusy || !hasCaptchaProvider);
         $firewallCaptchaSecretKey.prop('disabled', state.hardBusy || !hasCaptchaProvider);
@@ -415,6 +421,7 @@ jQuery(document).ready(function ($) {
         $firewallLoginProtection.prop('checked', !!Number(data.login_protection_enabled || 0));
         $firewallCustomLoginSlug.val(String(data.custom_login_slug || ''));
         $firewallTwoFactorEnabled.prop('checked', !!Number(data.two_factor_enabled || 0));
+        $firewallTwoFactorRoles.val(Array.isArray(data.two_factor_roles) ? data.two_factor_roles : []);
         $firewallTrustedDeviceDays.val(Number(data.trusted_device_days || 30));
         $firewallCaptchaProvider.val(String(data.captcha_provider || 'none'));
         $firewallCaptchaSiteKey.val(String(data.captcha_site_key || ''));
@@ -444,6 +451,9 @@ jQuery(document).ready(function ($) {
         $firewallCommentRateLimitAttempts.val(Number(data.comment_rate_limit_attempts || 3));
         $firewallCommentRateLimitWindowMinutes.val(Number(data.comment_rate_limit_window_minutes || 10));
         $firewallLogRetention.val(Number(data.log_retention_days || 30));
+        $firewallLockoutAllowlist.val(
+            Array.isArray(data.lockout_allowlist_ips) ? data.lockout_allowlist_ips.join('\n') : ''
+        );
         $firewallWeeklySummaryEmailEnabled.prop('checked', !!Number(data.weekly_summary_email_enabled || 0));
         $firewallWeeklySummaryEmailRecipient.val(String(data.weekly_summary_email_recipient || ''));
         refreshIdentityControlState();
@@ -490,6 +500,10 @@ jQuery(document).ready(function ($) {
         return state.allLogs.filter(function (row) {
             return matchesFeedFilter(row) && matchesFeedSearch(row);
         });
+    }
+
+    function resetVisibleLogLimit() {
+        state.visibleLogLimit = LOG_PAGE_SIZE;
     }
 
     function buildFeedSummary(visibleCount, totalCount) {
@@ -554,6 +568,33 @@ jQuery(document).ready(function ($) {
         }
 
         return `<pre class="vulntitan-firewall-detail-pre">${escapeHtml(serialized)}</pre>`;
+    }
+
+    function isLockoutEventType(eventType) {
+        const normalized = String(eventType || '');
+        return normalized === 'login_lockout' || normalized === 'login_blocked';
+    }
+
+    function buildLockoutActions(log) {
+        if (!log || !isLockoutEventType(log.event_type)) {
+            return '';
+        }
+
+        const ipAddress = String(log.ip_address || '').trim();
+        if (!ipAddress) {
+            return '';
+        }
+
+        return `
+            <div class="vulntitan-firewall-detail-actions">
+                <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-danger" data-firewall-unblock-ip="${escapeHtml(ipAddress)}">
+                    ${escapeHtml(i18n.firewall_lockout_unblock || 'Unblock IP')}
+                </button>
+                <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary" data-firewall-allowlist-ip="${escapeHtml(ipAddress)}">
+                    ${escapeHtml(i18n.firewall_lockout_allowlist || 'Add to allowlist')}
+                </button>
+            </div>
+        `;
     }
 
     function renderLogDetail(log) {
@@ -625,6 +666,7 @@ jQuery(document).ready(function ($) {
                     i18n.firewall_feed_reason || 'Reason',
                     log.reason ? `<div class="vulntitan-firewall-detail-copy">${escapeHtml(log.reason)}</div>` : ''
                 )}
+                ${buildLockoutActions(log)}
                 ${buildDetailSection(i18n.firewall_feed_details || 'Details', buildStructuredBlock(log.details))}
                 ${buildDetailSection(i18n.firewall_feed_context || 'Context', buildStructuredBlock(log.context))}
             </div>
@@ -634,8 +676,11 @@ jQuery(document).ready(function ($) {
     }
 
     function renderFeed() {
-        const visibleLogs = getVisibleLogs();
+        const filteredLogs = getVisibleLogs();
         const totalLogs = state.allLogs.length;
+        const filteredTotal = filteredLogs.length;
+        const visibleLimit = Math.max(state.visibleLogLimit || LOG_PAGE_SIZE, LOG_PAGE_SIZE);
+        const visibleLogs = filteredLogs.slice(0, visibleLimit);
         const selectedVisible = visibleLogs.some(function (row) {
             return String(row.id || '') === state.selectedLogId;
         });
@@ -650,7 +695,7 @@ jQuery(document).ready(function ($) {
             $button.toggleClass('is-active', isActive).attr('aria-pressed', isActive ? 'true' : 'false');
         });
 
-        $firewallFeedSummary.text(buildFeedSummary(visibleLogs.length, totalLogs));
+        $firewallFeedSummary.text(buildFeedSummary(visibleLogs.length, filteredTotal));
 
         if (!visibleLogs.length) {
             $firewallLogsList.empty();
@@ -658,6 +703,7 @@ jQuery(document).ready(function ($) {
             $firewallLogsEmpty
                 .text(totalLogs ? (i18n.firewall_no_filtered_logs || 'No events match the current filters.') : (i18n.firewall_no_logs || 'No firewall events recorded yet.'))
                 .show();
+            $firewallLoadMore.hide();
             return;
         }
 
@@ -703,6 +749,12 @@ jQuery(document).ready(function ($) {
         } else {
             renderLogDetail(null);
         }
+
+        const canLoadMore = filteredTotal > visibleLogs.length;
+        if ($firewallLoadMore.length) {
+            $firewallLoadMore.toggle(canLoadMore);
+            $firewallLoadMore.find('[data-firewall-load-more]').text(i18n.firewall_feed_load_more || 'Load more');
+        }
     }
 
     function applyPayload(payload, options) {
@@ -736,6 +788,7 @@ jQuery(document).ready(function ($) {
         $firewallFeedToggle.prop('disabled', !!isBusy);
         $firewallFeedSearch.prop('disabled', !!isBusy);
         $firewallFeedFilters.prop('disabled', !!isBusy);
+        $firewallLoadMore.find('[data-firewall-load-more]').prop('disabled', !!isBusy);
         $firewallTabs.prop('disabled', !!isBusy);
         $firewallEnabled.prop('disabled', !!isBusy);
         $firewallLoginProtection.prop('disabled', !!isBusy);
@@ -757,6 +810,7 @@ jQuery(document).ready(function ($) {
         $firewallCommentRateLimitAttempts.prop('disabled', !!isBusy);
         $firewallCommentRateLimitWindowMinutes.prop('disabled', !!isBusy);
         $firewallLogRetention.prop('disabled', !!isBusy);
+        $firewallLockoutAllowlist.prop('disabled', !!isBusy);
         $firewallWeeklySummaryEmailEnabled.prop('disabled', !!isBusy);
         $firewallWeeklySummaryEmailRecipient.prop('disabled', !!isBusy);
         refreshIdentityControlState();
@@ -832,6 +886,7 @@ jQuery(document).ready(function ($) {
             return;
         }
 
+        const selectedTwoFactorRoles = $firewallTwoFactorRoles.val();
         setBusyState(true);
         state.requestInFlight = true;
         updateFeedChrome();
@@ -844,6 +899,7 @@ jQuery(document).ready(function ($) {
             login_protection_enabled: $firewallLoginProtection.is(':checked') ? 1 : 0,
             custom_login_slug: String($firewallCustomLoginSlug.val() || ''),
             two_factor_enabled: $firewallTwoFactorEnabled.is(':checked') ? 1 : 0,
+            two_factor_roles: Array.isArray(selectedTwoFactorRoles) ? selectedTwoFactorRoles : [],
             trusted_device_days: Number($firewallTrustedDeviceDays.val() || 30),
             captcha_provider: String($firewallCaptchaProvider.val() || 'none'),
             captcha_site_key: String($firewallCaptchaSiteKey.val() || ''),
@@ -869,6 +925,7 @@ jQuery(document).ready(function ($) {
             comment_rate_limit_attempts: Number($firewallCommentRateLimitAttempts.val() || 3),
             comment_rate_limit_window_minutes: Number($firewallCommentRateLimitWindowMinutes.val() || 10),
             log_retention_days: Number($firewallLogRetention.val() || 30),
+            lockout_allowlist_ips: String($firewallLockoutAllowlist.val() || ''),
             weekly_summary_email_enabled: $firewallWeeklySummaryEmailEnabled.is(':checked') ? 1 : 0,
             weekly_summary_email_recipient: String($firewallWeeklySummaryEmailRecipient.val() || '')
         }, function (response) {
@@ -952,6 +1009,46 @@ jQuery(document).ready(function ($) {
         });
     }
 
+    function sendLockoutAction(action, ipAddress, $button, confirmMessage, successMessage) {
+        const ip = String(ipAddress || '').trim();
+        if (!ip) {
+            setFeedback('error', i18n.firewall_ip_invalid || 'Invalid IP address.');
+            return;
+        }
+
+        if (confirmMessage && !window.confirm(confirmMessage)) {
+            return;
+        }
+
+        if ($button && $button.length) {
+            $button.prop('disabled', true);
+        }
+
+        setFeedback('info', i18n.firewall_action_in_progress || 'Working...');
+
+        $.post(VulnTitan.ajaxUrl, {
+            action: action,
+            nonce: VulnTitan.nonce,
+            ip: ip
+        }, function (response) {
+            if (!response || !response.success) {
+                const message = (response && response.data && response.data.message)
+                    ? response.data.message
+                    : (i18n.firewall_action_failed || 'Action failed.');
+                setFeedback('error', message);
+                return;
+            }
+
+            setFeedback('success', successMessage);
+        }).fail(function () {
+            setFeedback('error', i18n.firewall_action_failed || 'Action failed.');
+        }).always(function () {
+            if ($button && $button.length) {
+                $button.prop('disabled', false);
+            }
+        });
+    }
+
     function handleFeedToggle() {
         state.feedPaused = !state.feedPaused;
         updateFeedChrome();
@@ -1002,11 +1099,13 @@ jQuery(document).ready(function ($) {
 
     $firewallFeedFilters.off('click').on('click', function () {
         state.activeFilter = String($(this).data('firewallFeedFilter') || 'all');
+        resetVisibleLogLimit();
         renderFeed();
     });
 
     $firewallFeedSearch.off('input').on('input', function () {
         state.searchTerm = String($(this).val() || '').trim().toLowerCase();
+        resetVisibleLogLimit();
         renderFeed();
     });
 
@@ -1019,6 +1118,35 @@ jQuery(document).ready(function ($) {
 
     $firewallLogDetail.off('click', '[data-firewall-detail-close]').on('click', '[data-firewall-detail-close]', function () {
         state.selectedLogId = '';
+        renderFeed();
+    });
+
+    $firewallLogDetail.off('click', '[data-firewall-unblock-ip]').on('click', '[data-firewall-unblock-ip]', function () {
+        const $button = $(this);
+        const ipAddress = String($button.data('firewallUnblockIp') || '');
+        sendLockoutAction(
+            'vulntitan_firewall_unblock_ip',
+            ipAddress,
+            $button,
+            i18n.firewall_confirm_unblock || 'Unblock this IP?',
+            i18n.firewall_unblock_success || 'IP unblocked.'
+        );
+    });
+
+    $firewallLogDetail.off('click', '[data-firewall-allowlist-ip]').on('click', '[data-firewall-allowlist-ip]', function () {
+        const $button = $(this);
+        const ipAddress = String($button.data('firewallAllowlistIp') || '');
+        sendLockoutAction(
+            'vulntitan_firewall_allowlist_ip',
+            ipAddress,
+            $button,
+            i18n.firewall_confirm_allowlist || 'Add this IP to the lockout allowlist?',
+            i18n.firewall_allowlist_success || 'IP added to lockout allowlist.'
+        );
+    });
+
+    $firewallLoadMore.off('click', '[data-firewall-load-more]').on('click', '[data-firewall-load-more]', function () {
+        state.visibleLogLimit += LOG_PAGE_SIZE;
         renderFeed();
     });
 

@@ -34,6 +34,8 @@ class LoginSecurityService
         add_filter('authenticate', [__CLASS__, 'maybeStartTwoFactorChallenge'], 60, 3);
         add_action('login_form_vulntitan_2fa', [__CLASS__, 'renderTwoFactorChallenge']);
         add_action('admin_enqueue_scripts', [__CLASS__, 'enqueueProfileAssets']);
+        add_action('admin_init', [__CLASS__, 'enforceTwoFactorEnrollment']);
+        add_action('admin_notices', [__CLASS__, 'renderEnrollmentNotice']);
         add_action('show_user_profile', [__CLASS__, 'renderProfileSection']);
         add_action('personal_options_update', [__CLASS__, 'handlePendingProfileEnrollment']);
         add_action('profile_update', [__CLASS__, 'saveProfileSection'], 10, 1);
@@ -196,6 +198,67 @@ class LoginSecurityService
         );
     }
 
+    public static function enforceTwoFactorEnrollment(): void
+    {
+        if (!is_user_logged_in()) {
+            return;
+        }
+
+        if (defined('DOING_CRON') && DOING_CRON) {
+            return;
+        }
+
+        if (defined('WP_CLI') && WP_CLI) {
+            return;
+        }
+
+        $user = wp_get_current_user();
+        if (!$user instanceof WP_User) {
+            return;
+        }
+
+        if (!self::requiresTwoFactorEnrollment($user)) {
+            return;
+        }
+
+        if (self::isEnrollmentRequestAllowed($user)) {
+            return;
+        }
+
+        if (self::isAjaxRequest()) {
+            wp_send_json_error([
+                'message' => esc_html__('Two-factor authentication is required before you can use the admin dashboard.', 'vulntitan'),
+            ], 403);
+        }
+
+        wp_safe_redirect(self_admin_url('profile.php#vulntitan-login-security'));
+        exit;
+    }
+
+    public static function renderEnrollmentNotice(): void
+    {
+        if (!is_user_logged_in()) {
+            return;
+        }
+
+        $user = wp_get_current_user();
+        if (!$user instanceof WP_User) {
+            return;
+        }
+
+        if (!self::requiresTwoFactorEnrollment($user)) {
+            return;
+        }
+
+        $profileUrl = self_admin_url('profile.php#vulntitan-login-security');
+
+        echo '<div class="notice notice-warning"><p>'
+            . esc_html__('Two-factor authentication is required for your role. Please enable 2FA on your profile to continue using the admin dashboard.', 'vulntitan')
+            . ' <a class="button button-primary" href="' . esc_url($profileUrl) . '">'
+            . esc_html__('Set up 2FA now', 'vulntitan')
+            . '</a></p></div>';
+    }
+
     public static function renderProfileSection($user): void
     {
         if (!$user instanceof WP_User) {
@@ -224,7 +287,7 @@ class LoginSecurityService
         wp_nonce_field(self::PROFILE_ACTION, self::PROFILE_NONCE);
 
         if (!$isEligible) {
-            echo '<p>' . esc_html__('Two-factor authentication is currently available for Administrator and Editor accounts only.', 'vulntitan') . '</p>';
+            echo '<p>' . esc_html__('Two-factor authentication is currently available only for roles selected in VulnTitan Firewall settings.', 'vulntitan') . '</p>';
             echo '</td></tr></tbody></table>';
             return;
         }
@@ -623,6 +686,68 @@ class LoginSecurityService
         }
     }
 
+    protected static function requiresTwoFactorEnrollment(WP_User $user): bool
+    {
+        if (!self::isTwoFactorGloballyEnabled()) {
+            return false;
+        }
+
+        if (!self::isEligibleRole($user)) {
+            return false;
+        }
+
+        if (!current_user_can('edit_user', $user->ID)) {
+            return false;
+        }
+
+        if (self::isUserTwoFactorEnabled($user->ID) && self::getUserSecret($user->ID) !== '') {
+            return false;
+        }
+
+        return true;
+    }
+
+    protected static function isEnrollmentRequestAllowed(WP_User $user): bool
+    {
+        if (self::isProfileRequestForUser($user)) {
+            return true;
+        }
+
+        if (self::isAjaxRequest()) {
+            $action = sanitize_key((string) ($_REQUEST['action'] ?? ''));
+
+            return $action === 'heartbeat';
+        }
+
+        return false;
+    }
+
+    protected static function isProfileRequestForUser(WP_User $user): bool
+    {
+        global $pagenow;
+
+        if ($pagenow === 'profile.php') {
+            return true;
+        }
+
+        if ($pagenow === 'user-edit.php') {
+            $userId = isset($_GET['user_id']) ? (int) $_GET['user_id'] : 0;
+
+            return $userId === (int) $user->ID;
+        }
+
+        return false;
+    }
+
+    protected static function isAjaxRequest(): bool
+    {
+        if (function_exists('wp_doing_ajax') && wp_doing_ajax()) {
+            return true;
+        }
+
+        return defined('DOING_AJAX') && DOING_AJAX;
+    }
+
     protected static function requiresTwoFactor(WP_User $user): bool
     {
         if (!self::isEligibleRole($user)) {
@@ -643,8 +768,33 @@ class LoginSecurityService
     protected static function isEligibleRole(WP_User $user): bool
     {
         $roles = is_array($user->roles) ? $user->roles : [];
+        $requiredRoles = self::getTwoFactorRoles();
 
-        return in_array('administrator', $roles, true) || in_array('editor', $roles, true);
+        if (!$requiredRoles) {
+            return false;
+        }
+
+        foreach ($roles as $role) {
+            if (in_array($role, $requiredRoles, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected static function getTwoFactorRoles(): array
+    {
+        $settings = FirewallService::getSettings();
+        $roles = $settings['two_factor_roles'] ?? ['administrator', 'editor'];
+
+        if (!is_array($roles)) {
+            return ['administrator', 'editor'];
+        }
+
+        $roles = array_values(array_filter($roles, 'is_string'));
+
+        return $roles ?: ['administrator', 'editor'];
     }
 
     protected static function isTwoFactorGloballyEnabled(): bool

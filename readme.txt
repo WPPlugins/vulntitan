@@ -54,7 +54,7 @@ VulnTitan includes firewall, WAF, login protection, and comment anti-spam contro
 - Suspicious path traversal blocking
 - Endpoint whitelisting controls
 - Login lockout protection against brute-force attacks
-- TOTP-based two-factor authentication for Administrator and Editor accounts
+- TOTP-based two-factor authentication for selected roles
 - Recovery codes and trusted-device support for enrolled accounts
 - CAPTCHA protection for login, registration, lost-password, and optional comment forms
 - XML-RPC allow, disable, or rate-limit policy controls with IP allowlisting
@@ -163,6 +163,11 @@ Examples:
 - `wp vulntitan scan vulnerability --fail-on-findings`
 
 == Changelog ==
+
+= v2.1.5 - 15 Mar, 2026 =
+* Added role-based 2FA enforcement so selected roles must enroll before using the admin dashboard, with a direct setup shortcut.
+* Moved the live Firewall security feed into its own submenu and replaced pagination with a Load more flow.
+* Added quick actions to unblock or allowlist locked-out IPs from the Firewall feed.
 
 = v2.1.4 - 14 Mar, 2026 =
 * Added a Login Security Pack with TOTP-based 2FA, recovery codes, trusted devices, CAPTCHA form protection, XML-RPC policy controls, and weak-password blocking.

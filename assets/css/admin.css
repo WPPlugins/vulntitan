@@ -2652,6 +2652,12 @@
     text-transform: uppercase;
 }
 
+.vulntitan-wrapper--firewall .vulntitan-firewall-load-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
 .vulntitan-wrapper--firewall .vulntitan-firewall-log-list {
     margin-top: 0;
     max-height: 720px;
@@ -2764,6 +2770,13 @@
 .vulntitan-wrapper--firewall .vulntitan-firewall-detail-section {
     display: grid;
     gap: 10px;
+}
+
+.vulntitan-wrapper--firewall .vulntitan-firewall-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-detail-section-title {

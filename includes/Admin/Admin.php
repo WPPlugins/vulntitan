@@ -4,6 +4,7 @@ namespace VulnTitan\Admin;
 
 use VulnTitan\Admin\Pages\Dashboard;
 use VulnTitan\Admin\Pages\Firewall;
+use VulnTitan\Admin\Pages\LiveFeed;
 
 class Admin 
 {
@@ -46,8 +47,9 @@ class Admin
 
         $isDashboardPage = $hook === 'toplevel_page_vulntitan';
         $isFirewallPage = $hook === 'vulntitan_page_vulntitan-firewall';
+        $isLiveFeedPage = $hook === 'vulntitan_page_vulntitan-live-feed';
 
-        if (!$isDashboardPage && !$isFirewallPage) {
+        if (!$isDashboardPage && !$isFirewallPage && !$isLiveFeedPage) {
             return;
         }
 
@@ -98,7 +100,7 @@ class Admin
             true
         );
 
-        if ($isFirewallPage) {
+        if ($isFirewallPage || $isLiveFeedPage) {
             wp_localize_script('vulntitan-firewall', 'VulnTitan', [
                 'ajaxUrl' => admin_url('admin-ajax.php'),
                 'nonce'   => wp_create_nonce('vulntitan_ajax_scan'),
@@ -142,6 +144,16 @@ class Admin
                     'firewall_feed_showing_prefix' => esc_html__('Showing', 'vulntitan'),
                     'firewall_feed_of' => esc_html__('of', 'vulntitan'),
                     'firewall_feed_events' => esc_html__('events', 'vulntitan'),
+                    'firewall_feed_load_more' => esc_html__('Load more', 'vulntitan'),
+                    'firewall_lockout_unblock' => esc_html__('Unblock IP', 'vulntitan'),
+                    'firewall_lockout_allowlist' => esc_html__('Add to allowlist', 'vulntitan'),
+                    'firewall_confirm_unblock' => esc_html__('Unblock this IP?', 'vulntitan'),
+                    'firewall_confirm_allowlist' => esc_html__('Add this IP to the lockout allowlist?', 'vulntitan'),
+                    'firewall_unblock_success' => esc_html__('IP unblocked.', 'vulntitan'),
+                    'firewall_allowlist_success' => esc_html__('IP added to lockout allowlist.', 'vulntitan'),
+                    'firewall_action_in_progress' => esc_html__('Working...', 'vulntitan'),
+                    'firewall_action_failed' => esc_html__('Action failed.', 'vulntitan'),
+                    'firewall_ip_invalid' => esc_html__('Invalid IP address.', 'vulntitan'),
                     'firewall_feed_close_details' => esc_html__('Close details', 'vulntitan'),
                     'firewall_feed_reason' => esc_html__('Reason', 'vulntitan'),
                     'firewall_feed_request' => esc_html__('Request', 'vulntitan'),
@@ -318,6 +330,15 @@ class Admin
             'manage_options',
             'vulntitan-firewall',
             [Firewall::class, 'render'],
+        );
+
+        add_submenu_page(
+            'vulntitan',
+            esc_html__('Live Security Feed', 'vulntitan'),
+            esc_html__('Live Feed', 'vulntitan'),
+            'manage_options',
+            'vulntitan-live-feed',
+            [LiveFeed::class, 'render'],
         );
 
     }

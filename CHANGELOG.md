@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.5] - 2026-03-15
+### Added
+- Added role-based 2FA enforcement, including mandatory profile enrollment for selected roles.
+- Added a dedicated Live Security Feed submenu with load-more controls.
+- Added lockout IP allowlisting and quick unblock/allowlist actions from log detail views.
+
+### Changed
+- Moved the Live Security Feed out of the Firewall settings page into its own workspace.
+
 ## [2.1.4] - 2026-03-14
 ### Added
 - Added a Login Security Pack with TOTP-based 2FA for Administrator and Editor accounts, trusted devices, recovery codes, CAPTCHA challenges, XML-RPC policy controls, and weak-password blocking.

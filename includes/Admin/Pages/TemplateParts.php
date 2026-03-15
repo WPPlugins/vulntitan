@@ -27,6 +27,10 @@ class TemplateParts
                         class="<?php echo self::get_current_screen()->id === 'vulntitan_page_vulntitan-firewall' ? 'active' : ''; ?>">
                         <?php esc_html_e('Firewall', 'vulntitan'); ?>
                     </a>
+                    <a href="<?php echo esc_url( admin_url('admin.php?page=vulntitan-live-feed') ); ?>"
+                        class="<?php echo self::get_current_screen()->id === 'vulntitan_page_vulntitan-live-feed' ? 'active' : ''; ?>">
+                        <?php esc_html_e('Live Feed', 'vulntitan'); ?>
+                    </a>
                 </nav>
                 <div class="vulntitan-topbar-status">
                     <span class="vulntitan-topbar-pill"><?php esc_html_e('Active', 'vulntitan'); ?></span>
