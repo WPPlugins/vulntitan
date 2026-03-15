@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.4
+Stable tag: 2.1.6
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -163,6 +163,9 @@ Examples:
 - `wp vulntitan scan vulnerability --fail-on-findings`
 
 == Changelog ==
+
+= v2.1.6 - 15 Mar, 2026 =
+* Added scan progress status notes that highlight the current component or file during Malware, Vulnerability, and Integrity scans.
 
 = v2.1.5 - 15 Mar, 2026 =
 * Added role-based 2FA enforcement so selected roles must enroll before using the admin dashboard, with a direct setup shortcut.

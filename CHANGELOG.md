@@ -5,6 +5,10 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.6] - 2026-03-15
+### Added
+- Added scan progress status notes that highlight the current component or file during Malware, Vulnerability, and Integrity scans.
+
 ## [2.1.5] - 2026-03-15
 ### Added
 - Added role-based 2FA enforcement, including mandatory profile enrollment for selected roles.

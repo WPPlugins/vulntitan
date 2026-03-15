@@ -125,6 +125,7 @@ class Dashboard extends TemplateParts
                                     <div id="vulntitan-scan-progress-bar"></div>
                                     <span id="vulntitan-scan-progress-text">0%</span>
                                 </div>
+                                <div id="vulntitan-scan-progress-note" class="vulntitan-scan-progress-note" aria-live="polite"></div>
                             </div>
 
                             <div id="vulntitan-integrity-legend-container" class="vulntitan-panel vulntitan-panel--legend is-hidden">

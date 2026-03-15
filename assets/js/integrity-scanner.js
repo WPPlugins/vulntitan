@@ -19,6 +19,7 @@ jQuery(document).ready(function ($) {
         const $resultsContainer = $('#vulntitan-scan-results-container');
         const $resultsList = $('#vulntitan-scan-results');
         const $progressBarContainer = $('#vulntitan-scan-progress-bar-container');
+        const $progressNote = $('#vulntitan-scan-progress-note');
         const problematicFiles = [];
         const statusColors = {
             ok: '#10b981',
@@ -43,6 +44,50 @@ jQuery(document).ready(function ($) {
                     "'": '&#039;'
                 }[m];
             });
+        }
+
+        function setProgressNote(text) {
+            if (!$progressNote.length) {
+                return;
+            }
+
+            if (text) {
+                $progressNote.text(text).show();
+                return;
+            }
+
+            $progressNote.text('').hide();
+        }
+
+        function formatScanTarget(path) {
+            if (!path) {
+                return '';
+            }
+
+            const normalized = String(path).replace(/\\/g, '/');
+            if (normalized.indexOf('wp-config.php') !== -1) {
+                return 'wp-config.php';
+            }
+
+            const pluginRoot = 'wp-content/plugins/';
+            const themeRoot = 'wp-content/themes/';
+
+            if (normalized.indexOf(pluginRoot) !== -1) {
+                const slug = normalized.split(pluginRoot)[1].split('/')[0];
+                if (slug) {
+                    return `${VulnTitan.i18n.vuln_type_plugin || 'Plugin'}: ${slug}`;
+                }
+            }
+
+            if (normalized.indexOf(themeRoot) !== -1) {
+                const slug = normalized.split(themeRoot)[1].split('/')[0];
+                if (slug) {
+                    return `${VulnTitan.i18n.vuln_type_theme || 'Theme'}: ${slug}`;
+                }
+            }
+
+            const basename = normalized.split('/').pop();
+            return basename || normalized;
         }
 
         function renderProblematicFiles() {
@@ -224,6 +269,7 @@ jQuery(document).ready(function ($) {
 
         $('#vulntitan-scan-progress-bar').css('width', '0%');
         $('#vulntitan-scan-progress-text').text('0%');
+        setProgressNote(VulnTitan.i18n.preparing || 'Preparing...');
         $resultsList.html(`<p>${VulnTitan.i18n.preparing}</p>`);
 
         $.post(VulnTitan.ajaxUrl, {
@@ -280,6 +326,15 @@ jQuery(document).ready(function ($) {
                         if (res.success && Array.isArray(res.data.results)) {
                             consecutiveFailures = 0;
                             const batchCount = res.data.results.length;
+                            const scanPrefix = VulnTitan.i18n.scanning || 'Scanning';
+
+                            if (batchCount) {
+                                const lastResult = res.data.results[batchCount - 1];
+                                const lastLabel = formatScanTarget(lastResult.file_path || '');
+                                if (lastLabel) {
+                                    setProgressNote(`${scanPrefix}: ${lastLabel}`);
+                                }
+                            }
 
                             res.data.results.forEach(result => {
                                 const status = (result.status || 'unknown').toLowerCase();
@@ -327,6 +382,7 @@ jQuery(document).ready(function ($) {
 
                         if (res.data.done) {
                             $('#vulntitan-scan-progress-text').text(VulnTitan.i18n.scan_finished);
+                            setProgressNote(VulnTitan.i18n.scan_finished || 'Scan finished.');
                             renderProblematicFiles();
                             resetUI();
                             return;
@@ -360,6 +416,7 @@ jQuery(document).ready(function ($) {
             $btnVul.prop('disabled', false);
             $btnMlw.prop('disabled', false);
             $progressBarContainer.hide();
+            setProgressNote('');
         }
     });
 });
