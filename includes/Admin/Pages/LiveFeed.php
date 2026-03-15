@@ -41,6 +41,7 @@ class LiveFeed extends TemplateParts
                                     <div class="vulntitan-firewall-feed-live">
                                         <span id="vulntitan-firewall-feed-status" class="vulntitan-firewall-live-pill is-live"><?php esc_html_e('Live', 'vulntitan'); ?></span>
                                         <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary vulntitan-fw-btn-compact" id="vulntitan-firewall-feed-toggle"><?php esc_html_e('Pause', 'vulntitan'); ?></button>
+                                        <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-danger vulntitan-fw-btn-compact" id="vulntitan-firewall-clear-logs"><?php esc_html_e('Clear Logs', 'vulntitan'); ?></button>
                                     </div>
                                 </div>
                                 <div class="vulntitan-firewall-feed-toolbar" role="toolbar" aria-label="<?php esc_attr_e('Live security feed controls', 'vulntitan'); ?>">

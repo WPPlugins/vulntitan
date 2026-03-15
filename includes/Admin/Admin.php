@@ -5,6 +5,7 @@ namespace VulnTitan\Admin;
 use VulnTitan\Admin\Pages\Dashboard;
 use VulnTitan\Admin\Pages\Firewall;
 use VulnTitan\Admin\Pages\LiveFeed;
+use VulnTitan\Services\FirewallService;
 
 class Admin 
 {
@@ -24,6 +25,7 @@ class Admin
     {
         if (is_admin()) {
             add_action('admin_menu', [$this, 'addAdminMenu']);
+            add_action('admin_notices', [$this, 'renderApprovalsNotice']);
         }
 
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
@@ -165,6 +167,17 @@ class Admin
                     'firewall_feed_none' => esc_html__('n/a', 'vulntitan'),
                     'firewall_feed_yes' => esc_html__('Yes', 'vulntitan'),
                     'firewall_feed_no' => esc_html__('No', 'vulntitan'),
+                    'firewall_approval_action' => esc_html__('Action', 'vulntitan'),
+                    'firewall_approval_route' => esc_html__('Route', 'vulntitan'),
+                    'firewall_approval_pattern' => esc_html__('Whitelist pattern', 'vulntitan'),
+                    'firewall_approval_allow' => esc_html__('Approve', 'vulntitan'),
+                    'firewall_approval_dismiss' => esc_html__('Dismiss', 'vulntitan'),
+                    'firewall_approval_confirm' => esc_html__('Approve this request and whitelist its pattern?', 'vulntitan'),
+                    'firewall_approval_confirm_dismiss' => esc_html__('Dismiss this approval request?', 'vulntitan'),
+                    'firewall_approval_success' => esc_html__('Whitelist updated.', 'vulntitan'),
+                    'firewall_approval_dismissed' => esc_html__('Approval dismissed.', 'vulntitan'),
+                    'firewall_approval_no_pattern' => esc_html__('No safe auto-approval pattern available.', 'vulntitan'),
+                    'firewall_approval_invalid' => esc_html__('Invalid approval request.', 'vulntitan'),
                 ],
             ]);
 
@@ -305,6 +318,16 @@ class Admin
 
     public function addAdminMenu(): void
     {
+        $approvalCount = FirewallService::getPendingApprovalCount();
+        $approvalBadge = '';
+        if ($approvalCount > 0) {
+            $approvalBadge = sprintf(
+                ' <span class="update-plugins count-%1$d"><span class="plugin-count">%2$s</span></span>',
+                absint($approvalCount),
+                esc_html(number_format_i18n($approvalCount))
+            );
+        }
+
         add_menu_page(
             esc_html__('VulnTitan', 'vulntitan'),
             esc_html__('VulnTitan', 'vulntitan'),
@@ -326,7 +349,7 @@ class Admin
         add_submenu_page(
             'vulntitan',
             esc_html__('Firewall', 'vulntitan'),
-            esc_html__('Firewall', 'vulntitan'),
+            esc_html__('Firewall', 'vulntitan') . $approvalBadge,
             'manage_options',
             'vulntitan-firewall',
             [Firewall::class, 'render'],
@@ -341,5 +364,32 @@ class Admin
             [LiveFeed::class, 'render'],
         );
 
+    }
+
+    public function renderApprovalsNotice(): void
+    {
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+
+        $approvalCount = FirewallService::getPendingApprovalCount();
+        if ($approvalCount <= 0) {
+            return;
+        }
+
+        $message = sprintf(
+            _n(
+                'VulnTitan has %s pending approval that needs your review.',
+                'VulnTitan has %s pending approvals that need your review.',
+                $approvalCount,
+                'vulntitan'
+            ),
+            number_format_i18n($approvalCount)
+        );
+        $reviewUrl = admin_url('admin.php?page=vulntitan-firewall#approvals');
+
+        echo '<div class="notice notice-warning"><p>' . esc_html($message) . ' ';
+        echo '<a href="' . esc_url($reviewUrl) . '" class="button button-primary">';
+        echo esc_html__('Review approvals', 'vulntitan') . '</a></p></div>';
     }
 }

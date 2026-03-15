@@ -94,7 +94,7 @@ class Runtime
                     'traversal' => $isTraversal ? 1 : 0,
                     'sensitive_probe' => $isSensitiveFileProbe ? 1 : 0,
                 ],
-            ], $requestUri);
+            ], $requestUri, $normalizedPath);
         }
 
         if (!self::isWafRuleSetEnabled()) {
@@ -139,7 +139,7 @@ class Runtime
             'context' => [
                 'inspection_tokens' => array_slice($inspectionTokens, 0, 20),
             ],
-        ], $requestUri);
+        ], $requestUri, $normalizedPath);
     }
 
     public static function maybeBlockLockedLogin($user, $username, $password)
@@ -350,7 +350,7 @@ class Runtime
                     'request_method' => $requestMethod,
                     'policy' => $policy,
                 ],
-            ], $requestUri);
+            ], $requestUri, $normalizedPath);
 
             return true;
         }
@@ -380,7 +380,7 @@ class Runtime
                 'max_attempts' => $maxAttempts,
                 'window_minutes' => $windowMinutes,
             ],
-        ], $requestUri);
+        ], $requestUri, $normalizedPath);
 
         return true;
     }
@@ -598,7 +598,7 @@ class Runtime
         return null;
     }
 
-    protected static function blockRequest(array $data, string $requestUri): void
+    protected static function blockRequest(array $data, string $requestUri, string $requestPath = ''): void
     {
         $reason = (string)($data['reason'] ?? 'Forbidden request.');
         $ruleGroup = (string)($data['rule_group'] ?? 'waf');
@@ -606,6 +606,12 @@ class Runtime
         $matchedPattern = (string)($data['matched_pattern'] ?? '');
         $details = is_array($data['details'] ?? null) ? $data['details'] : [];
         $context = is_array($data['context'] ?? null) ? $data['context'] : [];
+        $normalizedPath = $requestPath !== '' ? $requestPath : (string)(parse_url(rawurldecode($requestUri), PHP_URL_PATH) ?: '');
+        $approvalDetails = self::collectApprovalDetails($ruleGroup, $requestUri, $normalizedPath);
+
+        if ($approvalDetails) {
+            $details = array_merge($details, $approvalDetails);
+        }
 
         FirewallService::logEvent('request_blocked', [
             'ip_address' => FirewallService::detectClientIp(),
@@ -626,6 +632,64 @@ class Runtime
         header('Content-Type: text/plain; charset=utf-8');
         echo 'Forbidden';
         exit;
+    }
+
+    protected static function collectApprovalDetails(string $ruleGroup, string $requestUri, string $requestPath): array
+    {
+        if (!self::shouldRequestApproval($ruleGroup)) {
+            return [];
+        }
+
+        $normalizedPath = strtolower(trim($requestPath));
+        $isAdminAjax = strpos($normalizedPath, 'admin-ajax.php') !== false;
+        $isAdminPost = strpos($normalizedPath, 'admin-post.php') !== false;
+        $isRest = strpos($normalizedPath, '/wp-json') === 0;
+
+        if (!$isAdminAjax && !$isAdminPost && !$isRest) {
+            return [];
+        }
+
+        $action = '';
+        if (isset($_REQUEST['action']) && is_scalar($_REQUEST['action'])) {
+            $action = sanitize_key((string) wp_unslash($_REQUEST['action']));
+        }
+
+        $restRoute = '';
+        if (isset($_REQUEST['rest_route']) && is_scalar($_REQUEST['rest_route'])) {
+            $restRoute = trim((string) wp_unslash($_REQUEST['rest_route']));
+        } elseif ($isRest && $normalizedPath !== '') {
+            $restRoute = trim(substr($normalizedPath, strlen('/wp-json')), '/');
+        }
+
+        if (($isAdminAjax || $isAdminPost) && $action === '') {
+            return [];
+        }
+
+        return [
+            'approval_status' => 'pending',
+            'approval_type' => $isRest ? 'rest' : 'admin_ajax',
+            'approval_action' => $action,
+            'approval_rest_route' => $restRoute,
+            'approval_request_path' => $normalizedPath,
+            'approval_request_uri' => $requestUri,
+        ];
+    }
+
+    protected static function shouldRequestApproval(string $ruleGroup): bool
+    {
+        if (strpos($ruleGroup, 'waf') !== 0) {
+            return false;
+        }
+
+        if (!function_exists('is_user_logged_in') || !is_user_logged_in()) {
+            return false;
+        }
+
+        if (function_exists('current_user_can') && !current_user_can('manage_options')) {
+            return false;
+        }
+
+        return true;
     }
 
     protected static function isLoginProtectionEnabled(): bool

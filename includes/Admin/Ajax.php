@@ -24,6 +24,8 @@ class Ajax
         add_action('wp_ajax_vulntitan_firewall_get_data', [$this, 'firewallGetData']);
         add_action('wp_ajax_vulntitan_firewall_save_settings', [$this, 'firewallSaveSettings']);
         add_action('wp_ajax_vulntitan_firewall_clear_logs', [$this, 'firewallClearLogs']);
+        add_action('wp_ajax_vulntitan_firewall_approve_request', [$this, 'firewallApproveRequest']);
+        add_action('wp_ajax_vulntitan_firewall_dismiss_approval', [$this, 'firewallDismissApproval']);
         add_action('wp_ajax_vulntitan_firewall_unblock_ip', [$this, 'firewallUnblockIp']);
         add_action('wp_ajax_vulntitan_firewall_allowlist_ip', [$this, 'firewallAllowlistIp']);
     }
@@ -47,6 +49,7 @@ class Ajax
             'settings' => FirewallService::getSettings(),
             'summary' => FirewallService::getSummary(24),
             'logs' => FirewallService::getRecentLogs(120),
+            'approvals' => FirewallService::getPendingApprovals(80),
             'login_access' => FirewallService::getLoginAccessData(),
             'mu_loader' => FirewallService::getMuLoaderStatus(),
         ]);
@@ -114,6 +117,7 @@ class Ajax
             'settings' => $settings,
             'summary' => FirewallService::getSummary(24),
             'logs' => FirewallService::getRecentLogs(120),
+            'approvals' => FirewallService::getPendingApprovals(80),
             'login_access' => FirewallService::getLoginAccessData(),
             'mu_loader' => FirewallService::getMuLoaderStatus(),
             'mu_loader_install' => $muLoaderResult,
@@ -136,6 +140,75 @@ class Ajax
             'deleted' => $deleted,
             'summary' => FirewallService::getSummary(24),
             'logs' => FirewallService::getRecentLogs(120),
+            'approvals' => FirewallService::getPendingApprovals(80),
+        ]);
+    }
+
+    public function firewallApproveRequest(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $logId = isset($_POST['log_id']) ? (int) wp_unslash($_POST['log_id']) : 0;
+        if ($logId <= 0) {
+            wp_send_json_error(['message' => esc_html__('Invalid approval request.', 'vulntitan')], 400);
+        }
+
+        $approval = FirewallService::getApprovalCandidateById($logId);
+        if (!$approval) {
+            wp_send_json_error(['message' => esc_html__('Approval request not found or already handled.', 'vulntitan')], 404);
+        }
+
+        $pattern = (string)($approval['approval_pattern'] ?? '');
+        if ($pattern === '') {
+            wp_send_json_error(['message' => esc_html__('No safe whitelist pattern could be generated for this request.', 'vulntitan')], 400);
+        }
+
+        $settings = FirewallService::getSettings();
+        $whitelist = $settings['waf_whitelist_paths'] ?? [];
+        if (!is_array($whitelist)) {
+            $whitelist = [];
+        }
+        $whitelist[] = $pattern;
+
+        $settings = FirewallService::saveSettings([
+            'waf_whitelist_paths' => $whitelist,
+        ]);
+
+        FirewallService::updateApprovalStatus($logId, 'approved', get_current_user_id(), $pattern);
+
+        wp_send_json_success([
+            'settings' => $settings,
+            'approvals' => FirewallService::getPendingApprovals(80),
+            'pattern' => $pattern,
+        ]);
+    }
+
+    public function firewallDismissApproval(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $logId = isset($_POST['log_id']) ? (int) wp_unslash($_POST['log_id']) : 0;
+        if ($logId <= 0) {
+            wp_send_json_error(['message' => esc_html__('Invalid approval request.', 'vulntitan')], 400);
+        }
+
+        $approval = FirewallService::getApprovalCandidateById($logId);
+        if (!$approval) {
+            wp_send_json_error(['message' => esc_html__('Approval request not found or already handled.', 'vulntitan')], 404);
+        }
+
+        FirewallService::updateApprovalStatus($logId, 'dismissed', get_current_user_id());
+
+        wp_send_json_success([
+            'approvals' => FirewallService::getPendingApprovals(80),
         ]);
     }
 

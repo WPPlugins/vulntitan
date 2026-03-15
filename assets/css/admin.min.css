@@ -1160,6 +1160,43 @@
     color: #cbd5e1;
 }
 
+.vulntitan-firewall-approval-pattern {
+    font-size: 12px;
+    color: #93c5fd;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.vulntitan-firewall-approval-pattern code {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #0b1320;
+    border: 1px solid rgba(90, 176, 255, 0.2);
+}
+
+.vulntitan-firewall-approval-pattern.is-empty {
+    color: #fca5a5;
+}
+
+.vulntitan-firewall-approval-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.vulntitan-firewall-approvals-empty {
+    padding: 12px;
+    border: 1px dashed #2a3c52;
+    border-radius: 10px;
+    background: #0f151c;
+    color: #9fb3c8;
+    font-size: 12px;
+}
+
 .vulntitan-firewall-page.is-busy .vulntitan-fw-btn {
     cursor: wait;
 }
@@ -2415,6 +2452,31 @@
     font-size: 12px;
     line-height: 1.5;
     color: var(--vt-fw-muted);
+}
+
+.vulntitan-wrapper--firewall .vulntitan-firewall-tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(14, 24, 39, 0.9);
+    border: 1px solid rgba(90, 176, 255, 0.4);
+    color: #dbeafe;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    justify-self: start;
+}
+
+.vulntitan-wrapper--firewall .vulntitan-firewall-tab-count.is-visible {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab.is-active .vulntitan-firewall-tab-desc {

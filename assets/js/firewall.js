@@ -52,6 +52,9 @@ jQuery(document).ready(function ($) {
     const $firewallLockoutAllowlist = $('#vulntitan-firewall-lockout-allowlist');
     const $firewallWeeklySummaryEmailEnabled = $('#vulntitan-firewall-weekly-summary-email-enabled');
     const $firewallWeeklySummaryEmailRecipient = $('#vulntitan-firewall-weekly-summary-email-recipient');
+    const $firewallApprovalsList = $('#vulntitan-firewall-approvals-list');
+    const $firewallApprovalsEmpty = $('#vulntitan-firewall-approvals-empty');
+    const $firewallApprovalsCount = $('#vulntitan-firewall-approvals-count');
     const $firewallSaveSettings = $('#vulntitan-firewall-save-settings');
     const $firewallRefresh = $('#vulntitan-firewall-refresh');
     const $firewallClearLogs = $('#vulntitan-firewall-clear-logs');
@@ -65,6 +68,7 @@ jQuery(document).ready(function ($) {
         activeFilter: 'all',
         searchTerm: '',
         allLogs: [],
+        approvals: [],
         selectedLogId: '',
         visibleLogLimit: LOG_PAGE_SIZE,
         lastUpdatedAt: null,
@@ -368,6 +372,34 @@ jQuery(document).ready(function ($) {
         }
 
         $firewallCustomLoginUrl.text(customUrl);
+    }
+
+    function getLocationTabId() {
+        const hash = window.location.hash ? String(window.location.hash).replace('#', '') : '';
+        const normalized = hash.replace(/^tab-/, '').trim();
+        if (!normalized) {
+            return '';
+        }
+
+        return $firewallTabs.filter(`[data-firewall-tab="${normalized}"]`).length ? normalized : '';
+    }
+
+    function updateTabHash(tabId) {
+        const normalizedTab = String(tabId || '').trim();
+        if (!normalizedTab) {
+            return;
+        }
+
+        const newHash = `#${normalizedTab}`;
+        if (window.location.hash === newHash) {
+            return;
+        }
+
+        if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, document.title, newHash);
+        } else {
+            window.location.hash = normalizedTab;
+        }
     }
 
     function activateTab(tabId) {
@@ -765,6 +797,7 @@ jQuery(document).ready(function ($) {
 
         latestMuLoaderStatus = data.mu_loader || latestMuLoaderStatus;
         state.allLogs = Array.isArray(data.logs) ? data.logs : [];
+        state.approvals = Array.isArray(data.approvals) ? data.approvals : [];
         state.lastUpdatedAt = new Date();
         state.lastRefreshFailed = false;
 
@@ -775,6 +808,7 @@ jQuery(document).ready(function ($) {
 
         renderOverview(data.summary || {}, latestMuLoaderStatus || {});
         renderFeed();
+        renderApprovals();
         updateFeedChrome();
     }
 
@@ -879,6 +913,78 @@ jQuery(document).ready(function ($) {
                 setBusyState(false);
             }
         });
+    }
+
+    function renderApprovals() {
+        if (!$firewallApprovalsList.length) {
+            return;
+        }
+
+        const approvals = Array.isArray(state.approvals) ? state.approvals : [];
+        const count = approvals.length;
+
+        if ($firewallApprovalsCount.length) {
+            $firewallApprovalsCount
+                .text(count ? String(count) : '')
+                .toggleClass('is-visible', count > 0);
+        }
+
+        if (!count) {
+            $firewallApprovalsList.empty();
+            $firewallApprovalsEmpty.show();
+            return;
+        }
+
+        $firewallApprovalsEmpty.hide();
+        $firewallApprovalsList.html(approvals.map(renderApprovalItem).join(''));
+    }
+
+    function renderApprovalItem(row) {
+        const logId = String(row.id || '');
+        const createdAt = row.created_at_local || row.created_at || '';
+        const requestLine = buildRequestLine(row);
+        const ruleGroup = row.rule_group || '';
+        const ruleId = row.rule_id || '';
+        const reason = row.reason || '';
+        const username = row.username || '';
+        const action = row.approval_action || '';
+        const restRoute = row.approval_rest_route || '';
+        const pattern = row.approval_pattern || '';
+        const actionLabel = action
+            ? `${i18n.firewall_approval_action || 'Action'}: ${action}`
+            : (restRoute ? `${i18n.firewall_approval_route || 'Route'}: ${restRoute}` : '');
+        const canApprove = !!pattern;
+        const patternHtml = pattern
+            ? `<div class="vulntitan-firewall-approval-pattern"><span>${escapeHtml(i18n.firewall_approval_pattern || 'Whitelist pattern')}:</span> <code>${escapeHtml(pattern)}</code></div>`
+            : `<div class="vulntitan-firewall-approval-pattern is-empty">${escapeHtml(i18n.firewall_approval_no_pattern || 'No safe auto-approval pattern available.')}</div>`;
+
+        return `
+            <div class="vulntitan-firewall-log-item vulntitan-firewall-approval-card">
+                <div class="vulntitan-firewall-log-head">
+                    <span class="vulntitan-firewall-log-badge is-danger">
+                        ${escapeHtml(i18n.firewall_event_request_blocked || 'Request blocked')}
+                    </span>
+                    <time class="vulntitan-firewall-log-time">${escapeHtml(createdAt)}</time>
+                </div>
+                <div class="vulntitan-firewall-log-request">${escapeHtml(requestLine || '/')}</div>
+                <div class="vulntitan-firewall-log-meta">
+                    ${ruleGroup ? `<span class="vulntitan-firewall-log-meta-item">Group: ${escapeHtml(ruleGroup)}</span>` : ''}
+                    ${ruleId ? `<span class="vulntitan-firewall-log-meta-item">Rule: ${escapeHtml(ruleId)}</span>` : ''}
+                    ${actionLabel ? `<span class="vulntitan-firewall-log-meta-item">${escapeHtml(actionLabel)}</span>` : ''}
+                    ${username ? `<span class="vulntitan-firewall-log-meta-item">User: ${escapeHtml(username)}</span>` : ''}
+                </div>
+                ${reason ? `<div class="vulntitan-firewall-log-reason">${escapeHtml(reason)}</div>` : ''}
+                ${patternHtml}
+                <div class="vulntitan-firewall-approval-actions">
+                    <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-primary" data-firewall-approval-allow="${escapeHtml(logId)}" ${canApprove ? '' : 'disabled'}>
+                        ${escapeHtml(i18n.firewall_approval_allow || 'Approve')}
+                    </button>
+                    <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary" data-firewall-approval-dismiss="${escapeHtml(logId)}">
+                        ${escapeHtml(i18n.firewall_approval_dismiss || 'Dismiss')}
+                    </button>
+                </div>
+            </div>
+        `;
     }
 
     function saveSettings() {
@@ -993,11 +1099,13 @@ jQuery(document).ready(function ($) {
             const payload = response.data || {};
             state.selectedLogId = '';
             state.allLogs = Array.isArray(payload.logs) ? payload.logs : [];
+            state.approvals = Array.isArray(payload.approvals) ? payload.approvals : [];
             state.lastUpdatedAt = new Date();
             state.lastRefreshFailed = false;
 
             renderOverview(payload.summary || {}, latestMuLoaderStatus || {});
             renderFeed();
+            renderApprovals();
             updateFeedChrome();
             setFeedback('success', i18n.firewall_logs_cleared || 'Firewall logs cleared.');
         }).fail(function () {
@@ -1037,6 +1145,56 @@ jQuery(document).ready(function ($) {
                     : (i18n.firewall_action_failed || 'Action failed.');
                 setFeedback('error', message);
                 return;
+            }
+
+            setFeedback('success', successMessage);
+        }).fail(function () {
+            setFeedback('error', i18n.firewall_action_failed || 'Action failed.');
+        }).always(function () {
+            if ($button && $button.length) {
+                $button.prop('disabled', false);
+            }
+        });
+    }
+
+    function sendApprovalAction(action, logId, $button, confirmMessage, successMessage) {
+        const id = parseInt(logId, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            setFeedback('error', i18n.firewall_approval_invalid || 'Invalid approval request.');
+            return;
+        }
+
+        if (confirmMessage && !window.confirm(confirmMessage)) {
+            return;
+        }
+
+        if ($button && $button.length) {
+            $button.prop('disabled', true);
+        }
+
+        setFeedback('info', i18n.firewall_action_in_progress || 'Working...');
+
+        $.post(VulnTitan.ajaxUrl, {
+            action: action,
+            nonce: VulnTitan.nonce,
+            log_id: id
+        }, function (response) {
+            if (!response || !response.success) {
+                const message = (response && response.data && response.data.message)
+                    ? response.data.message
+                    : (i18n.firewall_action_failed || 'Action failed.');
+                setFeedback('error', message);
+                return;
+            }
+
+            const payload = response.data || {};
+            if (payload.settings) {
+                applySettings(payload.settings);
+            }
+
+            if (Array.isArray(payload.approvals)) {
+                state.approvals = payload.approvals;
+                renderApprovals();
             }
 
             setFeedback('success', successMessage);
@@ -1145,6 +1303,30 @@ jQuery(document).ready(function ($) {
         );
     });
 
+    $firewallApprovalsList.off('click', '[data-firewall-approval-allow]').on('click', '[data-firewall-approval-allow]', function () {
+        const $button = $(this);
+        const logId = String($button.data('firewallApprovalAllow') || '');
+        sendApprovalAction(
+            'vulntitan_firewall_approve_request',
+            logId,
+            $button,
+            i18n.firewall_approval_confirm || 'Approve this request and whitelist its pattern?',
+            i18n.firewall_approval_success || 'Whitelist updated.'
+        );
+    });
+
+    $firewallApprovalsList.off('click', '[data-firewall-approval-dismiss]').on('click', '[data-firewall-approval-dismiss]', function () {
+        const $button = $(this);
+        const logId = String($button.data('firewallApprovalDismiss') || '');
+        sendApprovalAction(
+            'vulntitan_firewall_dismiss_approval',
+            logId,
+            $button,
+            i18n.firewall_approval_confirm_dismiss || 'Dismiss this approval request?',
+            i18n.firewall_approval_dismissed || 'Approval dismissed.'
+        );
+    });
+
     $firewallLoadMore.off('click', '[data-firewall-load-more]').on('click', '[data-firewall-load-more]', function () {
         state.visibleLogLimit += LOG_PAGE_SIZE;
         renderFeed();
@@ -1155,7 +1337,9 @@ jQuery(document).ready(function ($) {
     });
 
     $firewallTabs.off('click').on('click', function () {
-        activateTab($(this).data('firewallTab'));
+        const tabId = $(this).data('firewallTab');
+        activateTab(tabId);
+        updateTabHash(tabId);
     });
 
     $firewallTwoFactorEnabled.off('change').on('change', function () {
@@ -1196,7 +1380,9 @@ jQuery(document).ready(function ($) {
         }
 
         const $nextTab = $firewallTabs.eq(nextIndex);
-        activateTab($nextTab.data('firewallTab'));
+        const nextTabId = $nextTab.data('firewallTab');
+        activateTab(nextTabId);
+        updateTabHash(nextTabId);
         $nextTab.trigger('focus');
     });
 
@@ -1208,7 +1394,11 @@ jQuery(document).ready(function ($) {
         }
     });
 
-    activateTab($firewallTabs.filter('.is-active').first().data('firewallTab') || $firewallTabs.first().data('firewallTab'));
+    activateTab(
+        getLocationTabId()
+        || $firewallTabs.filter('.is-active').first().data('firewallTab')
+        || $firewallTabs.first().data('firewallTab')
+    );
     updateFeedChrome();
     startRefreshTimer();
     loadFirewallData({

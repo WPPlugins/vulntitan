@@ -519,6 +519,258 @@ class FirewallService
         return $rows;
     }
 
+    public static function getPendingApprovals(int $limit = 60): array
+    {
+        if (!self::ensureTable()) {
+            return [];
+        }
+
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $safeLimit = max(1, min(200, $limit));
+        $threshold = gmdate('Y-m-d H:i:s', time() - (14 * DAY_IN_SECONDS));
+        $likePattern = '%"approval_status":"pending"%';
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT id, event_uuid, event_type, event_action, event_source, severity, blocked, response_code,
+                        ip_address, forwarded_for, country_code, username, user_id, session_id, request_id,
+                        request_method, request_scheme, request_host, request_uri, request_path, query_string,
+                        referer, user_agent, matched_pattern, rule_id, rule_group, is_authenticated, is_ajax,
+                        is_rest, is_xmlrpc, is_wp_login, reason, details, context_json, created_at
+                 FROM {$tableName}
+                 WHERE event_type = 'request_blocked'
+                   AND rule_group IN ('waf_sqli', 'waf_command_injection', 'waf')
+                   AND details LIKE %s
+                   AND created_at >= %s
+                 ORDER BY id DESC
+                 LIMIT {$safeLimit}",
+                $likePattern,
+                $threshold
+            ),
+            ARRAY_A
+        );
+
+        if (!is_array($rows)) {
+            return [];
+        }
+
+        foreach ($rows as &$row) {
+            $row['details'] = self::decodeDetails((string)($row['details'] ?? ''));
+            $row['context'] = self::decodeDetails((string)($row['context_json'] ?? ''));
+            unset($row['context_json']);
+            $row['created_at_local'] = self::toLocalDate((string)($row['created_at'] ?? ''));
+            $details = is_array($row['details']) ? $row['details'] : [];
+            $row['approval_action'] = isset($details['approval_action']) ? self::sanitizeShortText((string) $details['approval_action'], 80) : '';
+            $row['approval_rest_route'] = isset($details['approval_rest_route']) ? self::sanitizeShortText((string) $details['approval_rest_route'], 160) : '';
+            $row['approval_pattern'] = self::buildApprovalPattern($row);
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    public static function getPendingApprovalCount(): int
+    {
+        if (!self::ensureTable()) {
+            return 0;
+        }
+
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $threshold = gmdate('Y-m-d H:i:s', time() - (14 * DAY_IN_SECONDS));
+        $likePattern = '%"approval_status":"pending"%';
+
+        $count = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*)
+                 FROM {$tableName}
+                 WHERE event_type = 'request_blocked'
+                   AND rule_group IN ('waf_sqli', 'waf_command_injection', 'waf')
+                   AND details LIKE %s
+                   AND created_at >= %s",
+                $likePattern,
+                $threshold
+            )
+        );
+
+        return max(0, $count);
+    }
+
+    public static function getApprovalCandidateById(int $logId): ?array
+    {
+        $logId = max(0, $logId);
+        if ($logId === 0) {
+            return null;
+        }
+
+        $row = self::getLogById($logId);
+        if (!$row) {
+            return null;
+        }
+
+        if (($row['event_type'] ?? '') !== 'request_blocked') {
+            return null;
+        }
+
+        $ruleGroup = (string)($row['rule_group'] ?? '');
+        if (!in_array($ruleGroup, ['waf_sqli', 'waf_command_injection', 'waf'], true)) {
+            return null;
+        }
+
+        $details = is_array($row['details'] ?? null) ? $row['details'] : [];
+        if (($details['approval_status'] ?? '') !== 'pending') {
+            return null;
+        }
+
+        $row['approval_action'] = isset($details['approval_action']) ? self::sanitizeShortText((string) $details['approval_action'], 80) : '';
+        $row['approval_rest_route'] = isset($details['approval_rest_route']) ? self::sanitizeShortText((string) $details['approval_rest_route'], 160) : '';
+        $row['approval_pattern'] = self::buildApprovalPattern($row);
+
+        return $row;
+    }
+
+    public static function updateApprovalStatus(int $logId, string $status, int $userId, string $pattern = ''): bool
+    {
+        if (!self::ensureTable()) {
+            return false;
+        }
+
+        $logId = max(0, $logId);
+        if ($logId === 0) {
+            return false;
+        }
+
+        $allowedStatus = ['approved', 'dismissed'];
+        if (!in_array($status, $allowedStatus, true)) {
+            return false;
+        }
+
+        $row = self::getLogById($logId);
+        if (!$row) {
+            return false;
+        }
+
+        $details = is_array($row['details'] ?? null) ? $row['details'] : [];
+        $details['approval_status'] = $status;
+        $details['approval_updated_at'] = gmdate('Y-m-d H:i:s');
+
+        if ($userId > 0) {
+            $details['approval_updated_by'] = $userId;
+        }
+
+        if ($pattern !== '') {
+            $details['approval_pattern'] = self::sanitizeShortText($pattern, 190);
+        }
+
+        $encoded = wp_json_encode($details, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if ($encoded === false) {
+            return false;
+        }
+
+        global $wpdb;
+        $tableName = self::getTableName();
+
+        $updated = $wpdb->update(
+            $tableName,
+            ['details' => $encoded],
+            ['id' => $logId],
+            ['%s'],
+            ['%d']
+        );
+
+        return $updated !== false;
+    }
+
+    public static function getLogById(int $logId): ?array
+    {
+        if (!self::ensureTable()) {
+            return null;
+        }
+
+        $logId = max(0, $logId);
+        if ($logId === 0) {
+            return null;
+        }
+
+        global $wpdb;
+
+        $tableName = self::getTableName();
+        $row = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT id, event_uuid, event_type, event_action, event_source, severity, blocked, response_code,
+                        ip_address, forwarded_for, country_code, username, user_id, session_id, request_id,
+                        request_method, request_scheme, request_host, request_uri, request_path, query_string,
+                        referer, user_agent, matched_pattern, rule_id, rule_group, is_authenticated, is_ajax,
+                        is_rest, is_xmlrpc, is_wp_login, reason, details, context_json, created_at
+                 FROM {$tableName}
+                 WHERE id = %d
+                 LIMIT 1",
+                $logId
+            ),
+            ARRAY_A
+        );
+
+        if (!is_array($row)) {
+            return null;
+        }
+
+        $row['details'] = self::decodeDetails((string)($row['details'] ?? ''));
+        $row['context'] = self::decodeDetails((string)($row['context_json'] ?? ''));
+        unset($row['context_json']);
+        $row['created_at_local'] = self::toLocalDate((string)($row['created_at'] ?? ''));
+
+        return $row;
+    }
+
+    protected static function buildApprovalPattern(array $row): string
+    {
+        $details = is_array($row['details'] ?? null) ? $row['details'] : [];
+        $requestPath = (string)($row['request_path'] ?? '');
+        $requestUri = (string)($row['request_uri'] ?? '');
+        $normalizedPath = strtolower(trim($requestPath));
+        $action = isset($details['approval_action']) ? sanitize_key((string) $details['approval_action']) : '';
+        $restRoute = isset($details['approval_rest_route']) ? (string) $details['approval_rest_route'] : '';
+
+        if ($normalizedPath !== '') {
+            if (strpos($normalizedPath, 'admin-ajax.php') !== false) {
+                if ($action === '') {
+                    return '';
+                }
+
+                return substr('/wp-admin/admin-ajax.php?action=' . $action . '*', 0, 190);
+            }
+
+            if (strpos($normalizedPath, 'admin-post.php') !== false) {
+                if ($action === '') {
+                    return '';
+                }
+
+                return substr('/wp-admin/admin-post.php?action=' . $action . '*', 0, 190);
+            }
+        }
+
+        if ($restRoute !== '') {
+            $route = '/' . ltrim($restRoute, '/');
+            return substr('/wp-json' . $route, 0, 190);
+        }
+
+        if ($requestPath !== '') {
+            return substr($requestPath, 0, 190);
+        }
+
+        if ($requestUri !== '') {
+            $path = (string)(parse_url($requestUri, PHP_URL_PATH) ?: '');
+            if ($path !== '') {
+                return substr($path, 0, 190);
+            }
+        }
+
+        return '';
+    }
+
     public static function clearLogs(): int
     {
         if (!self::ensureTable()) {

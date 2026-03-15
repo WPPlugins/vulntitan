@@ -82,6 +82,20 @@ class Firewall extends TemplateParts
                                             <button
                                                 type="button"
                                                 class="vulntitan-firewall-tab"
+                                                id="vulntitan-firewall-tab-approvals"
+                                                data-firewall-tab="approvals"
+                                                role="tab"
+                                                aria-selected="false"
+                                                aria-controls="vulntitan-firewall-panel-approvals"
+                                                tabindex="-1"
+                                            >
+                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Approvals', 'vulntitan'); ?></span>
+                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Review and approve safe plugin requests.', 'vulntitan'); ?></span>
+                                                <span class="vulntitan-firewall-tab-count" id="vulntitan-firewall-approvals-count" aria-hidden="true"></span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="vulntitan-firewall-tab"
                                                 id="vulntitan-firewall-tab-lockouts"
                                                 data-firewall-tab="lockouts"
                                                 role="tab"
@@ -368,6 +382,27 @@ class Firewall extends TemplateParts
 
                                             <section
                                                 class="vulntitan-firewall-tab-panel"
+                                                id="vulntitan-firewall-panel-approvals"
+                                                data-firewall-tab-panel="approvals"
+                                                role="tabpanel"
+                                                aria-labelledby="vulntitan-firewall-tab-approvals"
+                                                hidden
+                                            >
+                                                <div class="vulntitan-firewall-tab-panel-head">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Approval Queue', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Review blocked WAF events that may belong to trusted plugins. Approving adds a targeted WAF whitelist pattern.', 'vulntitan'); ?></div>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div id="vulntitan-firewall-approvals-empty" class="vulntitan-firewall-approvals-empty">
+                                                        <?php esc_html_e('No pending approvals right now.', 'vulntitan'); ?>
+                                                    </div>
+                                                    <div id="vulntitan-firewall-approvals-list" class="vulntitan-firewall-log-list"></div>
+                                                </div>
+                                            </section>
+
+                                            <section
+                                                class="vulntitan-firewall-tab-panel"
                                                 id="vulntitan-firewall-panel-lockouts"
                                                 data-firewall-tab-panel="lockouts"
                                                 role="tabpanel"
@@ -498,7 +533,6 @@ class Firewall extends TemplateParts
                                 <div class="vulntitan-firewall-actions">
                                     <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-primary" id="vulntitan-firewall-save-settings"><?php esc_html_e('Save Settings', 'vulntitan'); ?></button>
                                     <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary" id="vulntitan-firewall-refresh"><?php esc_html_e('Refresh', 'vulntitan'); ?></button>
-                                    <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-danger" id="vulntitan-firewall-clear-logs"><?php esc_html_e('Clear Logs', 'vulntitan'); ?></button>
                                 </div>
                             </section>
                         </div>
