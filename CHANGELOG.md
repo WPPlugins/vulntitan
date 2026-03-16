@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.10] - 2026-03-16
+### Added
+- Added Learning Mode suggestions for WAF whitelisting with configurable thresholds and review-only approvals.
+- Added a Learning Suggestions panel with approve/dismiss actions.
+
+### Fixed
+- Fixed PHP 8.4 deprecation warning by making trusted proxy settings explicitly nullable.
+
 ## [2.1.9] - 2026-03-16
 ### Added
 - Added Proxy/CDN configuration in Firewall settings, including Trust Cloudflare and trusted proxy IPs.

@@ -28,6 +28,9 @@ class Ajax
         add_action('wp_ajax_vulntitan_firewall_dismiss_approval', [$this, 'firewallDismissApproval']);
         add_action('wp_ajax_vulntitan_firewall_unblock_ip', [$this, 'firewallUnblockIp']);
         add_action('wp_ajax_vulntitan_firewall_allowlist_ip', [$this, 'firewallAllowlistIp']);
+        add_action('wp_ajax_vulntitan_firewall_get_learning', [$this, 'firewallGetLearning']);
+        add_action('wp_ajax_vulntitan_firewall_apply_learning', [$this, 'firewallApplyLearning']);
+        add_action('wp_ajax_vulntitan_firewall_dismiss_learning', [$this, 'firewallDismissLearning']);
     }
 
     public function vulnerabilityScan(): void
@@ -91,6 +94,9 @@ class Ajax
             'waf_sqli_enabled' => isset($_POST['waf_sqli_enabled']) ? (int) wp_unslash($_POST['waf_sqli_enabled']) : 1,
             'waf_command_injection_enabled' => isset($_POST['waf_command_injection_enabled']) ? (int) wp_unslash($_POST['waf_command_injection_enabled']) : 1,
             'waf_whitelist_paths' => isset($_POST['waf_whitelist_paths']) ? (string) wp_unslash($_POST['waf_whitelist_paths']) : '',
+            'learning_mode_enabled' => isset($_POST['learning_mode_enabled']) ? (int) wp_unslash($_POST['learning_mode_enabled']) : 0,
+            'learning_suggestion_threshold' => isset($_POST['learning_suggestion_threshold']) ? (int) wp_unslash($_POST['learning_suggestion_threshold']) : 3,
+            'learning_suggestion_window_days' => isset($_POST['learning_suggestion_window_days']) ? (int) wp_unslash($_POST['learning_suggestion_window_days']) : 7,
             'trust_cloudflare' => isset($_POST['trust_cloudflare']) ? (int) wp_unslash($_POST['trust_cloudflare']) : 0,
             'trusted_proxies' => isset($_POST['trusted_proxies']) ? (string) wp_unslash($_POST['trusted_proxies']) : '',
             'max_attempts' => isset($_POST['max_attempts']) ? (int) wp_unslash($_POST['max_attempts']) : 5,
@@ -270,6 +276,70 @@ class Ajax
             'ip' => $ipAddress,
             'allowlisted' => !$alreadyAllowlisted,
             'settings' => $settings,
+        ]);
+    }
+
+    public function firewallGetLearning(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $settings = FirewallService::getSettings();
+        $enabled = !empty($settings['learning_mode_enabled']);
+        $suggestions = $enabled ? FirewallService::getLearningSuggestions(30) : [];
+
+        wp_send_json_success([
+            'enabled' => $enabled ? 1 : 0,
+            'suggestions' => $suggestions,
+        ]);
+    }
+
+    public function firewallApplyLearning(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $pattern = isset($_POST['pattern']) ? trim((string) wp_unslash($_POST['pattern'])) : '';
+        if ($pattern === '') {
+            wp_send_json_error(['message' => esc_html__('Invalid learning suggestion.', 'vulntitan')], 400);
+        }
+
+        $result = FirewallService::applyLearningSuggestion($pattern);
+        if (empty($result['success'])) {
+            wp_send_json_error(['message' => esc_html__('Invalid learning suggestion.', 'vulntitan')], 400);
+        }
+
+        wp_send_json_success([
+            'settings' => $result['settings'] ?? FirewallService::getSettings(),
+            'suggestions' => FirewallService::getLearningSuggestions(30),
+        ]);
+    }
+
+    public function firewallDismissLearning(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $pattern = isset($_POST['pattern']) ? trim((string) wp_unslash($_POST['pattern'])) : '';
+        if ($pattern === '') {
+            wp_send_json_error(['message' => esc_html__('Invalid learning suggestion.', 'vulntitan')], 400);
+        }
+
+        if (!FirewallService::dismissLearningSuggestion($pattern)) {
+            wp_send_json_error(['message' => esc_html__('Invalid learning suggestion.', 'vulntitan')], 400);
+        }
+
+        wp_send_json_success([
+            'suggestions' => FirewallService::getLearningSuggestions(30),
         ]);
     }
 

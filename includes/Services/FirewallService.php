@@ -7,6 +7,7 @@ class FirewallService
     protected const OPTION_SETTINGS = 'vulntitan_firewall_settings';
     protected const OPTION_MU_STATUS = 'vulntitan_firewall_mu_status';
     protected const OPTION_SCHEMA_VERSION = 'vulntitan_firewall_schema_version';
+    protected const OPTION_LEARNING_DISMISSED = 'vulntitan_firewall_learning_dismissed';
     protected const MU_LOADER_FILENAME = 'vulntitan-firewall.php';
     protected const DEFAULT_LOG_RETENTION_DAYS = 30;
     protected const SCHEMA_VERSION = 2;
@@ -40,6 +41,9 @@ class FirewallService
             'waf_sqli_enabled' => 1,
             'waf_command_injection_enabled' => 1,
             'waf_whitelist_paths' => [],
+            'learning_mode_enabled' => 0,
+            'learning_suggestion_threshold' => 3,
+            'learning_suggestion_window_days' => 7,
             'trust_cloudflare' => 0,
             'trusted_proxies' => [],
             'max_attempts' => 5,
@@ -727,6 +731,216 @@ class FirewallService
         return $row;
     }
 
+    public static function getLearningSuggestions(int $limit = 20): array
+    {
+        $settings = self::getSettings();
+        if (empty($settings['learning_mode_enabled'])) {
+            return [];
+        }
+
+        if (!self::ensureTable()) {
+            return [];
+        }
+
+        global $wpdb;
+
+        $safeLimit = max(1, min(50, $limit));
+        $minHits = max(2, min(20, (int)($settings['learning_suggestion_threshold'] ?? 3)));
+        $windowDays = max(1, min(30, (int)($settings['learning_suggestion_window_days'] ?? 7)));
+        $threshold = gmdate('Y-m-d H:i:s', time() - ($windowDays * DAY_IN_SECONDS));
+        $likePattern = '%"approval_status":"pending"%';
+        $queryLimit = max(200, min(2000, $safeLimit * 80));
+        $tableName = self::getTableName();
+
+        $rows = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT id, rule_group, rule_id, request_method, request_host, request_uri, request_path, details, created_at
+                 FROM {$tableName}
+                 WHERE event_type = 'request_blocked'
+                   AND rule_group IN ('waf_sqli', 'waf_command_injection', 'waf')
+                   AND details LIKE %s
+                   AND created_at >= %s
+                 ORDER BY id DESC
+                 LIMIT {$queryLimit}",
+                $likePattern,
+                $threshold
+            ),
+            ARRAY_A
+        );
+
+        if (!is_array($rows) || !$rows) {
+            return [];
+        }
+
+        $dismissed = self::getLearningDismissedPatterns();
+        $whitelist = $settings['waf_whitelist_paths'] ?? [];
+        if (!is_array($whitelist)) {
+            $whitelist = [];
+        }
+
+        $grouped = [];
+
+        foreach ($rows as $row) {
+            $details = self::decodeDetails((string)($row['details'] ?? ''));
+            if (($details['approval_status'] ?? '') !== 'pending') {
+                continue;
+            }
+
+            $row['details'] = $details;
+            $pattern = self::buildApprovalPattern($row);
+            if ($pattern === '') {
+                continue;
+            }
+
+            if (in_array($pattern, $whitelist, true) || in_array($pattern, $dismissed, true)) {
+                continue;
+            }
+
+            $key = strtolower($pattern);
+            if (!isset($grouped[$key])) {
+                $grouped[$key] = [
+                    'pattern' => $pattern,
+                    'count' => 0,
+                    'rule_group' => (string)($row['rule_group'] ?? ''),
+                    'rule_id' => (string)($row['rule_id'] ?? ''),
+                    'approval_action' => isset($details['approval_action']) ? self::sanitizeShortText((string) $details['approval_action'], 80) : '',
+                    'approval_rest_route' => isset($details['approval_rest_route']) ? self::sanitizeShortText((string) $details['approval_rest_route'], 160) : '',
+                    'request_path' => (string)($row['request_path'] ?? ''),
+                    'request_uri' => (string)($row['request_uri'] ?? ''),
+                    'last_seen' => (string)($row['created_at'] ?? ''),
+                ];
+            }
+
+            $grouped[$key]['count']++;
+
+            if ((string)($row['created_at'] ?? '') > (string)$grouped[$key]['last_seen']) {
+                $grouped[$key]['last_seen'] = (string)($row['created_at'] ?? '');
+            }
+        }
+
+        $filtered = array_filter($grouped, function ($item) use ($minHits) {
+            return (int)($item['count'] ?? 0) >= $minHits;
+        });
+
+        if (!$filtered) {
+            return [];
+        }
+
+        $sorted = array_values($filtered);
+        usort($sorted, function ($a, $b) {
+            $countDiff = (int)($b['count'] ?? 0) - (int)($a['count'] ?? 0);
+            if ($countDiff !== 0) {
+                return $countDiff;
+            }
+            return strcmp((string)($b['last_seen'] ?? ''), (string)($a['last_seen'] ?? ''));
+        });
+
+        $sorted = array_slice($sorted, 0, $safeLimit);
+
+        foreach ($sorted as &$item) {
+            $item['last_seen_local'] = self::toLocalDate((string)($item['last_seen'] ?? ''));
+        }
+        unset($item);
+
+        return $sorted;
+    }
+
+    public static function applyLearningSuggestion(string $pattern): array
+    {
+        $pattern = self::normalizeLearningPattern($pattern);
+        if ($pattern === '') {
+            return [
+                'success' => false,
+                'message' => 'invalid_pattern',
+            ];
+        }
+
+        $settings = self::getSettings();
+        $whitelist = $settings['waf_whitelist_paths'] ?? [];
+        if (!is_array($whitelist)) {
+            $whitelist = [];
+        }
+
+        if (!in_array($pattern, $whitelist, true)) {
+            $whitelist[] = $pattern;
+            $settings = self::saveSettings([
+                'waf_whitelist_paths' => $whitelist,
+            ]);
+        }
+
+        self::removeLearningDismissedPattern($pattern);
+
+        return [
+            'success' => true,
+            'settings' => $settings,
+        ];
+    }
+
+    public static function dismissLearningSuggestion(string $pattern): bool
+    {
+        $pattern = self::normalizeLearningPattern($pattern);
+        if ($pattern === '') {
+            return false;
+        }
+
+        $dismissed = self::getLearningDismissedPatterns();
+        if (!in_array($pattern, $dismissed, true)) {
+            $dismissed[] = $pattern;
+        }
+
+        self::storeLearningDismissedPatterns($dismissed);
+
+        return true;
+    }
+
+    protected static function normalizeLearningPattern(string $pattern): string
+    {
+        $pattern = trim($pattern);
+        if ($pattern === '') {
+            return '';
+        }
+
+        $normalized = self::sanitizeWhitelistPaths([$pattern]);
+        return $normalized[0] ?? '';
+    }
+
+    protected static function getLearningDismissedPatterns(): array
+    {
+        $stored = get_option(self::OPTION_LEARNING_DISMISSED, []);
+        if (!is_array($stored)) {
+            $stored = [];
+        }
+
+        return self::sanitizeWhitelistPaths($stored);
+    }
+
+    protected static function storeLearningDismissedPatterns(array $patterns): void
+    {
+        $patterns = self::sanitizeWhitelistPaths($patterns);
+        if (count($patterns) > 200) {
+            $patterns = array_slice($patterns, -200);
+        }
+
+        update_option(self::OPTION_LEARNING_DISMISSED, $patterns, false);
+    }
+
+    protected static function removeLearningDismissedPattern(string $pattern): void
+    {
+        $pattern = self::normalizeLearningPattern($pattern);
+        if ($pattern === '') {
+            return;
+        }
+
+        $dismissed = self::getLearningDismissedPatterns();
+        $filtered = array_values(array_filter($dismissed, function ($item) use ($pattern) {
+            return $item !== $pattern;
+        }));
+
+        if ($filtered !== $dismissed) {
+            self::storeLearningDismissedPatterns($filtered);
+        }
+    }
+
     protected static function buildApprovalPattern(array $row): string
     {
         $details = is_array($row['details'] ?? null) ? $row['details'] : [];
@@ -948,7 +1162,7 @@ class FirewallService
         ];
     }
 
-    protected static function getTrustedProxyIps(array $settings = null): array
+    protected static function getTrustedProxyIps(?array $settings = null): array
     {
         $trusted = [];
         if ($settings === null) {
@@ -1300,6 +1514,9 @@ class FirewallService
             'waf_sqli_enabled' => !empty($settings['waf_sqli_enabled']) ? 1 : 0,
             'waf_command_injection_enabled' => !empty($settings['waf_command_injection_enabled']) ? 1 : 0,
             'waf_whitelist_paths' => $wafWhitelistPaths,
+            'learning_mode_enabled' => !empty($settings['learning_mode_enabled']) ? 1 : 0,
+            'learning_suggestion_threshold' => max(2, min(20, (int)($settings['learning_suggestion_threshold'] ?? $defaults['learning_suggestion_threshold']))),
+            'learning_suggestion_window_days' => max(1, min(30, (int)($settings['learning_suggestion_window_days'] ?? $defaults['learning_suggestion_window_days']))),
             'trust_cloudflare' => !empty($settings['trust_cloudflare']) ? 1 : 0,
             'trusted_proxies' => $trustedProxies,
             'max_attempts' => max(2, min(20, (int)($settings['max_attempts'] ?? $defaults['max_attempts']))),

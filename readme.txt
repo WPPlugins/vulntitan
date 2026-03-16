@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.9
+Stable tag: 2.1.10
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,11 @@ Examples:
 If you use Cloudflare, enable "Trust Cloudflare" in **VulnTitan > Firewall > Access Shield > Proxy & CDN**. For other reverse proxies or load balancers, add their IP addresses to "Trusted Proxy IPs". If your site is not behind a proxy or CDN, leave these settings disabled to avoid spoofed IP addresses in logs and lockouts.
 
 == Changelog ==
+
+= v2.1.10 - 16 Mar, 2026 =
+* Added Learning Mode suggestions for WAF whitelisting, with configurable thresholds and review-only approvals.
+* Added a Learning Suggestions panel and actions to approve or dismiss suggested patterns.
+* Fixed a PHP 8.4 deprecation warning by making trusted proxy settings nullable explicitly.
 
 = v2.1.9 - 16 Mar, 2026 =
 * Added Proxy/CDN configuration in Firewall settings, including Trust Cloudflare and trusted proxy IPs.
