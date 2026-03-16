@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.10
+Stable tag: 2.1.12
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -167,6 +167,28 @@ Examples:
 If you use Cloudflare, enable "Trust Cloudflare" in **VulnTitan > Firewall > Access Shield > Proxy & CDN**. For other reverse proxies or load balancers, add their IP addresses to "Trusted Proxy IPs". If your site is not behind a proxy or CDN, leave these settings disabled to avoid spoofed IP addresses in logs and lockouts.
 
 == Changelog ==
+
+= v2.1.12 - 16 Mar, 2026 =
+* Added vulnerability detail fields: fixed version, affected versions, CVSS score/vector, published date, and exploit status.
+* Added risk score (severity + exposure) badges in vulnerability findings.
+* Added risk decisions (“Accept risk” / “Ignore”) with expiry and audit log entries.
+* Persisted risk decisions in a dedicated table and return decisions in scan results.
+* Added robust formatting for affected version ranges, including Wordfence-style range objects.
+* Mapped API fields (patched_versions, published, etc.) to UI-friendly names.
+* Added inline update/deactivate actions that run without leaving the scan view.
+* Added post-update rescan to refresh vulnerability cards in place.
+* Refreshed update transients before building scan items so update actions appear consistently.
+
+= v2.1.11 - 16 Mar, 2026 =
+* Normalized slug handling for single-file plugins and edge cases to improve scan accuracy.
+* Continued scans when individual items fail instead of aborting the entire run.
+* Added timeout/backoff handling with clear 429/503 messaging for vulnerability data requests.
+* Added short server-side cache per (type, slug, version) and surfaced “data age” in the overview.
+* Added filters and sorting for severity, component type, active status, and fix availability.
+* Added direct actions for “Update now”, “Deactivate”, and “Open plugin page”.
+* Added “Last scan at”, “Errors count”, and “Data age” to the scan overview.
+* Improved scan flow with “Retry failed”, “Stop scan”, and smart auto-scroll.
+* Styled scan output filter dropdowns to match the dashboard theme and remove white backgrounds.
 
 = v2.1.10 - 16 Mar, 2026 =
 * Added Learning Mode suggestions for WAF whitelisting, with configurable thresholds and review-only approvals.

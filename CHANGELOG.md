@@ -5,6 +5,34 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.12] - 2026-03-16
+### Added
+- Added vulnerability detail fields: fixed version, affected versions, CVSS score/vector, published date, and exploit status.
+- Added risk score (severity + exposure) badges in vulnerability findings.
+- Added risk decisions (“Accept risk” / “Ignore”) with expiry and audit log entries.
+- Persisted risk decisions with a dedicated table and returned decisions with scan results.
+- Added robust formatting for affected version ranges, including Wordfence-style range objects.
+- Added inline update/deactivate actions that run without leaving the scan view.
+- Added post-update rescan for updated components to refresh vulnerability cards in place.
+
+### Changed
+- Mapped API fields (patched_versions, published, etc.) to UI-friendly names for vulnerability reporting.
+- Refresh update transients before building scan items so update actions are available.
+
+## [2.1.11] - 2026-03-16
+### Added
+- Added filters and sorting for severity, component type, active status, and fix availability in scan results.
+- Added direct actions for “Update now”, “Deactivate”, and “Open plugin page”.
+- Added “Last scan at”, “Errors count”, and “Data age” to the scan overview.
+- Added “Retry failed”, “Stop scan”, and smart auto-scroll for scan flows.
+- Added short server-side caching per (type, slug, version) and surfaced “data age” in the UI.
+
+### Changed
+- Normalized slug handling for single-file plugins and edge cases to improve scan accuracy.
+- Continued scans when individual items fail instead of aborting the entire run.
+- Added timeout/backoff handling with clear 429/503 messaging for vulnerability data requests.
+- Styled scan output filter dropdowns to match the dashboard theme and remove white backgrounds.
+
 ## [2.1.10] - 2026-03-16
 ### Added
 - Added Learning Mode suggestions for WAF whitelisting with configurable thresholds and review-only approvals.

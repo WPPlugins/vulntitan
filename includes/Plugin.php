@@ -9,6 +9,7 @@ use VulnTitan\Services\CommentSpamService;
 use VulnTitan\Services\FirewallService;
 use VulnTitan\Services\LoginAccessService;
 use VulnTitan\Services\LoginSecurityService;
+use VulnTitan\Services\VulnerabilityRiskService;
 use VulnTitan\Services\WeeklySummaryEmailService;
 
 class Plugin {
@@ -45,6 +46,7 @@ class Plugin {
         self::schedule_firewall_log_cleanup();
         self::schedule_weekly_summary_email();
         FirewallService::createTable();
+        VulnerabilityRiskService::createTables();
         FirewallService::installMuLoader();
     }
 
@@ -135,6 +137,7 @@ class Plugin {
     {
         FirewallService::ensureTable();
         FirewallService::installMuLoader();
+        VulnerabilityRiskService::ensureTables();
     }
 
     protected function register_cli_commands(): void

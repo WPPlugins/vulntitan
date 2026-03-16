@@ -8,12 +8,17 @@ use VulnTitan\Services\VulnerabilityScanner;
 use VulnTitan\Services\FileIntegrityScanner;
 use VulnTitan\Services\BaselineBuilder;
 use VulnTitan\Services\FirewallService;
+use VulnTitan\Services\VulnerabilityRiskService;
 
 class Ajax
 {
     public function register(): void
     {
         add_action('wp_ajax_vulntitan_vulnerability_scan_item', [$this, 'vulnerabilityScan']);
+        add_action('wp_ajax_vulntitan_vulnerability_rescan_item', [$this, 'vulnerabilityRescan']);
+        add_action('wp_ajax_vulntitan_vuln_risk_update', [$this, 'vulnRiskUpdate']);
+        add_action('wp_ajax_vulntitan_vuln_risk_clear', [$this, 'vulnRiskClear']);
+        add_action('wp_ajax_vulntitan_vuln_risk_audit', [$this, 'vulnRiskAudit']);
         add_action('wp_ajax_vulntitan_malware_scan_init', [$this, 'malwareScanInit']);
         add_action('wp_ajax_vulntitan_malware_scan_file', [$this, 'malwareScanFile']);
         add_action('wp_ajax_vulntitan_malware_scan_batch', [$this, 'malwareScanBatch']);
@@ -36,6 +41,262 @@ class Ajax
     public function vulnerabilityScan(): void
     {
         (new VulnerabilityScanner())->runScan();
+    }
+
+    public function vulnerabilityRescan(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $type = isset($_POST['type']) ? sanitize_key((string) wp_unslash($_POST['type'])) : '';
+        $pluginFile = isset($_POST['plugin_file']) ? sanitize_text_field((string) wp_unslash($_POST['plugin_file'])) : '';
+        $themeSlug = isset($_POST['theme_slug']) ? sanitize_text_field((string) wp_unslash($_POST['theme_slug'])) : '';
+        $slug = isset($_POST['slug']) ? sanitize_text_field((string) wp_unslash($_POST['slug'])) : '';
+
+        if (!in_array($type, ['plugin', 'theme', 'core'], true)) {
+            wp_send_json_error(['message' => esc_html__('Invalid scan item.', 'vulntitan')], 400);
+        }
+
+        if ($type === 'plugin' && $pluginFile === '') {
+            wp_send_json_error(['message' => esc_html__('Invalid scan item.', 'vulntitan')], 400);
+        }
+
+        if ($type === 'theme' && $themeSlug === '') {
+            wp_send_json_error(['message' => esc_html__('Invalid scan item.', 'vulntitan')], 400);
+        }
+
+        if (function_exists('wp_update_plugins')) {
+            wp_update_plugins();
+        }
+        if (function_exists('wp_update_themes')) {
+            wp_update_themes();
+        }
+        if (function_exists('wp_version_check')) {
+            wp_version_check();
+        }
+
+        $item = $this->buildScanItem($type, $pluginFile, $themeSlug, $slug);
+        if (!$item) {
+            wp_send_json_error(['message' => esc_html__('Invalid scan item.', 'vulntitan')], 400);
+        }
+
+        $result = (new VulnerabilityScanner())->scanItem($item);
+        if (!($result['success'] ?? false)) {
+            wp_send_json_error(['message' => $result['message'] ?? esc_html__('Unknown error occurred.', 'vulntitan')]);
+        }
+
+        wp_send_json_success([
+            'item' => $item,
+            'vulnerabilities' => $result['vulnerabilities'] ?? [],
+            'meta' => $result['meta'] ?? [],
+        ]);
+    }
+
+    protected function buildScanItem(string $type, string $pluginFile, string $themeSlug, string $slug): ?array
+    {
+        if ($type === 'plugin') {
+            require_once ABSPATH . 'wp-admin/includes/plugin.php';
+            $plugins = get_plugins();
+            if (!isset($plugins[$pluginFile])) {
+                return null;
+            }
+
+            $pluginData = $plugins[$pluginFile];
+            $slugValue = $this->normalizePluginSlug($pluginFile, $pluginData);
+            $isActive = is_plugin_active($pluginFile);
+            $pluginUpdates = get_site_transient('update_plugins');
+            $pluginUpdateResponse = is_object($pluginUpdates) && isset($pluginUpdates->response) && is_array($pluginUpdates->response)
+                ? $pluginUpdates->response
+                : [];
+            $updateInfo = $pluginUpdateResponse[$pluginFile] ?? null;
+            $hasFix = is_object($updateInfo) && !empty($updateInfo->new_version);
+            $updateUrl = $hasFix
+                ? wp_nonce_url(
+                    self_admin_url('update.php?action=upgrade-plugin&plugin=' . rawurlencode($pluginFile)),
+                    'upgrade-plugin_' . $pluginFile
+                )
+                : '';
+            $deactivateUrl = $isActive
+                ? wp_nonce_url(
+                    self_admin_url('plugins.php?action=deactivate&plugin=' . rawurlencode($pluginFile)),
+                    'deactivate-plugin_' . $pluginFile
+                )
+                : '';
+            $openUrl = self_admin_url('plugins.php?plugin_status=all&s=' . rawurlencode((string) ($pluginData['Name'] ?? '')));
+
+            return [
+                'type' => 'plugin',
+                'slug' => $slugValue,
+                'plugin_file' => $pluginFile,
+                'version' => $pluginData['Version'] ?? '',
+                'label' => 'Plugin: ' . ($pluginData['Name'] ?? $pluginFile),
+                'active' => $isActive,
+                'has_fix' => $hasFix,
+                'actions' => [
+                    'update' => $updateUrl,
+                    'deactivate' => $deactivateUrl,
+                    'open' => $openUrl,
+                ],
+            ];
+        }
+
+        if ($type === 'theme') {
+            $theme = wp_get_theme($themeSlug);
+            if (!$theme || !$theme->exists()) {
+                return null;
+            }
+
+            $version = $theme->get('Version');
+            $name = $theme->get('Name');
+            $themeUpdates = get_site_transient('update_themes');
+            $themeUpdateResponse = is_object($themeUpdates) && isset($themeUpdates->response) && is_array($themeUpdates->response)
+                ? $themeUpdates->response
+                : [];
+            $themeUpdate = $themeUpdateResponse[$themeSlug] ?? null;
+            $hasFix = is_array($themeUpdate) && !empty($themeUpdate['new_version']);
+            $updateUrl = $hasFix
+                ? wp_nonce_url(
+                    self_admin_url('update.php?action=upgrade-theme&theme=' . rawurlencode($themeSlug)),
+                    'upgrade-theme_' . $themeSlug
+                )
+                : '';
+            $openUrl = self_admin_url('themes.php?search=' . rawurlencode((string) $name));
+
+            return [
+                'type' => 'theme',
+                'slug' => $themeSlug,
+                'theme_slug' => $themeSlug,
+                'version' => $version,
+                'label' => 'Theme: ' . $name,
+                'active' => (string) wp_get_theme()->get_stylesheet() === $themeSlug,
+                'has_fix' => $hasFix,
+                'actions' => [
+                    'update' => $updateUrl,
+                    'open' => $openUrl,
+                ],
+            ];
+        }
+
+        $coreUpdates = get_site_transient('update_core');
+        $coreHasFix = false;
+        if (is_object($coreUpdates) && !empty($coreUpdates->updates) && is_array($coreUpdates->updates)) {
+            foreach ($coreUpdates->updates as $update) {
+                if (is_object($update) && ($update->response ?? '') === 'upgrade') {
+                    $coreHasFix = true;
+                    break;
+                }
+            }
+        }
+
+        return [
+            'type' => 'core',
+            'slug' => $slug !== '' ? $slug : 'wordpress',
+            'version' => get_bloginfo('version'),
+            'label' => 'WordPress Core',
+            'active' => true,
+            'has_fix' => $coreHasFix,
+            'actions' => [
+                'update' => $coreHasFix ? self_admin_url('update-core.php') : '',
+            ],
+        ];
+    }
+
+    protected function normalizePluginSlug(string $pluginFile, array $pluginData): string
+    {
+        $slug = dirname($pluginFile);
+
+        if ($slug === '.' || $slug === '') {
+            $textDomain = trim((string) ($pluginData['TextDomain'] ?? ''));
+            if ($textDomain !== '') {
+                $slug = $textDomain;
+            } else {
+                $slug = basename($pluginFile, '.php');
+            }
+        }
+
+        return $slug;
+    }
+
+    public function vulnRiskUpdate(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $item = isset($_POST['item']) ? (array) wp_unslash($_POST['item']) : [];
+        $vuln = isset($_POST['vulnerability']) ? (array) wp_unslash($_POST['vulnerability']) : [];
+        $decision = isset($_POST['decision']) ? sanitize_key((string) wp_unslash($_POST['decision'])) : '';
+        $expiresIn = isset($_POST['expires_in']) ? (int) wp_unslash($_POST['expires_in']) : 0;
+        $note = isset($_POST['note']) ? sanitize_text_field((string) wp_unslash($_POST['note'])) : '';
+        $itemType = sanitize_key($item['type'] ?? '');
+        $itemVersion = sanitize_text_field($item['version'] ?? '');
+
+        if (!in_array($decision, ['accept', 'ignore'], true) || $expiresIn <= 0 || $itemType === '' || $itemVersion === '') {
+            wp_send_json_error(['message' => esc_html__('Invalid risk decision request.', 'vulntitan')], 400);
+        }
+
+        $result = VulnerabilityRiskService::setDecision($item, $vuln, $decision, $expiresIn, $note);
+
+        if (!$result) {
+            wp_send_json_error(['message' => esc_html__('Unable to save risk decision.', 'vulntitan')], 500);
+        }
+
+        wp_send_json_success([
+            'decision' => $result,
+        ]);
+    }
+
+    public function vulnRiskClear(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        // phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $item = isset($_POST['item']) ? (array) wp_unslash($_POST['item']) : [];
+        $vuln = isset($_POST['vulnerability']) ? (array) wp_unslash($_POST['vulnerability']) : [];
+        $note = isset($_POST['note']) ? sanitize_text_field((string) wp_unslash($_POST['note'])) : '';
+        $itemType = sanitize_key($item['type'] ?? '');
+        $itemVersion = sanitize_text_field($item['version'] ?? '');
+
+        if ($itemType === '' || $itemVersion === '') {
+            wp_send_json_error(['message' => esc_html__('Invalid risk decision request.', 'vulntitan')], 400);
+        }
+
+        if (!VulnerabilityRiskService::clearDecision($item, $vuln, $note)) {
+            wp_send_json_error(['message' => esc_html__('Unable to clear risk decision.', 'vulntitan')], 500);
+        }
+
+        wp_send_json_success(['cleared' => true]);
+    }
+
+    public function vulnRiskAudit(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $uid = isset($_POST['risk_uid']) ? sanitize_text_field((string) wp_unslash($_POST['risk_uid'])) : '';
+
+        if ($uid === '') {
+            wp_send_json_error(['message' => esc_html__('Invalid audit request.', 'vulntitan')], 400);
+        }
+
+        $audit = VulnerabilityRiskService::getAudit($uid, 30);
+
+        wp_send_json_success([
+            'audit' => $audit,
+        ]);
     }
 
     public function firewallGetData(): void

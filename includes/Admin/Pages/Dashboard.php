@@ -125,6 +125,14 @@ class Dashboard extends TemplateParts
                                     <div id="vulntitan-scan-progress-bar"></div>
                                     <span id="vulntitan-scan-progress-text">0%</span>
                                 </div>
+                                <div class="vulntitan-scan-progress-actions">
+                                    <button type="button" class="vulntitan-scan-control-btn" id="vulntitan-stop-vulnerability-scan" disabled>
+                                        <?php esc_html_e('Stop scan', 'vulntitan'); ?>
+                                    </button>
+                                    <button type="button" class="vulntitan-scan-control-btn" id="vulntitan-retry-vulnerability-failed" disabled>
+                                        <?php esc_html_e('Retry failed', 'vulntitan'); ?>
+                                    </button>
+                                </div>
                                 <div id="vulntitan-scan-progress-note" class="vulntitan-scan-progress-note" aria-live="polite"></div>
                             </div>
 

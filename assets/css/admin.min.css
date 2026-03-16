@@ -1687,6 +1687,26 @@
     white-space: nowrap;
 }
 
+.vulntitan-vuln-overview-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.vulntitan-vuln-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(12, 18, 27, 0.7);
+    color: #d7e2f1;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
 .vulntitan-vuln-stat-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1735,6 +1755,84 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+}
+
+.vulntitan-vuln-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(10, 16, 24, 0.7);
+}
+
+.vulntitan-vuln-toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.vulntitan-vuln-toolbar-label {
+    color: #cbd5f5;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.vulntitan-vuln-filter {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    color: #c7d2fe;
+}
+
+.vulntitan-vuln-filter span {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+.vulntitan-vuln-select {
+    appearance: none;
+    min-height: 34px;
+    padding: 6px 34px 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #2a384a !important;
+    background-color: #0b1118 !important;
+    background-image: linear-gradient(180deg, rgba(36, 51, 70, 0.35), rgba(12, 18, 26, 0.2)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 7.5l4.5 5 4.5-5' fill='none' stroke='%23a6b9cf' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: auto, 14px 14px;
+    color: #e2e8f0 !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color-scheme: dark;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.vulntitan-vuln-select:hover,
+.vulntitan-vuln-select:active {
+    background-color: #0f1722 !important;
+}
+
+.vulntitan-vuln-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+    background-color: #101722 !important;
+}
+
+.vulntitan-vuln-select option {
+    background-color: #0b1118;
+    color: #e2e8f0;
 }
 
 .vulntitan-vuln-severity-chip {
@@ -1810,6 +1908,13 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
+}
+
+.vulntitan-vuln-finding-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
 }
 
 .vulntitan-vuln-component-title,
@@ -1914,10 +2019,94 @@
     color: #cbd5e1;
 }
 
+.vulntitan-vuln-risk-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(8, 12, 18, 0.8);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.vulntitan-vuln-risk-pill.is-critical {
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fecaca;
+}
+
+.vulntitan-vuln-risk-pill.is-high {
+    border-color: rgba(249, 115, 22, 0.32);
+    color: #fdba74;
+}
+
+.vulntitan-vuln-risk-pill.is-medium {
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #fde68a;
+}
+
+.vulntitan-vuln-risk-pill.is-low {
+    border-color: rgba(51, 209, 160, 0.24);
+    color: #a7f3d0;
+}
+
 .vulntitan-vuln-detail-status {
     color: #fecaca;
     font-size: 13px;
     font-weight: 700;
+}
+
+.vulntitan-vuln-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.vulntitan-vuln-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(10, 16, 24, 0.9);
+    color: #dbeafe;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.vulntitan-vuln-action:hover,
+.vulntitan-vuln-action:focus {
+    border-color: rgba(96, 165, 250, 0.5);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+    transform: translateY(-1px);
+}
+
+.vulntitan-vuln-action.is-primary {
+    border-color: rgba(34, 197, 94, 0.4);
+    background: rgba(16, 185, 129, 0.15);
+    color: #bbf7d0;
+}
+
+.vulntitan-vuln-action.is-danger {
+    border-color: rgba(239, 68, 68, 0.4);
+    background: rgba(239, 68, 68, 0.12);
+    color: #fecaca;
+}
+
+.vulntitan-vuln-action.is-ghost {
+    border-color: rgba(148, 163, 184, 0.2);
+    background: rgba(15, 23, 42, 0.35);
+    color: #bfdbfe;
 }
 
 .vulntitan-vuln-notice {
@@ -1960,6 +2149,47 @@
     background: rgba(8, 12, 18, 0.82);
 }
 
+.vulntitan-vuln-finding-card.is-ignored {
+    opacity: 0.65;
+}
+
+.vulntitan-vuln-risk-status {
+    color: #93c5fd;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.vulntitan-vuln-finding-data {
+    display: grid;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(7, 12, 19, 0.65);
+}
+
+.vulntitan-vuln-finding-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    color: #bfdbfe;
+    font-size: 12px;
+}
+
+.vulntitan-vuln-finding-row span {
+    color: #94a3b8;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 10px;
+}
+
+.vulntitan-vuln-finding-row strong {
+    color: #e2e8f0;
+    font-weight: 700;
+}
+
 .vulntitan-vuln-finding-copy {
     color: #dbeafe;
     font-size: 13px;
@@ -1970,6 +2200,44 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+}
+
+.vulntitan-vuln-risk-expiry {
+    display: grid;
+    gap: 6px;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.vulntitan-vuln-risk-expiry span {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    font-size: 10px;
+}
+
+.vulntitan-vuln-risk-audit {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(7, 12, 19, 0.6);
+    color: #cbd5e1;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.vulntitan-vuln-risk-audit-list {
+    margin: 0;
+    padding-left: 16px;
+}
+
+.vulntitan-vuln-risk-audit-list li {
+    margin-bottom: 6px;
+}
+
+.vulntitan-vuln-risk-audit-empty,
+.vulntitan-vuln-risk-audit-loading {
+    color: #94a3b8;
 }
 
 .vulntitan-vuln-link {
@@ -2057,6 +2325,43 @@
 #vulntitan-scan-progress-bar-container {
     height: auto;
     overflow: visible;
+}
+
+.vulntitan-scan-progress-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.vulntitan-scan-control-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(10, 16, 24, 0.8);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+}
+
+.vulntitan-scan-control-btn:hover:not(:disabled),
+.vulntitan-scan-control-btn:focus:not(:disabled) {
+    border-color: rgba(96, 165, 250, 0.5);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+    transform: translateY(-1px);
+}
+
+.vulntitan-scan-control-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 .vulntitan-scan-progress-note {

@@ -62,6 +62,8 @@ class Admin
             $this->assetVersion("assets/css/admin{$cssSuffix}.css")
         );
 
+        wp_enqueue_script('updates');
+
         wp_register_script(
             'vulntitan-core', 
             VULNTITAN_PLUGIN_URL . "/assets/js/core.js", 
@@ -203,16 +205,77 @@ class Admin
         $scanItems = [];
 
         require_once ABSPATH . 'wp-admin/includes/plugin.php';
+        if (function_exists('wp_update_plugins')) {
+            wp_update_plugins();
+        }
+        if (function_exists('wp_update_themes')) {
+            wp_update_themes();
+        }
+        if (function_exists('wp_version_check')) {
+            wp_version_check();
+        }
         $plugins = get_plugins();
+        $pluginUpdates = get_site_transient('update_plugins');
+        $pluginUpdateResponse = is_object($pluginUpdates) && isset($pluginUpdates->response) && is_array($pluginUpdates->response)
+            ? $pluginUpdates->response
+            : [];
+
+        $normalizePluginSlug = static function (string $pluginFile, array $pluginData): string {
+            $slug = dirname($pluginFile);
+
+            if ($slug === '.' || $slug === '') {
+                $textDomain = trim((string) ($pluginData['TextDomain'] ?? ''));
+                if ($textDomain !== '') {
+                    $slug = $textDomain;
+                } else {
+                    $slug = basename($pluginFile, '.php');
+                }
+            }
+
+            return $slug;
+        };
 
         foreach ($plugins as $pluginFile => $pluginData) {
+            $slug = $normalizePluginSlug($pluginFile, $pluginData);
+            $isActive = is_plugin_active($pluginFile);
+            $updateInfo = $pluginUpdateResponse[$pluginFile] ?? null;
+            $hasFix = is_object($updateInfo) && !empty($updateInfo->new_version);
+            $updateUrl = $hasFix
+                ? wp_nonce_url(
+                    self_admin_url('update.php?action=upgrade-plugin&plugin=' . rawurlencode($pluginFile)),
+                    'upgrade-plugin_' . $pluginFile
+                )
+                : '';
+            $deactivateUrl = $isActive
+                ? wp_nonce_url(
+                    self_admin_url('plugins.php?action=deactivate&plugin=' . rawurlencode($pluginFile)),
+                    'deactivate-plugin_' . $pluginFile
+                )
+                : '';
+            $openUrl = self_admin_url('plugins.php?plugin_status=all&s=' . rawurlencode((string) ($pluginData['Name'] ?? '')));
+
             $scanItems[] = [
                 'type'    => 'plugin',
-                'slug'    => dirname($pluginFile),
+                'slug'    => $slug,
+                'plugin_file' => $pluginFile,
                 'version' => $pluginData['Version'],
                 'label'   => 'Plugin: ' . $pluginData['Name'],
+                'active'  => $isActive,
+                'has_fix' => $hasFix,
+                'actions' => [
+                    'update' => $updateUrl,
+                    'deactivate' => $deactivateUrl,
+                    'open' => $openUrl,
+                ],
             ];
         }
+
+        $themeUpdates = get_site_transient('update_themes');
+        $themeUpdateResponse = is_object($themeUpdates) && isset($themeUpdates->response) && is_array($themeUpdates->response)
+            ? $themeUpdates->response
+            : [];
+        $activeTheme = wp_get_theme();
+        $activeThemeSlug = $activeTheme instanceof \WP_Theme ? $activeTheme->get_stylesheet() : '';
 
         $themes = wp_get_themes();
         foreach ($themes as $slug => $theme) {
@@ -223,12 +286,40 @@ class Admin
                 continue;
             }
 
+            $themeUpdate = $themeUpdateResponse[$slug] ?? null;
+            $hasFix = is_array($themeUpdate) && !empty($themeUpdate['new_version']);
+            $updateUrl = $hasFix
+                ? wp_nonce_url(
+                    self_admin_url('update.php?action=upgrade-theme&theme=' . rawurlencode($slug)),
+                    'upgrade-theme_' . $slug
+                )
+                : '';
+            $openUrl = self_admin_url('themes.php?search=' . rawurlencode($name));
+
             $scanItems[] = [
                 'type'    => 'theme',
                 'slug'    => $slug, // or $theme->get_stylesheet()
+                'theme_slug' => $slug,
                 'version' => $version,
                 'label'   => 'Theme: ' . $name,
+                'active'  => $slug === $activeThemeSlug,
+                'has_fix' => $hasFix,
+                'actions' => [
+                    'update' => $updateUrl,
+                    'open' => $openUrl,
+                ],
             ];
+        }
+
+        $coreUpdates = get_site_transient('update_core');
+        $coreHasFix = false;
+        if (is_object($coreUpdates) && !empty($coreUpdates->updates) && is_array($coreUpdates->updates)) {
+            foreach ($coreUpdates->updates as $update) {
+                if (is_object($update) && ($update->response ?? '') === 'upgrade') {
+                    $coreHasFix = true;
+                    break;
+                }
+            }
         }
 
         $scanItems[] = [
@@ -236,6 +327,11 @@ class Admin
             'slug'    => 'wordpress',
             'version' => get_bloginfo('version'),
             'label'   => 'WordPress Core',
+            'active'  => true,
+            'has_fix' => $coreHasFix,
+            'actions' => [
+                'update' => $coreHasFix ? self_admin_url('update-core.php') : '',
+            ],
         ];
 
         wp_localize_script('vulntitan-core', 'VulnTitan', [
@@ -278,6 +374,64 @@ class Admin
                 'vuln_scanned_targets' => esc_html__('Scanned Targets', 'vulntitan'),
                 'vuln_vulnerable_targets' => esc_html__('Vulnerable Targets', 'vulntitan'),
                 'vuln_total_findings' => esc_html__('Total Findings', 'vulntitan'),
+                'vuln_errors' => esc_html__('Errors', 'vulntitan'),
+                'vuln_last_scan' => esc_html__('Last scan', 'vulntitan'),
+                'vuln_data_age' => esc_html__('Data age', 'vulntitan'),
+                'vuln_data_age_live' => esc_html__('live', 'vulntitan'),
+                'vuln_filters_title' => esc_html__('Filters', 'vulntitan'),
+                'vuln_filter_severity' => esc_html__('Severity', 'vulntitan'),
+                'vuln_filter_type' => esc_html__('Component', 'vulntitan'),
+                'vuln_filter_status' => esc_html__('Status', 'vulntitan'),
+                'vuln_filter_fix' => esc_html__('Has fix', 'vulntitan'),
+                'vuln_filter_all' => esc_html__('All', 'vulntitan'),
+                'vuln_filter_active' => esc_html__('Active', 'vulntitan'),
+                'vuln_filter_inactive' => esc_html__('Inactive', 'vulntitan'),
+                'vuln_filter_has_fix' => esc_html__('Yes', 'vulntitan'),
+                'vuln_filter_no_fix' => esc_html__('No', 'vulntitan'),
+                'vuln_sort_label' => esc_html__('Sort', 'vulntitan'),
+                'vuln_sort_severity' => esc_html__('Severity (high to low)', 'vulntitan'),
+                'vuln_sort_name' => esc_html__('Name (A-Z)', 'vulntitan'),
+                'vuln_sort_findings' => esc_html__('Findings (high to low)', 'vulntitan'),
+                'vuln_action_update' => esc_html__('Update now', 'vulntitan'),
+                'vuln_action_deactivate' => esc_html__('Deactivate', 'vulntitan'),
+                'vuln_action_open' => esc_html__('Open plugin page', 'vulntitan'),
+                'vuln_action_accept_risk' => esc_html__('Accept risk', 'vulntitan'),
+                'vuln_action_ignore' => esc_html__('Ignore', 'vulntitan'),
+                'vuln_action_clear_decision' => esc_html__('Clear decision', 'vulntitan'),
+                'vuln_risk_expires' => esc_html__('Expires', 'vulntitan'),
+                'vuln_risk_score' => esc_html__('Risk score', 'vulntitan'),
+                'vuln_risk_status_accepted' => esc_html__('Risk accepted', 'vulntitan'),
+                'vuln_risk_status_ignored' => esc_html__('Ignored', 'vulntitan'),
+                'vuln_risk_audit' => esc_html__('Audit log', 'vulntitan'),
+                'vuln_risk_audit_empty' => esc_html__('No risk decisions logged yet.', 'vulntitan'),
+                'vuln_risk_note_prompt' => esc_html__('Add a short note for the audit log (optional):', 'vulntitan'),
+                'vuln_fixed_version' => esc_html__('Fixed version', 'vulntitan'),
+                'vuln_affected_versions' => esc_html__('Affected versions', 'vulntitan'),
+                'vuln_cvss_score' => esc_html__('CVSS score', 'vulntitan'),
+                'vuln_cvss_vector' => esc_html__('CVSS vector', 'vulntitan'),
+                'vuln_published_at' => esc_html__('Published', 'vulntitan'),
+                'vuln_exploit_status' => esc_html__('Exploit status', 'vulntitan'),
+                'vuln_exploit_known' => esc_html__('Known exploit', 'vulntitan'),
+                'vuln_exploit_unknown' => esc_html__('Unknown', 'vulntitan'),
+                'vuln_exploit_none' => esc_html__('No exploit', 'vulntitan'),
+                'vuln_expires_in' => esc_html__('Expires in', 'vulntitan'),
+                'vuln_expires_7' => esc_html__('7 days', 'vulntitan'),
+                'vuln_expires_30' => esc_html__('30 days', 'vulntitan'),
+                'vuln_expires_90' => esc_html__('90 days', 'vulntitan'),
+                'vuln_expires_365' => esc_html__('1 year', 'vulntitan'),
+                'loading' => esc_html__('Loading...', 'vulntitan'),
+                'vuln_update_label' => esc_html__('Update', 'vulntitan'),
+                'vuln_deactivate_label' => esc_html__('Deactivate', 'vulntitan'),
+                'vuln_update_started' => esc_html__('Starting update...', 'vulntitan'),
+                'vuln_update_success' => esc_html__('Update completed.', 'vulntitan'),
+                'vuln_update_failed' => esc_html__('Update failed.', 'vulntitan'),
+                'vuln_deactivate_started' => esc_html__('Deactivating plugin...', 'vulntitan'),
+                'vuln_deactivate_success' => esc_html__('Plugin deactivated.', 'vulntitan'),
+                'vuln_deactivate_failed' => esc_html__('Deactivate failed.', 'vulntitan'),
+                'vuln_core_update_notice' => esc_html__('Open the Updates page to apply the WordPress core update.', 'vulntitan'),
+                'vuln_action_stop' => esc_html__('Stop scan', 'vulntitan'),
+                'vuln_action_retry_failed' => esc_html__('Retry failed', 'vulntitan'),
+                'vuln_scan_stopped' => esc_html__('Scan stopped by user.', 'vulntitan'),
                 'vuln_components_title' => esc_html__('Vulnerable Components', 'vulntitan'),
                 'vuln_components_subtitle' => esc_html__('Components with one or more known issues discovered during this scan.', 'vulntitan'),
                 'vuln_components_empty' => esc_html__('No vulnerable components detected so far.', 'vulntitan'),
@@ -298,6 +452,8 @@ class Admin
                 'vuln_severity_medium' => esc_html__('Medium', 'vulntitan'),
                 'vuln_severity_low' => esc_html__('Low', 'vulntitan'),
                 'vuln_severity_unknown' => esc_html__('Unknown', 'vulntitan'),
+                'data_age_prefix' => esc_html__('Data age', 'vulntitan'),
+                'data_age_just_now' => esc_html__('just now', 'vulntitan'),
                 'malware_overview_title' => esc_html__('Malware Overview', 'vulntitan'),
                 'malware_total_files' => esc_html__('Total Files', 'vulntitan'),
                 'malware_processed_files' => esc_html__('Processed', 'vulntitan'),

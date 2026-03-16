@@ -17,6 +17,11 @@ namespace VulnTitan\Api;
  */
 class Client {
 
+    protected const CACHE_TTL = 12 * HOUR_IN_SECONDS;
+    protected const DEFAULT_TIMEOUT = 15;
+    protected const MAX_RETRIES = 2;
+    protected const RETRY_STATUS_CODES = [429, 502, 503, 504];
+
     protected string $endpoint = 'https://vulntitan.com/api/vulnerabilities';
 
     public function checkPlugin(string $slug, string $version): array
@@ -62,53 +67,174 @@ class Client {
      */
     protected function fetch(string $url): array
     {
-        $response = wp_remote_get($url, [
-            'headers' => [
-                'User-Agent' => 'VulnTitanScanner/1.0; ' . home_url(),
-            ],
-        ]);
+        $cacheKey = $this->getCacheKey($url);
+        $cachedResult = $this->getCachedResult($cacheKey);
+        if ($cachedResult !== null) {
+            return $cachedResult;
+        }
 
-        if (is_wp_error($response)) {
-            return [
-                'success' => false,
-                'message' => sprintf(
+        $attempts = self::MAX_RETRIES + 1;
+        $attempt = 0;
+        $lastMessage = '';
+
+        for ($attempt = 1; $attempt <= $attempts; $attempt++) {
+            $response = wp_remote_get($url, [
+                'headers' => [
+                    'User-Agent' => 'VulnTitanScanner/1.0; ' . home_url(),
+                ],
+                'timeout' => self::DEFAULT_TIMEOUT,
+            ]);
+
+            if (is_wp_error($response)) {
+                $lastMessage = sprintf(
                     // Translators: %s is the error message returned by the WordPress HTTP API.
                     esc_html__('Request failed: %s', 'vulntitan'),
                     $response->get_error_message()
-                ), 
-                'vulnerabilities' => [],
-            ];
-        }        
+                );
 
-        $status = wp_remote_retrieve_response_code($response);
-        $body = wp_remote_retrieve_body($response);
+                if ($this->shouldRetry(null, true, $attempt, $attempts)) {
+                    $this->applyRetryDelay($attempt);
+                    continue;
+                }
 
-        if ($status !== 200) {
+                break;
+            }
+
+            $status = wp_remote_retrieve_response_code($response);
+            $body = wp_remote_retrieve_body($response);
+
+            if ($status !== 200) {
+                $lastMessage = $this->buildStatusMessage($status);
+
+                if ($this->shouldRetry($status, false, $attempt, $attempts)) {
+                    $this->applyRetryDelay($attempt);
+                    continue;
+                }
+
+                break;
+            }
+
+            $data = json_decode($body, true);
+
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+                $lastMessage = esc_html__('Invalid JSON response or missing data key.', 'vulntitan');
+
+                if ($this->shouldRetry(null, false, $attempt, $attempts)) {
+                    $this->applyRetryDelay($attempt);
+                    continue;
+                }
+
+                break;
+            }
+
+            $vulnerabilities = is_array($data['data'] ?? null) ? array_values($data['data']) : [];
+            $this->storeCache($cacheKey, $vulnerabilities);
+
             return [
-                'success' => false,
-                'message' => sprintf(
-                    // Translators: %d is the HTTP status code returned by the API (e.g., 403, 500).
-                    esc_html__('API returned HTTP status %d.', 'vulntitan'), 
-                    $status
-                ), 
-                'vulnerabilities' => [],
-            ];
-        }        
-
-        $data = json_decode($body, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE || !isset($data)) {
-            return [
-                'success' => false,
-                'message' => esc_html__('Invalid JSON response or missing data key.', 'vulntitan'),
-                'vulnerabilities' => [],
+                'success' => true,
+                'message' => empty($vulnerabilities)
+                    ? esc_html__('No vulnerabilities found.', 'vulntitan')
+                    : esc_html__('Vulnerabilities found.', 'vulntitan'),
+                'vulnerabilities' => $vulnerabilities,
+                'meta' => [
+                    'cached' => false,
+                    'cache_age' => 0,
+                ],
             ];
         }
 
         return [
-            'success' => true,
-            'message' => empty($data['data']) ? esc_html__('No vulnerabilities found.', 'vulntitan') : esc_html__('Vulnerabilities found.', 'vulntitan'),
-            'vulnerabilities' => $data['data'] ?? [],
+            'success' => false,
+            'message' => $lastMessage !== '' ? $lastMessage : esc_html__('Unknown error occurred.', 'vulntitan'),
+            'vulnerabilities' => [],
+            'meta' => [
+                'cached' => false,
+                'cache_age' => 0,
+            ],
         ];
+    }
+
+    protected function getCacheKey(string $url): string
+    {
+        return 'vulntitan_vuln_' . md5($url);
+    }
+
+    protected function getCachedResult(string $cacheKey): ?array
+    {
+        $cached = get_transient($cacheKey);
+        if (!is_array($cached) || !isset($cached['cached_at'])) {
+            return null;
+        }
+
+        $vulnerabilities = is_array($cached['vulnerabilities'] ?? null) ? $cached['vulnerabilities'] : [];
+        $cacheAge = max(0, time() - (int) $cached['cached_at']);
+
+        return [
+            'success' => true,
+            'message' => empty($vulnerabilities)
+                ? esc_html__('No vulnerabilities found.', 'vulntitan')
+                : esc_html__('Vulnerabilities found.', 'vulntitan'),
+            'vulnerabilities' => $vulnerabilities,
+            'meta' => [
+                'cached' => true,
+                'cache_age' => $cacheAge,
+            ],
+        ];
+    }
+
+    protected function storeCache(string $cacheKey, array $vulnerabilities): void
+    {
+        set_transient(
+            $cacheKey,
+            [
+                'cached_at' => time(),
+                'vulnerabilities' => $vulnerabilities,
+            ],
+            self::CACHE_TTL
+        );
+    }
+
+    protected function buildStatusMessage(int $status): string
+    {
+        if ($status === 429) {
+            return esc_html__('Rate limit reached. Please retry in a few minutes.', 'vulntitan');
+        }
+
+        if (in_array($status, [502, 503, 504], true)) {
+            return sprintf(
+                // Translators: %d is the HTTP status code returned by the API (e.g., 502, 503, 504).
+                esc_html__('VulnTitan API is temporarily unavailable (HTTP %d). Please retry.', 'vulntitan'),
+                $status
+            );
+        }
+
+        return sprintf(
+            // Translators: %d is the HTTP status code returned by the API (e.g., 403, 500).
+            esc_html__('API returned HTTP status %d.', 'vulntitan'),
+            $status
+        );
+    }
+
+    protected function shouldRetry(?int $status, bool $isError, int $attempt, int $attempts): bool
+    {
+        if ($attempt >= $attempts) {
+            return false;
+        }
+
+        if ($isError) {
+            return true;
+        }
+
+        if ($status === null) {
+            return true;
+        }
+
+        return in_array($status, self::RETRY_STATUS_CODES, true);
+    }
+
+    protected function applyRetryDelay(int $attempt): void
+    {
+        $delayMs = min(2000, 300 * $attempt);
+        usleep($delayMs * 1000);
     }
 }
