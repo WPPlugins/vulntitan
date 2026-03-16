@@ -2579,6 +2579,11 @@
     gap: 12px;
 }
 
+.vulntitan-firewall-section--warning {
+    border-color: rgba(255, 178, 90, 0.5);
+    background: rgba(30, 20, 10, 0.75);
+}
+
 .vulntitan-firewall-section + .vulntitan-firewall-section {
     margin-top: 14px;
 }

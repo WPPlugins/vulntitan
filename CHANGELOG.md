@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.9] - 2026-03-16
+### Added
+- Added Proxy/CDN configuration in Firewall settings, including Trust Cloudflare and trusted proxy IPs.
+- Added in-dashboard warnings when proxy headers are detected but trust is not configured.
+
+### Changed
+- Updated client IP detection to trust forwarded headers only for configured proxies.
+
+### Fixed
+- Restricted malware, integrity, and vulnerability scan actions to administrators only.
+- Hardened integrity scan file handling to prevent unsafe path traversal.
+
 ## [2.1.8] - 2026-03-16
 ### Fixed
 - Restored PHP 7.4 compatibility by replacing PHP 8-only syntax in login security, CAPTCHA, integrity, and vulnerability scan flows.

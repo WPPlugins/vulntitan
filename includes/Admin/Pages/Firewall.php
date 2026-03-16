@@ -2,6 +2,8 @@
 
 namespace VulnTitan\Admin\Pages;
 
+use VulnTitan\Services\FirewallService;
+
 class Firewall extends TemplateParts
 {
     public static function render()
@@ -134,6 +136,31 @@ class Firewall extends TemplateParts
                                                     <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Control the live firewall runtime and hide the default WordPress login endpoints behind a custom entry path.', 'vulntitan'); ?></div>
                                                 </div>
 
+                                                <?php
+                                                $proxyStatus = FirewallService::getProxyStatus();
+                                                $showProxyAlert = !empty($proxyStatus['has_forwarded_headers']) && empty($proxyStatus['trust_forwarded']);
+                                                $showProxyDisabledNotice = empty($proxyStatus['has_forwarded_headers'])
+                                                    && (!empty($proxyStatus['trust_cloudflare']) || !empty($proxyStatus['trusted_proxy_count']));
+                                                $proxyAlertStyle = $showProxyAlert ? '' : 'style="display:none;"';
+                                                $proxyDisabledStyle = $showProxyDisabledNotice ? '' : 'style="display:none;"';
+                                                ?>
+
+                                                <div id="vulntitan-firewall-proxy-alert" class="vulntitan-firewall-section vulntitan-firewall-section--warning" <?php echo $proxyAlertStyle; ?>>
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Proxy/CDN Detected', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Forwarded headers are present. To record real visitor IPs and enforce lockouts correctly, enable Trust Cloudflare or add your proxy IPs below.', 'vulntitan'); ?></div>
+                                                    <?php if (!empty($proxyStatus['remote_addr'])) : ?>
+                                                        <small class="vulntitan-firewall-field-help">
+                                                            <?php esc_html_e('Current proxy address:', 'vulntitan'); ?>
+                                                            <code><?php echo esc_html($proxyStatus['remote_addr']); ?></code>
+                                                        </small>
+                                                    <?php endif; ?>
+                                                </div>
+
+                                                <div id="vulntitan-firewall-proxy-missing" class="vulntitan-firewall-section vulntitan-firewall-section--warning" <?php echo $proxyDisabledStyle; ?>>
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Proxy/CDN Not Detected', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('No proxy headers were detected. If you are not behind a reverse proxy or CDN, disable trusted proxy settings to avoid spoofed IPs.', 'vulntitan'); ?></div>
+                                                </div>
+
                                                 <div class="vulntitan-firewall-section">
                                                     <div class="vulntitan-firewall-section-title"><?php esc_html_e('Core Protection', 'vulntitan'); ?></div>
                                                     <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Master switches for the firewall runtime and login shield.', 'vulntitan'); ?></div>
@@ -162,6 +189,23 @@ class Firewall extends TemplateParts
                                                             <?php esc_html_e('Active login URL:', 'vulntitan'); ?>
                                                             <code id="vulntitan-firewall-custom-login-url" class="vulntitan-firewall-runtime-path"><?php esc_html_e('Disabled', 'vulntitan'); ?></code>
                                                         </small>
+                                                    </label>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Proxy & CDN', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('If your site is behind a reverse proxy or CDN, configure trusted proxy IPs so VulnTitan can log real visitor IPs and apply lockouts correctly.', 'vulntitan'); ?></div>
+
+                                                    <label class="vulntitan-firewall-toggle">
+                                                        <input type="checkbox" id="vulntitan-firewall-trust-cloudflare" class="vulntitan-firewall-checkbox">
+                                                        <span><?php esc_html_e('Trust Cloudflare (use CF-Connecting-IP)', 'vulntitan'); ?></span>
+                                                    </label>
+
+                                                    <label class="vulntitan-firewall-field">
+                                                        <span class="vulntitan-firewall-field-label"><?php esc_html_e('Trusted Proxy IPs', 'vulntitan'); ?></span>
+                                                        <textarea id="vulntitan-firewall-trusted-proxies" class="vulntitan-firewall-textarea" rows="4" placeholder="203.0.113.10"></textarea>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Add one IP per line or comma-separated. Only these proxies will be trusted for X-Forwarded-For / X-Real-IP headers.', 'vulntitan'); ?></small>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('If you use Cloudflare, enable the toggle above (no manual IP list needed).', 'vulntitan'); ?></small>
                                                     </label>
                                                 </div>
                                             </section>

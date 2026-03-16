@@ -40,6 +40,10 @@ jQuery(document).ready(function ($) {
     const $firewallWafSqliEnabled = $('#vulntitan-firewall-waf-sqli-enabled');
     const $firewallWafCommandEnabled = $('#vulntitan-firewall-waf-command-enabled');
     const $firewallWafWhitelistPaths = $('#vulntitan-firewall-waf-whitelist-paths');
+    const $firewallTrustCloudflare = $('#vulntitan-firewall-trust-cloudflare');
+    const $firewallTrustedProxies = $('#vulntitan-firewall-trusted-proxies');
+    const $firewallProxyAlert = $('#vulntitan-firewall-proxy-alert');
+    const $firewallProxyMissing = $('#vulntitan-firewall-proxy-missing');
     const $firewallMaxAttempts = $('#vulntitan-firewall-max-attempts');
     const $firewallLockoutMinutes = $('#vulntitan-firewall-lockout-minutes');
     const $firewallCommentShieldEnabled = $('#vulntitan-firewall-comment-shield-enabled');
@@ -73,7 +77,8 @@ jQuery(document).ready(function ($) {
         visibleLogLimit: LOG_PAGE_SIZE,
         lastUpdatedAt: null,
         lastRefreshFailed: false,
-        refreshTimerId: null
+        refreshTimerId: null,
+        proxyStatus: {}
     };
     let latestMuLoaderStatus = null;
     let feedbackTimer = null;
@@ -446,6 +451,20 @@ jQuery(document).ready(function ($) {
         $firewallXmlrpcRateLimitWindowMinutes.prop('disabled', state.hardBusy || !isXmlrpcRateLimit);
     }
 
+    function updateProxyWarnings() {
+        const hasForwarded = !!(state.proxyStatus && state.proxyStatus.has_forwarded_headers);
+        const hasTrustedConfig = $firewallTrustCloudflare.is(':checked')
+            || String($firewallTrustedProxies.val() || '').trim() !== '';
+
+        if ($firewallProxyAlert.length) {
+            $firewallProxyAlert.toggle(hasForwarded && !hasTrustedConfig);
+        }
+
+        if ($firewallProxyMissing.length) {
+            $firewallProxyMissing.toggle(!hasForwarded && hasTrustedConfig);
+        }
+    }
+
     function applySettings(settings) {
         const data = settings || {};
 
@@ -474,6 +493,10 @@ jQuery(document).ready(function ($) {
         $firewallWafWhitelistPaths.val(
             Array.isArray(data.waf_whitelist_paths) ? data.waf_whitelist_paths.join('\n') : ''
         );
+        $firewallTrustCloudflare.prop('checked', !!Number(data.trust_cloudflare || 0));
+        $firewallTrustedProxies.val(
+            Array.isArray(data.trusted_proxies) ? data.trusted_proxies.join('\n') : ''
+        );
         $firewallMaxAttempts.val(Number(data.max_attempts || 5));
         $firewallLockoutMinutes.val(Number(data.lockout_minutes || 15));
         $firewallCommentShieldEnabled.prop('checked', !!Number(data.comment_shield_enabled || 0));
@@ -489,6 +512,7 @@ jQuery(document).ready(function ($) {
         $firewallWeeklySummaryEmailEnabled.prop('checked', !!Number(data.weekly_summary_email_enabled || 0));
         $firewallWeeklySummaryEmailRecipient.val(String(data.weekly_summary_email_recipient || ''));
         refreshIdentityControlState();
+        updateProxyWarnings();
     }
 
     function matchesFeedFilter(row) {
@@ -798,6 +822,7 @@ jQuery(document).ready(function ($) {
         latestMuLoaderStatus = data.mu_loader || latestMuLoaderStatus;
         state.allLogs = Array.isArray(data.logs) ? data.logs : [];
         state.approvals = Array.isArray(data.approvals) ? data.approvals : [];
+        state.proxyStatus = data.proxy_status || state.proxyStatus || {};
         state.lastUpdatedAt = new Date();
         state.lastRefreshFailed = false;
 
@@ -810,6 +835,7 @@ jQuery(document).ready(function ($) {
         renderFeed();
         renderApprovals();
         updateFeedChrome();
+        updateProxyWarnings();
     }
 
     function setBusyState(isBusy) {
@@ -835,6 +861,8 @@ jQuery(document).ready(function ($) {
         $firewallWafSqliEnabled.prop('disabled', !!isBusy);
         $firewallWafCommandEnabled.prop('disabled', !!isBusy);
         $firewallWafWhitelistPaths.prop('disabled', !!isBusy);
+        $firewallTrustCloudflare.prop('disabled', !!isBusy);
+        $firewallTrustedProxies.prop('disabled', !!isBusy);
         $firewallMaxAttempts.prop('disabled', !!isBusy);
         $firewallLockoutMinutes.prop('disabled', !!isBusy);
         $firewallCommentShieldEnabled.prop('disabled', !!isBusy);
@@ -1022,6 +1050,8 @@ jQuery(document).ready(function ($) {
             waf_sqli_enabled: $firewallWafSqliEnabled.is(':checked') ? 1 : 0,
             waf_command_injection_enabled: $firewallWafCommandEnabled.is(':checked') ? 1 : 0,
             waf_whitelist_paths: String($firewallWafWhitelistPaths.val() || ''),
+            trust_cloudflare: $firewallTrustCloudflare.is(':checked') ? 1 : 0,
+            trusted_proxies: String($firewallTrustedProxies.val() || ''),
             max_attempts: Number($firewallMaxAttempts.val() || 5),
             lockout_minutes: Number($firewallLockoutMinutes.val() || 15),
             comment_shield_enabled: $firewallCommentShieldEnabled.is(':checked') ? 1 : 0,
@@ -1352,6 +1382,14 @@ jQuery(document).ready(function ($) {
 
     $firewallXmlrpcPolicy.off('change').on('change', function () {
         refreshIdentityControlState();
+    });
+
+    $firewallTrustCloudflare.off('change').on('change', function () {
+        updateProxyWarnings();
+    });
+
+    $firewallTrustedProxies.off('input').on('input', function () {
+        updateProxyWarnings();
     });
 
     $firewallTabs.off('keydown').on('keydown', function (event) {

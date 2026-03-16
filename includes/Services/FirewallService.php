@@ -40,6 +40,8 @@ class FirewallService
             'waf_sqli_enabled' => 1,
             'waf_command_injection_enabled' => 1,
             'waf_whitelist_paths' => [],
+            'trust_cloudflare' => 0,
+            'trusted_proxies' => [],
             'max_attempts' => 5,
             'lockout_minutes' => 15,
             'comment_shield_enabled' => 0,
@@ -880,24 +882,32 @@ class FirewallService
     {
         $candidates = [];
         $server = $_SERVER;
+        $remoteAddr = isset($server['REMOTE_ADDR']) ? trim((string) $server['REMOTE_ADDR']) : '';
+        $settings = self::getSettings();
+        $trustedProxies = self::getTrustedProxyIps($settings);
+        $trustCloudflare = !empty($settings['trust_cloudflare']);
+        $trustForwarded = self::isTrustedProxy($remoteAddr, $trustedProxies)
+            || ($trustCloudflare && self::isCloudflareIp($remoteAddr));
 
-        if (!empty($server['HTTP_CF_CONNECTING_IP'])) {
-            $candidates[] = (string) $server['HTTP_CF_CONNECTING_IP'];
-        }
+        if ($trustForwarded) {
+            if (!empty($server['HTTP_CF_CONNECTING_IP'])) {
+                $candidates[] = (string) $server['HTTP_CF_CONNECTING_IP'];
+            }
 
-        if (!empty($server['HTTP_X_FORWARDED_FOR'])) {
-            $forwarded = explode(',', (string) $server['HTTP_X_FORWARDED_FOR']);
-            foreach ($forwarded as $item) {
-                $candidates[] = trim($item);
+            if (!empty($server['HTTP_X_FORWARDED_FOR'])) {
+                $forwarded = explode(',', (string) $server['HTTP_X_FORWARDED_FOR']);
+                foreach ($forwarded as $item) {
+                    $candidates[] = trim($item);
+                }
+            }
+
+            if (!empty($server['HTTP_X_REAL_IP'])) {
+                $candidates[] = (string) $server['HTTP_X_REAL_IP'];
             }
         }
 
-        if (!empty($server['HTTP_X_REAL_IP'])) {
-            $candidates[] = (string) $server['HTTP_X_REAL_IP'];
-        }
-
-        if (!empty($server['REMOTE_ADDR'])) {
-            $candidates[] = (string) $server['REMOTE_ADDR'];
+        if ($remoteAddr !== '') {
+            $candidates[] = $remoteAddr;
         }
 
         foreach ($candidates as $candidate) {
@@ -912,6 +922,211 @@ class FirewallService
         }
 
         return '';
+    }
+
+    public static function getProxyStatus(): array
+    {
+        $server = $_SERVER;
+        $remoteAddr = isset($server['REMOTE_ADDR']) ? trim((string) $server['REMOTE_ADDR']) : '';
+        $hasForwardedHeaders = !empty($server['HTTP_CF_CONNECTING_IP'])
+            || !empty($server['HTTP_X_FORWARDED_FOR'])
+            || !empty($server['HTTP_X_REAL_IP']);
+        $settings = self::getSettings();
+        $trustedProxies = self::getTrustedProxyIps($settings);
+        $trustCloudflare = !empty($settings['trust_cloudflare']);
+        $isCloudflare = self::isCloudflareIp($remoteAddr);
+        $trustForwarded = self::isTrustedProxy($remoteAddr, $trustedProxies)
+            || ($trustCloudflare && $isCloudflare);
+
+        return [
+            'has_forwarded_headers' => $hasForwardedHeaders,
+            'remote_addr' => $remoteAddr,
+            'trust_forwarded' => $trustForwarded,
+            'trust_cloudflare' => $trustCloudflare ? 1 : 0,
+            'is_cloudflare' => $isCloudflare ? 1 : 0,
+            'trusted_proxy_count' => count($trustedProxies),
+        ];
+    }
+
+    protected static function getTrustedProxyIps(array $settings = null): array
+    {
+        $trusted = [];
+        if ($settings === null) {
+            $settings = self::getSettings();
+        }
+
+        if (defined('VULNTITAN_TRUSTED_PROXIES')) {
+            $raw = VULNTITAN_TRUSTED_PROXIES;
+            if (is_array($raw)) {
+                $trusted = $raw;
+            } elseif (is_string($raw)) {
+                $trusted = array_map('trim', explode(',', $raw));
+            }
+        }
+
+        if (function_exists('apply_filters')) {
+            $filtered = apply_filters('vulntitan_trusted_proxies', []);
+            if (is_array($filtered)) {
+                $trusted = array_merge($trusted, $filtered);
+            }
+        }
+
+        if (!empty($settings['trusted_proxies'])) {
+            if (is_array($settings['trusted_proxies'])) {
+                $trusted = array_merge($trusted, $settings['trusted_proxies']);
+            } else {
+                $trusted = array_merge($trusted, preg_split('/[\r\n,]+/', (string) $settings['trusted_proxies']) ?: []);
+            }
+        }
+
+        $trusted = array_filter(array_map('trim', $trusted), static function ($ip) {
+            return $ip !== '';
+        });
+
+        return array_values(array_unique($trusted));
+    }
+
+    protected static function isTrustedProxy(string $remoteAddr, array $trustedProxies): bool
+    {
+        if ($remoteAddr === '' || !filter_var($remoteAddr, FILTER_VALIDATE_IP)) {
+            return false;
+        }
+
+        if (in_array($remoteAddr, $trustedProxies, true)) {
+            return true;
+        }
+
+        return self::isPrivateIp($remoteAddr);
+    }
+
+    protected static function isCloudflareIp(string $ip): bool
+    {
+        $ip = self::sanitizeIp($ip);
+        if ($ip === '') {
+            return false;
+        }
+
+        foreach (self::getCloudflareCidrs() as $cidr) {
+            if (self::ipInCidr($ip, $cidr)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    protected static function getCloudflareCidrs(): array
+    {
+        $cidrs = [
+            '173.245.48.0/20',
+            '103.21.244.0/22',
+            '103.22.200.0/22',
+            '103.31.4.0/22',
+            '141.101.64.0/18',
+            '108.162.192.0/18',
+            '190.93.240.0/20',
+            '188.114.96.0/20',
+            '197.234.240.0/22',
+            '198.41.128.0/17',
+            '162.158.0.0/15',
+            '104.16.0.0/13',
+            '104.24.0.0/14',
+            '172.64.0.0/13',
+            '131.0.72.0/22',
+            '2400:cb00::/32',
+            '2606:4700::/32',
+            '2803:f800::/32',
+            '2405:b500::/32',
+            '2405:8100::/32',
+            '2a06:98c0::/29',
+            '2c0f:f248::/32',
+        ];
+
+        if (function_exists('apply_filters')) {
+            $filtered = apply_filters('vulntitan_cloudflare_cidrs', []);
+            if (is_array($filtered) && $filtered) {
+                $cidrs = array_merge($cidrs, $filtered);
+            }
+        }
+
+        return $cidrs;
+    }
+
+    protected static function isPrivateIp(string $ip): bool
+    {
+        if (!filter_var($ip, FILTER_VALIDATE_IP)) {
+            return false;
+        }
+
+        return !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+    }
+
+    protected static function ipInCidr(string $ip, string $cidr): bool
+    {
+        if ($cidr === '') {
+            return false;
+        }
+
+        if (strpos($cidr, '/') === false) {
+            return $ip === $cidr;
+        }
+
+        [$subnet, $mask] = explode('/', $cidr, 2);
+        $mask = (int) $mask;
+
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)
+            && filter_var($subnet, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)
+        ) {
+            if ($mask < 0 || $mask > 32) {
+                return false;
+            }
+
+            $ipLong = ip2long($ip);
+            $subnetLong = ip2long($subnet);
+            if ($ipLong === false || $subnetLong === false) {
+                return false;
+            }
+
+            if ($mask === 0) {
+                return true;
+            }
+
+            $maskLong = -1 << (32 - $mask);
+            return (($ipLong & $maskLong) === ($subnetLong & $maskLong));
+        }
+
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)
+            && filter_var($subnet, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)
+        ) {
+            if ($mask < 0 || $mask > 128) {
+                return false;
+            }
+
+            $ipBin = inet_pton($ip);
+            $subnetBin = inet_pton($subnet);
+            if ($ipBin === false || $subnetBin === false) {
+                return false;
+            }
+
+            $bytes = intdiv($mask, 8);
+            $bits = $mask % 8;
+
+            if ($bytes > 0 && substr($ipBin, 0, $bytes) !== substr($subnetBin, 0, $bytes)) {
+                return false;
+            }
+
+            if ($bits === 0) {
+                return true;
+            }
+
+            $ipByte = ord($ipBin[$bytes]);
+            $subnetByte = ord($subnetBin[$bytes]);
+            $maskByte = (~(0xff >> $bits)) & 0xff;
+
+            return (($ipByte & $maskByte) === ($subnetByte & $maskByte));
+        }
+
+        return false;
     }
 
     public static function installMuLoader(): array
@@ -1055,6 +1270,7 @@ class FirewallService
             $defaults['two_factor_roles']
         );
         $lockoutAllowlist = self::sanitizeIpList($settings['lockout_allowlist_ips'] ?? $defaults['lockout_allowlist_ips']);
+        $trustedProxies = self::sanitizeIpList($settings['trusted_proxies'] ?? $defaults['trusted_proxies']);
         $weeklySummaryRecipient = sanitize_email((string) ($settings['weekly_summary_email_recipient'] ?? $defaults['weekly_summary_email_recipient']));
 
         if ($weeklySummaryRecipient === '') {
@@ -1084,6 +1300,8 @@ class FirewallService
             'waf_sqli_enabled' => !empty($settings['waf_sqli_enabled']) ? 1 : 0,
             'waf_command_injection_enabled' => !empty($settings['waf_command_injection_enabled']) ? 1 : 0,
             'waf_whitelist_paths' => $wafWhitelistPaths,
+            'trust_cloudflare' => !empty($settings['trust_cloudflare']) ? 1 : 0,
+            'trusted_proxies' => $trustedProxies,
             'max_attempts' => max(2, min(20, (int)($settings['max_attempts'] ?? $defaults['max_attempts']))),
             'lockout_minutes' => max(5, min(240, (int)($settings['lockout_minutes'] ?? $defaults['lockout_minutes']))),
             'comment_shield_enabled' => !empty($settings['comment_shield_enabled']) ? 1 : 0,

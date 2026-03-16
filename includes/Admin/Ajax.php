@@ -52,6 +52,7 @@ class Ajax
             'approvals' => FirewallService::getPendingApprovals(80),
             'login_access' => FirewallService::getLoginAccessData(),
             'mu_loader' => FirewallService::getMuLoaderStatus(),
+            'proxy_status' => FirewallService::getProxyStatus(),
         ]);
     }
 
@@ -90,6 +91,8 @@ class Ajax
             'waf_sqli_enabled' => isset($_POST['waf_sqli_enabled']) ? (int) wp_unslash($_POST['waf_sqli_enabled']) : 1,
             'waf_command_injection_enabled' => isset($_POST['waf_command_injection_enabled']) ? (int) wp_unslash($_POST['waf_command_injection_enabled']) : 1,
             'waf_whitelist_paths' => isset($_POST['waf_whitelist_paths']) ? (string) wp_unslash($_POST['waf_whitelist_paths']) : '',
+            'trust_cloudflare' => isset($_POST['trust_cloudflare']) ? (int) wp_unslash($_POST['trust_cloudflare']) : 0,
+            'trusted_proxies' => isset($_POST['trusted_proxies']) ? (string) wp_unslash($_POST['trusted_proxies']) : '',
             'max_attempts' => isset($_POST['max_attempts']) ? (int) wp_unslash($_POST['max_attempts']) : 5,
             'lockout_minutes' => isset($_POST['lockout_minutes']) ? (int) wp_unslash($_POST['lockout_minutes']) : 15,
             'comment_shield_enabled' => isset($_POST['comment_shield_enabled']) ? (int) wp_unslash($_POST['comment_shield_enabled']) : 0,
@@ -274,6 +277,10 @@ class Ajax
     {
         check_ajax_referer('vulntitan_ajax_scan', 'nonce');
 
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
         $scanner = new MalwareScanner(get_option('vulntitan_malware_scan_scope', 'all'));
 
         wp_send_json_success([
@@ -286,6 +293,10 @@ class Ajax
     public function malwareScanFile(): void
     {
         check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
 
         $file = realpath( sanitize_text_field( wp_unslash( $_POST['file_path'] ?? '' ) ) );
 
@@ -313,6 +324,10 @@ class Ajax
     public function malwareScanBatch(): void
     {
         check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
 
         $filePaths = $_POST['file_paths'] ?? [];
 
@@ -627,6 +642,10 @@ class Ajax
     {
         check_ajax_referer('vulntitan_ajax_scan', 'nonce');
 
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
         if (!BaselineBuilder::exists()) {
             if (!BaselineBuilder::save()) {
                 wp_send_json_error(['message' => esc_html__('Baseline generation failed.', 'vulntitan')]);
@@ -665,10 +684,26 @@ class Ajax
     {
         check_ajax_referer('vulntitan_ajax_scan', 'nonce');
 
-        $file = sanitize_text_field( wp_unslash( $_POST['file_path'] ?? '' ) );
-        $relative = ltrim(str_replace('\\', '/', str_replace(ABSPATH, '', $file)), '/');
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
 
-        if (!$relative || !file_exists(ABSPATH . $relative)) {
+        $file = sanitize_text_field(wp_unslash($_POST['file_path'] ?? ''));
+        if ($file === '') {
+            wp_send_json_error(['message' => esc_html__('File not found.', 'vulntitan')]);
+        }
+
+        if (strpos($file, ABSPATH) === 0) {
+            $relative = ltrim(str_replace(ABSPATH, '', $file), '/\\');
+        } else {
+            $relative = ltrim($file, '/\\');
+        }
+
+        $absolutePath = ABSPATH . $relative;
+        $realAbsolute = realpath($absolutePath);
+        $realBase = realpath(ABSPATH);
+
+        if (!$realAbsolute || !$realBase || strpos($realAbsolute, $realBase) !== 0 || !file_exists($realAbsolute)) {
             wp_send_json_error(['message' => esc_html__('File not found.', 'vulntitan')]);
         }
 
@@ -677,7 +712,8 @@ class Ajax
             $scanner->loadCoreHashes();
             $scanner->loadBaseline();
 
-            $result = $scanner->scanSingleFile($relative);
+            $relativePath = ltrim(str_replace($realBase, '', $realAbsolute), '/\\');
+            $result = $scanner->scanSingleFile($relativePath);
 
             wp_send_json_success([
                 'result' => $result,
@@ -694,6 +730,10 @@ class Ajax
     {
         check_ajax_referer('vulntitan_ajax_scan', 'nonce');
         $startedAt = microtime(true);
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
     
         $queueId = sanitize_text_field( wp_unslash( $_POST['queue_id'] ?? '' ) );
         $offset  = isset($_POST['offset']) ? max(0, (int) $_POST['offset']) : 0;

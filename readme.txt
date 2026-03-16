@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.8
+Stable tag: 2.1.9
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,7 +162,18 @@ Examples:
 - `wp vulntitan scan all --format=json`
 - `wp vulntitan scan vulnerability --fail-on-findings`
 
+= My site is behind a proxy or CDN. How do I configure IP detection? =
+
+If you use Cloudflare, enable "Trust Cloudflare" in **VulnTitan > Firewall > Access Shield > Proxy & CDN**. For other reverse proxies or load balancers, add their IP addresses to "Trusted Proxy IPs". If your site is not behind a proxy or CDN, leave these settings disabled to avoid spoofed IP addresses in logs and lockouts.
+
 == Changelog ==
+
+= v2.1.9 - 16 Mar, 2026 =
+* Added Proxy/CDN configuration in Firewall settings, including Trust Cloudflare and trusted proxy IPs.
+* Added in-dashboard warnings when proxy headers are detected but trust is not configured.
+* Updated IP detection to trust forwarded headers only for configured proxies.
+* Restricted malware, integrity, and vulnerability scan actions to administrators only.
+* Hardened integrity scan file handling to prevent unsafe path traversal.
 
 = v2.1.8 - 16 Mar, 2026 =
 * Fixed PHP 7.4 compatibility by replacing PHP 8-only syntax in scanner, CAPTCHA, and login-security flows.
