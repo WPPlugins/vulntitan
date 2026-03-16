@@ -318,13 +318,18 @@ class CaptchaService
     {
         $settings = FirewallService::getSettings();
 
-        return match ($context) {
-            self::CONTEXT_LOGIN => !empty($settings['captcha_login_enabled']),
-            self::CONTEXT_REGISTER => !empty($settings['captcha_register_enabled']),
-            self::CONTEXT_LOSTPASSWORD => !empty($settings['captcha_lostpassword_enabled']),
-            self::CONTEXT_COMMENT => !empty($settings['captcha_comment_enabled']),
-            default => false,
-        };
+        switch ($context) {
+            case self::CONTEXT_LOGIN:
+                return !empty($settings['captcha_login_enabled']);
+            case self::CONTEXT_REGISTER:
+                return !empty($settings['captcha_register_enabled']);
+            case self::CONTEXT_LOSTPASSWORD:
+                return !empty($settings['captcha_lostpassword_enabled']);
+            case self::CONTEXT_COMMENT:
+                return !empty($settings['captcha_comment_enabled']);
+            default:
+                return false;
+        }
     }
 
     protected static function isProviderConfigured(): bool

@@ -95,11 +95,13 @@ class FileIntegrityScanner
             $actualHash = sha1_file($absolutePath);
         }
 
-        $status = match (true) {
-            !$expectedHash => 'unexpected',
-            $actualHash !== $expectedHash => 'modified',
-            default => 'ok'
-        };
+        if (!$expectedHash) {
+            $status = 'unexpected';
+        } elseif ($actualHash !== $expectedHash) {
+            $status = 'modified';
+        } else {
+            $status = 'ok';
+        }
 
         return [
             'file_path'     => $normalizedPath,
@@ -300,9 +302,9 @@ class FileIntegrityScanner
             $relativePath = $this->normalizePath($filePath);
 
             if (
-                str_starts_with($relativePath, 'wp-content/uploads/') ||
-                str_starts_with($relativePath, 'wp-content/cache/') ||
-                str_starts_with($relativePath, 'wp-content/backups/')
+                $this->startsWith($relativePath, 'wp-content/uploads/') ||
+                $this->startsWith($relativePath, 'wp-content/cache/') ||
+                $this->startsWith($relativePath, 'wp-content/backups/')
             ) continue;
 
             if (preg_match('/\.(log|tmp|bak|zip|gz|tar|rar|7z)$/i', $filePath)) continue;
@@ -316,6 +318,15 @@ class FileIntegrityScanner
     protected function normalizePath(string $path): string
     {
         return ltrim(str_replace(['\\', '//'], '/', str_replace(realpath(ABSPATH), '', realpath($path) ?: $path)), '/');
+    }
+
+    protected function startsWith(string $haystack, string $needle): bool
+    {
+        if ($needle === '') {
+            return true;
+        }
+
+        return strncmp($haystack, $needle, strlen($needle)) === 0;
     }
 
     protected function shouldSkipByExtension(string $path): bool

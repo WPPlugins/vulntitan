@@ -5,6 +5,10 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.8] - 2026-03-16
+### Fixed
+- Restored PHP 7.4 compatibility by replacing PHP 8-only syntax in login security, CAPTCHA, integrity, and vulnerability scan flows.
+
 ## [2.1.6] - 2026-03-15
 ### Added
 - Added scan progress status notes that highlight the current component or file during Malware, Vulnerability, and Integrity scans.

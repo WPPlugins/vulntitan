@@ -1385,16 +1385,22 @@ class LoginSecurityService
     {
         $state = isset($_GET[self::PROFILE_SETUP_QUERY_ARG]) ? sanitize_key((string) wp_unslash($_GET[self::PROFILE_SETUP_QUERY_ARG])) : '';
 
-        return match ($state) {
-            'missing_code' => [
-                'message' => __('Enter the current 6-digit code from your authenticator app to finish Step 3.', 'vulntitan'),
-            ],
-            'invalid_code' => [
-                'message' => __('The authenticator code did not match. Scan the QR code again if needed, then enter the current 6-digit code here.', 'vulntitan'),
-            ],
-            default => [
-                'message' => '',
-            ],
-        };
+        $message = '';
+
+        switch ($state) {
+            case 'missing_code':
+                $message = __('Enter the current 6-digit code from your authenticator app to finish Step 3.', 'vulntitan');
+                break;
+            case 'invalid_code':
+                $message = __('The authenticator code did not match. Scan the QR code again if needed, then enter the current 6-digit code here.', 'vulntitan');
+                break;
+            default:
+                $message = '';
+                break;
+        }
+
+        return [
+            'message' => $message,
+        ];
     }
 }

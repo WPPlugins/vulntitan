@@ -431,11 +431,11 @@ class Ajax
         $index = $lineNumber - 1;
         $originalLine = (string) $lines[$index];
         $lineEnding = '';
-        if (str_ends_with($originalLine, "\r\n")) {
+        if (substr($originalLine, -2) === "\r\n") {
             $lineEnding = "\r\n";
-        } elseif (str_ends_with($originalLine, "\n")) {
+        } elseif (substr($originalLine, -1) === "\n") {
             $lineEnding = "\n";
-        } elseif (str_ends_with($originalLine, "\r")) {
+        } elseif (substr($originalLine, -1) === "\r") {
             $lineEnding = "\r";
         }
 
