@@ -96,6 +96,10 @@ jQuery(document).ready(function ($) {
     let feedbackTimer = null;
     let feedbackHideTimer = null;
 
+    function isInstalledProviderControl($control) {
+        return String($control.data('providerInstalled') || '1') === '1';
+    }
+
     function escapeHtml(value) {
         return String(value == null ? '' : value).replace(/[&<>"']/g, function (match) {
             return {
@@ -932,8 +936,8 @@ jQuery(document).ready(function ($) {
         $firewallLockoutMinutes.prop('disabled', !!isBusy);
         $firewallCommentShieldEnabled.prop('disabled', !!isBusy);
         $firewallFormShieldEnabled.prop('disabled', !!isBusy);
-        $firewallFormProviderCf7Enabled.prop('disabled', !!isBusy);
-        $firewallFormProviderFluentFormsEnabled.prop('disabled', !!isBusy);
+        $firewallFormProviderCf7Enabled.prop('disabled', !!isBusy || !isInstalledProviderControl($firewallFormProviderCf7Enabled));
+        $firewallFormProviderFluentFormsEnabled.prop('disabled', !!isBusy || !isInstalledProviderControl($firewallFormProviderFluentFormsEnabled));
         $firewallCommentSuspiciousAction.prop('disabled', !!isBusy);
         $firewallSubmissionMinSubmitSeconds.prop('disabled', !!isBusy);
         $firewallSubmissionMaxLinks.prop('disabled', !!isBusy);

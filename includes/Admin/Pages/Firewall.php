@@ -7,7 +7,10 @@ use VulnTitan\Services\FirewallService;
 class Firewall extends TemplateParts
 {
     public static function render()
-    { ?>
+    {
+        $contactForm7Installed = class_exists('\WPCF7_Submission') && class_exists('\WPCF7_ContactForm');
+        $fluentFormsInstalled = defined('FLUENTFORM') && class_exists('\FluentForm\App\Modules\SubmissionHandler\SubmissionHandler');
+        ?>
         <div class="wrap vulntitan-wrapper vulntitan-wrapper--firewall">
             <div class="vulntitan-layout">
                 <div class="vulntitan-main">
@@ -587,16 +590,37 @@ class Firewall extends TemplateParts
                                                     </label>
 
                                                     <div class="vulntitan-firewall-field-grid">
-                                                        <label class="vulntitan-firewall-toggle">
-                                                            <input type="checkbox" id="vulntitan-firewall-form-provider-cf7-enabled" class="vulntitan-firewall-checkbox">
-                                                            <span><?php esc_html_e('Protect Contact Form 7', 'vulntitan'); ?></span>
-                                                        </label>
+                                                        <div class="vulntitan-firewall-field">
+                                                            <label class="vulntitan-firewall-toggle">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    id="vulntitan-firewall-form-provider-cf7-enabled"
+                                                                    class="vulntitan-firewall-checkbox"
+                                                                    data-provider-installed="<?php echo $contactForm7Installed ? '1' : '0'; ?>"
+                                                                    <?php disabled(!$contactForm7Installed); ?>
+                                                                >
+                                                                <span><?php esc_html_e('Protect Contact Form 7', 'vulntitan'); ?></span>
+                                                            </label>
+                                                            <?php if (!$contactForm7Installed) : ?>
+                                                                <small class="vulntitan-firewall-field-help"><?php esc_html_e('Not installed. Install and activate Contact Form 7 to enable this provider.', 'vulntitan'); ?></small>
+                                                            <?php endif; ?>
+                                                        </div>
 
-                                                        <label class="vulntitan-firewall-toggle">
-                                                            <input type="checkbox" id="vulntitan-firewall-form-provider-fluentforms-enabled" class="vulntitan-firewall-checkbox">
-                                                            <span><?php esc_html_e('Protect Fluent Forms', 'vulntitan'); ?></span>
-                                                        </label>
-
+                                                        <div class="vulntitan-firewall-field">
+                                                            <label class="vulntitan-firewall-toggle">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    id="vulntitan-firewall-form-provider-fluentforms-enabled"
+                                                                    class="vulntitan-firewall-checkbox"
+                                                                    data-provider-installed="<?php echo $fluentFormsInstalled ? '1' : '0'; ?>"
+                                                                    <?php disabled(!$fluentFormsInstalled); ?>
+                                                                >
+                                                                <span><?php esc_html_e('Protect Fluent Forms', 'vulntitan'); ?></span>
+                                                            </label>
+                                                            <?php if (!$fluentFormsInstalled) : ?>
+                                                                <small class="vulntitan-firewall-field-help"><?php esc_html_e('Not installed. Install and activate Fluent Forms to enable this provider.', 'vulntitan'); ?></small>
+                                                            <?php endif; ?>
+                                                        </div>
                                                     </div>
 
                                                     <small class="vulntitan-firewall-field-help"><?php esc_html_e('Enabled form providers are blocked and logged in WAF because form flows do not have a moderation queue.', 'vulntitan'); ?></small>
