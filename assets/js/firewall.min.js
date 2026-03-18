@@ -931,11 +931,14 @@ jQuery(document).ready(function ($) {
         $firewallMaxAttempts.prop('disabled', !!isBusy);
         $firewallLockoutMinutes.prop('disabled', !!isBusy);
         $firewallCommentShieldEnabled.prop('disabled', !!isBusy);
+        $firewallFormShieldEnabled.prop('disabled', !!isBusy);
+        $firewallFormProviderCf7Enabled.prop('disabled', !!isBusy);
+        $firewallFormProviderFluentFormsEnabled.prop('disabled', !!isBusy);
         $firewallCommentSuspiciousAction.prop('disabled', !!isBusy);
-        $firewallCommentMinSubmitSeconds.prop('disabled', !!isBusy);
-        $firewallCommentMaxLinks.prop('disabled', !!isBusy);
-        $firewallCommentRateLimitAttempts.prop('disabled', !!isBusy);
-        $firewallCommentRateLimitWindowMinutes.prop('disabled', !!isBusy);
+        $firewallSubmissionMinSubmitSeconds.prop('disabled', !!isBusy);
+        $firewallSubmissionMaxLinks.prop('disabled', !!isBusy);
+        $firewallSubmissionRateLimitAttempts.prop('disabled', !!isBusy);
+        $firewallSubmissionRateLimitWindowMinutes.prop('disabled', !!isBusy);
         $firewallLogRetention.prop('disabled', !!isBusy);
         $firewallLockoutAllowlist.prop('disabled', !!isBusy);
         $firewallWeeklySummaryEmailEnabled.prop('disabled', !!isBusy);

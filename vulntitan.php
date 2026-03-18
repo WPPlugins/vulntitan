@@ -3,7 +3,7 @@
  * Plugin Name: VulnTitan - Malware Scanner, Vulnerability Scanner & Security
  * Plugin URI: https://vulntitan.com/vulntitan/
  * Description: VulnTitan is a WordPress security plugin with vulnerability scanning, malware detection, file integrity monitoring, comment and form anti-spam protection, and a built-in firewall with WAF payload rules and login protection.
- * Version: 2.1.13
+ * Version: 2.1.14
  * Author: Jaroslav Svetlik
  * Author URI: https://vulntitan.com
  * License: GPLv2 or later
@@ -29,7 +29,7 @@ use VulnTitan\Plugin;
 define('VULNTITAN_DEVELOPMENT', false);
 
 // Define plugin constants
-define('VULNTITAN_PLUGIN_VERSION', VULNTITAN_DEVELOPMENT ? uniqid() : '2.1.13');
+define('VULNTITAN_PLUGIN_VERSION', VULNTITAN_DEVELOPMENT ? uniqid() : '2.1.14');
 define('VULNTITAN_PLUGIN_BASENAME', plugin_basename(__FILE__));
 define('VULNTITAN_PLUGIN_DIR', untrailingslashit(plugin_dir_path(__FILE__)));
 define('VULNTITAN_PLUGIN_URL', untrailingslashit(plugins_url('', __FILE__)));
