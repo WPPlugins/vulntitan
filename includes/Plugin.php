@@ -7,6 +7,7 @@ use VulnTitan\Cli\ScanCommand;
 use VulnTitan\Services\CaptchaService;
 use VulnTitan\Services\CommentSpamService;
 use VulnTitan\Services\FirewallService;
+use VulnTitan\Services\FormSpamService;
 use VulnTitan\Services\LoginAccessService;
 use VulnTitan\Services\LoginSecurityService;
 use VulnTitan\Services\VulnerabilityRiskService;
@@ -34,6 +35,7 @@ class Plugin {
         LoginSecurityService::boot();
         CaptchaService::boot();
         CommentSpamService::boot();
+        FormSpamService::boot();
         $this->admin = new Admin();
         $this->admin->init();
     }

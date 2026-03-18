@@ -53,11 +53,14 @@ jQuery(document).ready(function ($) {
     const $firewallMaxAttempts = $('#vulntitan-firewall-max-attempts');
     const $firewallLockoutMinutes = $('#vulntitan-firewall-lockout-minutes');
     const $firewallCommentShieldEnabled = $('#vulntitan-firewall-comment-shield-enabled');
+    const $firewallFormShieldEnabled = $('#vulntitan-firewall-form-shield-enabled');
+    const $firewallFormProviderCf7Enabled = $('#vulntitan-firewall-form-provider-cf7-enabled');
+    const $firewallFormProviderFluentFormsEnabled = $('#vulntitan-firewall-form-provider-fluentforms-enabled');
     const $firewallCommentSuspiciousAction = $('#vulntitan-firewall-comment-suspicious-action');
-    const $firewallCommentMinSubmitSeconds = $('#vulntitan-firewall-comment-min-submit-seconds');
-    const $firewallCommentMaxLinks = $('#vulntitan-firewall-comment-max-links');
-    const $firewallCommentRateLimitAttempts = $('#vulntitan-firewall-comment-rate-limit-attempts');
-    const $firewallCommentRateLimitWindowMinutes = $('#vulntitan-firewall-comment-rate-limit-window-minutes');
+    const $firewallSubmissionMinSubmitSeconds = $('#vulntitan-firewall-submission-min-submit-seconds');
+    const $firewallSubmissionMaxLinks = $('#vulntitan-firewall-submission-max-links');
+    const $firewallSubmissionRateLimitAttempts = $('#vulntitan-firewall-submission-rate-limit-attempts');
+    const $firewallSubmissionRateLimitWindowMinutes = $('#vulntitan-firewall-submission-rate-limit-window-minutes');
     const $firewallLogRetention = $('#vulntitan-firewall-log-retention');
     const $firewallLockoutAllowlist = $('#vulntitan-firewall-lockout-allowlist');
     const $firewallWeeklySummaryEmailEnabled = $('#vulntitan-firewall-weekly-summary-email-enabled');
@@ -185,8 +188,40 @@ jQuery(document).ready(function ($) {
         }
     }
 
-    function getEventLabel(eventType) {
-        switch (String(eventType || '').toLowerCase()) {
+    function isFormBlockedRow(row) {
+        if (!row) {
+            return false;
+        }
+
+        const eventType = String(row.event_type || '').toLowerCase();
+        const source = String(row.event_source || '').toLowerCase();
+
+        return eventType === 'request_blocked' && (
+            source === 'contact_form_7' ||
+            source === 'fluent_forms'
+        );
+    }
+
+    function isWafBlockedRow(row) {
+        if (!row) {
+            return false;
+        }
+
+        const eventType = String(row.event_type || '').toLowerCase();
+
+        return eventType === 'request_blocked' && !isFormBlockedRow(row);
+    }
+
+    function getEventLabel(logOrEventType) {
+        if (typeof logOrEventType === 'object' && isFormBlockedRow(logOrEventType)) {
+            return i18n.firewall_event_form_blocked || 'Form blocked';
+        }
+
+        const eventType = typeof logOrEventType === 'object'
+            ? String(logOrEventType.event_type || '').toLowerCase()
+            : String(logOrEventType || '').toLowerCase();
+
+        switch (eventType) {
             case 'login_failed':
                 return i18n.firewall_event_login_failed || 'Login failed';
             case 'login_blocked':
@@ -347,6 +382,10 @@ jQuery(document).ready(function ($) {
                 <article class="vulntitan-firewall-stat-card is-danger">
                     <span class="vulntitan-firewall-stat-label">${escapeHtml(i18n.firewall_overview_blocked || 'Blocked (24h)')}</span>
                     <strong class="vulntitan-firewall-stat-value">${Number(data.blocked || 0)}</strong>
+                </article>
+                <article class="vulntitan-firewall-stat-card is-accent">
+                    <span class="vulntitan-firewall-stat-label">${escapeHtml(i18n.firewall_overview_forms_blocked || 'Forms Blocked (24h)')}</span>
+                    <strong class="vulntitan-firewall-stat-value">${Number(data.forms_blocked || 0)}</strong>
                 </article>
                 <article class="vulntitan-firewall-stat-card is-warning">
                     <span class="vulntitan-firewall-stat-label">${escapeHtml(i18n.firewall_overview_login_failed || 'Login Failed (24h)')}</span>
@@ -516,11 +555,14 @@ jQuery(document).ready(function ($) {
         $firewallMaxAttempts.val(Number(data.max_attempts || 5));
         $firewallLockoutMinutes.val(Number(data.lockout_minutes || 15));
         $firewallCommentShieldEnabled.prop('checked', !!Number(data.comment_shield_enabled || 0));
+        $firewallFormShieldEnabled.prop('checked', !!Number(data.form_shield_enabled || 0));
+        $firewallFormProviderCf7Enabled.prop('checked', !!Number(data.form_provider_cf7_enabled || data.cf7_shield_enabled || 0));
+        $firewallFormProviderFluentFormsEnabled.prop('checked', !!Number(data.form_provider_fluentforms_enabled || 0));
         $firewallCommentSuspiciousAction.val(String(data.comment_suspicious_action || 'hold'));
-        $firewallCommentMinSubmitSeconds.val(Number(data.comment_min_submit_seconds || 3));
-        $firewallCommentMaxLinks.val(Number(data.comment_max_links || 2));
-        $firewallCommentRateLimitAttempts.val(Number(data.comment_rate_limit_attempts || 3));
-        $firewallCommentRateLimitWindowMinutes.val(Number(data.comment_rate_limit_window_minutes || 10));
+        $firewallSubmissionMinSubmitSeconds.val(Number(data.submission_min_submit_seconds || data.comment_min_submit_seconds || 3));
+        $firewallSubmissionMaxLinks.val(Number(data.submission_max_links || data.comment_max_links || 2));
+        $firewallSubmissionRateLimitAttempts.val(Number(data.submission_rate_limit_attempts || data.comment_rate_limit_attempts || 3));
+        $firewallSubmissionRateLimitWindowMinutes.val(Number(data.submission_rate_limit_window_minutes || data.comment_rate_limit_window_minutes || 10));
         $firewallLogRetention.val(Number(data.log_retention_days || 30));
         $firewallLockoutAllowlist.val(
             Array.isArray(data.lockout_allowlist_ips) ? data.lockout_allowlist_ips.join('\n') : ''
@@ -537,12 +579,14 @@ jQuery(document).ready(function ($) {
         switch (state.activeFilter) {
             case 'blocked':
                 return isTruthy(row.blocked) || eventType === 'request_blocked' || eventType === 'login_blocked' || eventType === 'login_lockout';
+            case 'forms':
+                return isFormBlockedRow(row);
             case 'login':
                 return eventType.indexOf('login_') === 0;
             case 'spam':
                 return eventType.indexOf('comment_') === 0;
             case 'waf':
-                return eventType === 'request_blocked';
+                return isWafBlockedRow(row);
             default:
                 return true;
         }
@@ -680,7 +724,7 @@ jQuery(document).ready(function ($) {
                 <div class="vulntitan-firewall-detail-head">
                     <div class="vulntitan-firewall-detail-head-copy">
                         <span class="vulntitan-firewall-log-badge ${escapeHtml(getEventBadgeClass(log.event_type || ''))}">
-                            ${escapeHtml(getEventLabel(log.event_type || ''))}
+                            ${escapeHtml(getEventLabel(log))}
                         </span>
                         <time class="vulntitan-firewall-log-time">${escapeHtml(log.created_at_local || log.created_at || '')}</time>
                     </div>
@@ -783,7 +827,7 @@ jQuery(document).ready(function ($) {
         $firewallLogsList.html(visibleLogs.map(function (row) {
             const eventType = String(row.event_type || '');
             const eventClass = getEventBadgeClass(eventType);
-            const eventLabel = getEventLabel(eventType);
+            const eventLabel = getEventLabel(row);
             const createdAt = row.created_at_local || row.created_at || '';
             const ipAddress = row.ip_address || '-';
             const username = row.username || '';
@@ -1225,11 +1269,14 @@ jQuery(document).ready(function ($) {
             max_attempts: Number($firewallMaxAttempts.val() || 5),
             lockout_minutes: Number($firewallLockoutMinutes.val() || 15),
             comment_shield_enabled: $firewallCommentShieldEnabled.is(':checked') ? 1 : 0,
+            form_shield_enabled: $firewallFormShieldEnabled.is(':checked') ? 1 : 0,
+            form_provider_cf7_enabled: $firewallFormProviderCf7Enabled.is(':checked') ? 1 : 0,
+            form_provider_fluentforms_enabled: $firewallFormProviderFluentFormsEnabled.is(':checked') ? 1 : 0,
             comment_suspicious_action: String($firewallCommentSuspiciousAction.val() || 'hold'),
-            comment_min_submit_seconds: Number($firewallCommentMinSubmitSeconds.val() || 3),
-            comment_max_links: Number($firewallCommentMaxLinks.val() || 2),
-            comment_rate_limit_attempts: Number($firewallCommentRateLimitAttempts.val() || 3),
-            comment_rate_limit_window_minutes: Number($firewallCommentRateLimitWindowMinutes.val() || 10),
+            submission_min_submit_seconds: Number($firewallSubmissionMinSubmitSeconds.val() || 3),
+            submission_max_links: Number($firewallSubmissionMaxLinks.val() || 2),
+            submission_rate_limit_attempts: Number($firewallSubmissionRateLimitAttempts.val() || 3),
+            submission_rate_limit_window_minutes: Number($firewallSubmissionRateLimitWindowMinutes.val() || 10),
             log_retention_days: Number($firewallLogRetention.val() || 30),
             lockout_allowlist_ips: String($firewallLockoutAllowlist.val() || ''),
             weekly_summary_email_enabled: $firewallWeeklySummaryEmailEnabled.is(':checked') ? 1 : 0,

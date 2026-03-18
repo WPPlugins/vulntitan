@@ -133,9 +133,9 @@ class CommentSpamService
         $postId = (int) ($commentData['comment_post_ID'] ?? 0);
         $ipAddress = self::resolveIpAddress($commentData);
         $visitorKey = self::buildVisitorKey($commentData, $ipAddress);
-        $rateWindowMinutes = max(1, (int) ($settings['comment_rate_limit_window_minutes'] ?? 10));
+        $rateWindowMinutes = max(1, (int) ($settings['submission_rate_limit_window_minutes'] ?? $settings['comment_rate_limit_window_minutes'] ?? 10));
         $rateCount = self::incrementRateCounter($visitorKey, $rateWindowMinutes);
-        $maxAttempts = max(1, (int) ($settings['comment_rate_limit_attempts'] ?? 3));
+        $maxAttempts = max(1, (int) ($settings['submission_rate_limit_attempts'] ?? $settings['comment_rate_limit_attempts'] ?? 3));
 
         if ($rateCount > $maxAttempts) {
             return self::buildDecision(
@@ -196,7 +196,7 @@ class CommentSpamService
                 );
             }
 
-            $minSeconds = max(self::MIN_TOKEN_AGE, (int) ($settings['comment_min_submit_seconds'] ?? 3));
+            $minSeconds = max(self::MIN_TOKEN_AGE, (int) ($settings['submission_min_submit_seconds'] ?? $settings['comment_min_submit_seconds'] ?? 3));
             $tokenAge = (int) ($tokenValidation['age'] ?? 0);
             if (!empty($tokenValidation['valid']) && $tokenAge > 0 && $tokenAge < $minSeconds) {
                 return self::buildDecisionFromSuspiciousAction(
@@ -239,7 +239,7 @@ class CommentSpamService
 
         if (!self::isAuthenticatedCommenter($commentData)) {
             $linkCount = self::countLinks($commentContent);
-            $maxLinks = max(0, (int) ($settings['comment_max_links'] ?? 2));
+            $maxLinks = max(0, (int) ($settings['submission_max_links'] ?? $settings['comment_max_links'] ?? 2));
 
             if ($linkCount > $maxLinks) {
                 return self::buildDecisionFromSuspiciousAction(

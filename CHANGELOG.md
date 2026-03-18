@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.13] - 2026-03-18
+### Added
+- Added form anti-spam protection for Contact Form 7 and Fluent Forms with honeypot, signed submit tokens, link heuristics, repeated-domain detection, and rate limiting.
+- Added a dedicated Spam Protection UI with separate Comments and Forms controls plus provider toggles.
+- Logged supported form spam blocks into the WAF and live security feed with provider-aware event sources.
+
+### Changed
+- Separated form submission blocks from general WAF request blocks in the Live Security Feed with a dedicated Forms filter and overview metric.
+- Updated plugin and readme messaging to reflect comment and form anti-spam coverage.
+
 ## [2.1.12] - 2026-03-16
 ### Added
 - Added vulnerability detail fields: fixed version, affected versions, CVSS score/vector, published date, and exploit status.

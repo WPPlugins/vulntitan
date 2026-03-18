@@ -16,7 +16,7 @@ class LiveFeed extends TemplateParts
                             <div class="vulntitan-firewall-hero-content">
                                 <span class="vulntitan-elite-kicker"><?php esc_html_e('Security Telemetry', 'vulntitan'); ?></span>
                                 <h2 class="vulntitan-firewall-title"><?php esc_html_e('Live Security Feed', 'vulntitan'); ?></h2>
-                                <p class="vulntitan-firewall-subtitle"><?php esc_html_e('Monitor real-time firewall, login, and comment activity with instant context for every event.', 'vulntitan'); ?></p>
+                                <p class="vulntitan-firewall-subtitle"><?php esc_html_e('Monitor real-time firewall, login, comment, and form activity with instant context for every event.', 'vulntitan'); ?></p>
                                 <div class="vulntitan-firewall-hero-metrics">
                                     <span class="vulntitan-metric-pill"><?php esc_html_e('Live Activity', 'vulntitan'); ?></span>
                                     <span class="vulntitan-metric-pill"><?php esc_html_e('Instant Context', 'vulntitan'); ?></span>
@@ -48,6 +48,7 @@ class LiveFeed extends TemplateParts
                                     <div class="vulntitan-firewall-feed-filters" role="group" aria-label="<?php esc_attr_e('Feed filters', 'vulntitan'); ?>">
                                         <button type="button" class="vulntitan-firewall-filter-chip is-active" data-firewall-feed-filter="all"><?php esc_html_e('All', 'vulntitan'); ?></button>
                                         <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="blocked"><?php esc_html_e('Blocked', 'vulntitan'); ?></button>
+                                        <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="forms"><?php esc_html_e('Forms', 'vulntitan'); ?></button>
                                         <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="login"><?php esc_html_e('Login', 'vulntitan'); ?></button>
                                         <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="spam"><?php esc_html_e('Spam', 'vulntitan'); ?></button>
                                         <button type="button" class="vulntitan-firewall-filter-chip" data-firewall-feed-filter="waf"><?php esc_html_e('WAF', 'vulntitan'); ?></button>

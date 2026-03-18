@@ -49,6 +49,14 @@ class FirewallService
             'max_attempts' => 5,
             'lockout_minutes' => 15,
             'comment_shield_enabled' => 0,
+            'form_shield_enabled' => 0,
+            'form_provider_cf7_enabled' => 0,
+            'form_provider_fluentforms_enabled' => 0,
+            'cf7_shield_enabled' => 0,
+            'submission_min_submit_seconds' => 3,
+            'submission_max_links' => 2,
+            'submission_rate_limit_attempts' => 3,
+            'submission_rate_limit_window_minutes' => 10,
             'comment_min_submit_seconds' => 3,
             'comment_max_links' => 2,
             'comment_rate_limit_attempts' => 3,
@@ -67,6 +75,38 @@ class FirewallService
 
         if (!is_array($stored)) {
             $stored = [];
+        }
+
+        if (!array_key_exists('form_shield_enabled', $stored)) {
+            $stored['form_shield_enabled'] = $stored['cf7_shield_enabled'] ?? $stored['comment_shield_enabled'] ?? $defaults['form_shield_enabled'];
+        }
+
+        if (!array_key_exists('form_provider_cf7_enabled', $stored)) {
+            $stored['form_provider_cf7_enabled'] = $stored['cf7_shield_enabled'] ?? $stored['form_shield_enabled'] ?? $stored['comment_shield_enabled'] ?? $defaults['form_provider_cf7_enabled'];
+        }
+
+        if (!array_key_exists('form_provider_fluentforms_enabled', $stored)) {
+            $stored['form_provider_fluentforms_enabled'] = $defaults['form_provider_fluentforms_enabled'];
+        }
+
+        if (!array_key_exists('cf7_shield_enabled', $stored)) {
+            $stored['cf7_shield_enabled'] = $stored['form_provider_cf7_enabled'] ?? $stored['form_shield_enabled'] ?? $stored['comment_shield_enabled'] ?? $defaults['cf7_shield_enabled'];
+        }
+
+        if (!array_key_exists('submission_min_submit_seconds', $stored)) {
+            $stored['submission_min_submit_seconds'] = $stored['comment_min_submit_seconds'] ?? $defaults['submission_min_submit_seconds'];
+        }
+
+        if (!array_key_exists('submission_max_links', $stored)) {
+            $stored['submission_max_links'] = $stored['comment_max_links'] ?? $defaults['submission_max_links'];
+        }
+
+        if (!array_key_exists('submission_rate_limit_attempts', $stored)) {
+            $stored['submission_rate_limit_attempts'] = $stored['comment_rate_limit_attempts'] ?? $defaults['submission_rate_limit_attempts'];
+        }
+
+        if (!array_key_exists('submission_rate_limit_window_minutes', $stored)) {
+            $stored['submission_rate_limit_window_minutes'] = $stored['comment_rate_limit_window_minutes'] ?? $defaults['submission_rate_limit_window_minutes'];
         }
 
         return self::sanitizeSettings(array_merge($defaults, $stored));
@@ -433,6 +473,7 @@ class FirewallService
                 'window_hours' => max(1, $hours),
                 'total' => 0,
                 'blocked' => 0,
+                'forms_blocked' => 0,
                 'login_failed' => 0,
                 'lockouts' => 0,
                 'spam_blocked' => 0,
@@ -461,6 +502,13 @@ class FirewallService
             $wpdb->prepare("SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s AND event_type = 'login_failed'", $since)
         );
 
+        $formsBlocked = (int) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s AND event_type = 'request_blocked' AND event_source IN ('contact_form_7', 'fluent_forms')",
+                $since
+            )
+        );
+
         $lockouts = (int) $wpdb->get_var(
             $wpdb->prepare("SELECT COUNT(*) FROM {$tableName} WHERE created_at >= %s AND event_type = 'login_lockout'", $since)
         );
@@ -480,6 +528,7 @@ class FirewallService
             'window_hours' => $windowHours,
             'total' => $total,
             'blocked' => $blocked,
+            'forms_blocked' => $formsBlocked,
             'login_failed' => $loginFailed,
             'lockouts' => $lockouts,
             'spam_blocked' => $spamBlocked,
@@ -1491,6 +1540,14 @@ class FirewallService
             $weeklySummaryRecipient = sanitize_email((string) $defaults['weekly_summary_email_recipient']);
         }
 
+        $submissionMinSubmitSeconds = max(1, min(30, (int)($settings['submission_min_submit_seconds'] ?? $settings['comment_min_submit_seconds'] ?? $defaults['submission_min_submit_seconds'])));
+        $submissionMaxLinks = max(0, min(20, (int)($settings['submission_max_links'] ?? $settings['comment_max_links'] ?? $defaults['submission_max_links'])));
+        $submissionRateLimitAttempts = max(1, min(20, (int)($settings['submission_rate_limit_attempts'] ?? $settings['comment_rate_limit_attempts'] ?? $defaults['submission_rate_limit_attempts'])));
+        $submissionRateLimitWindowMinutes = max(1, min(120, (int)($settings['submission_rate_limit_window_minutes'] ?? $settings['comment_rate_limit_window_minutes'] ?? $defaults['submission_rate_limit_window_minutes'])));
+        $formShieldEnabled = !empty($settings['form_shield_enabled']) ? 1 : 0;
+        $formProviderCf7Enabled = !empty($settings['form_provider_cf7_enabled']) ? 1 : 0;
+        $formProviderFluentFormsEnabled = !empty($settings['form_provider_fluentforms_enabled']) ? 1 : 0;
+
         return [
             'enabled' => !empty($settings['enabled']) ? 1 : 0,
             'login_protection_enabled' => !empty($settings['login_protection_enabled']) ? 1 : 0,
@@ -1522,10 +1579,18 @@ class FirewallService
             'max_attempts' => max(2, min(20, (int)($settings['max_attempts'] ?? $defaults['max_attempts']))),
             'lockout_minutes' => max(5, min(240, (int)($settings['lockout_minutes'] ?? $defaults['lockout_minutes']))),
             'comment_shield_enabled' => !empty($settings['comment_shield_enabled']) ? 1 : 0,
-            'comment_min_submit_seconds' => max(1, min(30, (int)($settings['comment_min_submit_seconds'] ?? $defaults['comment_min_submit_seconds']))),
-            'comment_max_links' => max(0, min(20, (int)($settings['comment_max_links'] ?? $defaults['comment_max_links']))),
-            'comment_rate_limit_attempts' => max(1, min(20, (int)($settings['comment_rate_limit_attempts'] ?? $defaults['comment_rate_limit_attempts']))),
-            'comment_rate_limit_window_minutes' => max(1, min(120, (int)($settings['comment_rate_limit_window_minutes'] ?? $defaults['comment_rate_limit_window_minutes']))),
+            'form_shield_enabled' => $formShieldEnabled,
+            'form_provider_cf7_enabled' => $formProviderCf7Enabled,
+            'form_provider_fluentforms_enabled' => $formProviderFluentFormsEnabled,
+            'cf7_shield_enabled' => $formProviderCf7Enabled,
+            'submission_min_submit_seconds' => $submissionMinSubmitSeconds,
+            'submission_max_links' => $submissionMaxLinks,
+            'submission_rate_limit_attempts' => $submissionRateLimitAttempts,
+            'submission_rate_limit_window_minutes' => $submissionRateLimitWindowMinutes,
+            'comment_min_submit_seconds' => $submissionMinSubmitSeconds,
+            'comment_max_links' => $submissionMaxLinks,
+            'comment_rate_limit_attempts' => $submissionRateLimitAttempts,
+            'comment_rate_limit_window_minutes' => $submissionRateLimitWindowMinutes,
             'comment_suspicious_action' => (($settings['comment_suspicious_action'] ?? $defaults['comment_suspicious_action']) === 'block') ? 'block' : 'hold',
             'log_retention_days' => max(1, min(365, (int)($settings['log_retention_days'] ?? $defaults['log_retention_days']))),
             'weekly_summary_email_enabled' => !empty($settings['weekly_summary_email_enabled']) ? 1 : 0,

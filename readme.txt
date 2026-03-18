@@ -3,19 +3,19 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.12
+Stable tag: 2.1.13
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-VulnTitan security toolkit for WordPress sites. Detect and remove malware, vulnerable plugins, risky file changes, and comment spam.
+VulnTitan security toolkit for WordPress sites. Detect and remove malware, vulnerable plugins, risky file changes, and comment or form spam.
 
 == Description ==
 
-VulnTitan is a WordPress security plugin focused on malware scanning and removal, vulnerability detection, file integrity monitoring, firewall protection, and comment anti-spam controls.
+VulnTitan is a WordPress security plugin focused on malware scanning and removal, vulnerability detection, file integrity monitoring, firewall protection, and anti-spam controls for comments and supported forms.
 
 Instantly scan your WordPress site for malware infections and known vulnerabilities, review detailed results, and clean or remove malware safely using a guided fix workflow with automatic backups.
 
-VulnTitan focuses on practical protection: vulnerability detection, malware scanning and removal, file integrity monitoring, firewall protection, comment anti-spam defense, hidden custom login access, and a weekly executive security digest every 7 days.
+VulnTitan focuses on practical protection: vulnerability detection, malware scanning and removal, file integrity monitoring, firewall protection, anti-spam defense for comments and supported forms, hidden custom login access, and a weekly executive security digest every 7 days.
 
 = Malware Scanner =
 
@@ -44,9 +44,9 @@ Monitor unauthorized file changes and unexpected modifications.
 - Visual status legends for fast review
 - Actionable next steps for suspicious changes
 
-= Firewall, Login & Comment Protection =
+= Firewall, Login, Comment & Form Protection =
 
-VulnTitan includes firewall, WAF, login protection, and comment anti-spam controls to block common attack patterns and protect the WordPress login and comment surfaces.
+VulnTitan includes firewall, WAF, login protection, and anti-spam controls to block common attack patterns and protect WordPress login, comment, and supported form submission surfaces.
 
 - Early MU-plugin runtime request guards
 - SQL injection (SQLi) payload protection
@@ -60,6 +60,8 @@ VulnTitan includes firewall, WAF, login protection, and comment anti-spam contro
 - XML-RPC allow, disable, or rate-limit policy controls with IP allowlisting
 - Weak-password blocking during profile updates, password resets, and compatible registrations
 - Comment Shield with honeypot, submit-time validation, duplicate detection, guest link limits, and IP rate limiting
+- Form Shield for Contact Form 7 and Fluent Forms with honeypot, signed submit tokens, link heuristics, repeated-domain detection, and IP rate limiting
+- Form spam blocks are logged into the WAF/live feed with provider-aware source labels for easier review
 - Suspicious comments can be held for moderation or blocked immediately
 - Configurable custom login slug so administrators can use a private login URL instead of the default `wp-login.php`
 - Default `wp-login.php` and guest `wp-admin` access can be hidden behind a `404` response when custom login is enabled
@@ -166,7 +168,16 @@ Examples:
 
 If you use Cloudflare, enable "Trust Cloudflare" in **VulnTitan > Firewall > Access Shield > Proxy & CDN**. For other reverse proxies or load balancers, add their IP addresses to "Trusted Proxy IPs". If your site is not behind a proxy or CDN, leave these settings disabled to avoid spoofed IP addresses in logs and lockouts.
 
+= Does VulnTitan protect contact forms from spam? =
+
+Yes. VulnTitan currently supports spam protection for Contact Form 7 and Fluent Forms, alongside native WordPress comment anti-spam controls.
+
 == Changelog ==
+
+= v2.1.13 - 18 Mar, 2026 =
+* Added form anti-spam protection for Contact Form 7 and Fluent Forms with honeypot, signed submit tokens, link heuristics, repeated-domain detection, and rate limiting.
+* Added a dedicated Spam Protection UI with separate Comments and Forms controls plus provider toggles.
+* Logged supported form spam blocks into the WAF/live feed with provider-aware source labels and separated form blocks from general WAF blocks in the live feed.
 
 = v2.1.12 - 16 Mar, 2026 =
 * Added vulnerability detail fields: fixed version, affected versions, CVSS score/vector, published date, and exploit status.
