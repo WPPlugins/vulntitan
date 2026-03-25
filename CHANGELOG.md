@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.16] - 2026-03-25
+### Added
+- Tightened Comment Shield spam detection with casino, betting, gambling, promotional-link, repeated-domain, and thin-link heuristics for guest comments.
+- Logged suspicious comment holds and WordPress moderation-queue entries into the firewall activity stream.
+- Expanded the weekly executive security digest with form spam, comment queue, and broader protection-profile coverage.
+
+### Changed
+- Reworked the HTML weekly digest layout so cramped two-column sections collapse into a readable mobile presentation.
+
 ## [2.1.15] - 2026-03-18
 ### Added
 - Added “Not installed” provider messaging in Spam Protection and disabled unavailable form provider toggles until Contact Form 7 or Fluent Forms is activated.

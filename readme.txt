@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.15
+Stable tag: 2.1.16
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -173,6 +173,12 @@ If you use Cloudflare, enable "Trust Cloudflare" in **VulnTitan > Firewall > Acc
 Yes. VulnTitan currently supports spam protection for Contact Form 7 and Fluent Forms, alongside native WordPress comment anti-spam controls.
 
 == Changelog ==
+
+= v2.1.16 - 25 Mar, 2026 =
+* Tightened Comment Shield spam detection with casino, betting, gambling, promotional-link, repeated-domain, and thin-link comment heuristics for guest comments.
+* Added firewall logging when suspicious comments are held and when WordPress routes comments into the pending moderation queue.
+* Expanded the weekly executive security digest with form spam, comment queue, and broader protection-profile coverage.
+* Improved the HTML digest layout on mobile by stacking compressed two-column sections into a readable single-column flow.
 
 = v2.1.15 - 18 Mar, 2026 =
 * Added “Not installed” provider messaging in Spam Protection and disabled unavailable form provider toggles until Contact Form 7 or Fluent Forms is activated.

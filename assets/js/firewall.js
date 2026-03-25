@@ -240,6 +240,8 @@ jQuery(document).ready(function ($) {
                 return i18n.firewall_event_comment_spam_blocked || 'Comment spam blocked';
             case 'comment_spam_held':
                 return i18n.firewall_event_comment_spam_held || 'Comment held for review';
+            case 'comment_pending_review':
+                return i18n.firewall_event_comment_pending_review || 'Comment entered pending review';
             case 'comment_rate_limited':
                 return i18n.firewall_event_comment_rate_limited || 'Comment rate limited';
             default:
@@ -256,6 +258,7 @@ jQuery(document).ready(function ($) {
             case 'comment_rate_limited':
                 return 'is-danger';
             case 'comment_spam_held':
+            case 'comment_pending_review':
             case 'login_failed':
                 return 'is-warning';
             case 'login_recovered':

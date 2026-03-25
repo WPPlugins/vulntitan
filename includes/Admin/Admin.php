@@ -137,6 +137,7 @@ class Admin
                     'firewall_event_form_blocked' => esc_html__('Form blocked', 'vulntitan'),
                     'firewall_event_comment_spam_blocked' => esc_html__('Comment spam blocked', 'vulntitan'),
                     'firewall_event_comment_spam_held' => esc_html__('Comment held for review', 'vulntitan'),
+                    'firewall_event_comment_pending_review' => esc_html__('Comment entered pending review', 'vulntitan'),
                     'firewall_event_comment_rate_limited' => esc_html__('Comment rate limited', 'vulntitan'),
                     'firewall_feed_live' => esc_html__('Live', 'vulntitan'),
                     'firewall_feed_paused' => esc_html__('Paused', 'vulntitan'),

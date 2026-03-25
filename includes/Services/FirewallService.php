@@ -1697,6 +1697,7 @@ class FirewallService
         return [
             'total_events' => 0,
             'blocked' => 0,
+            'forms_blocked' => 0,
             'login_failed' => 0,
             'login_blocked' => 0,
             'login_lockout' => 0,
@@ -1707,6 +1708,7 @@ class FirewallService
             'sensitive_file_probe' => 0,
             'comment_spam_blocked' => 0,
             'comment_spam_held' => 0,
+            'comment_pending_review' => 0,
             'comment_rate_limited' => 0,
             'unique_attackers' => 0,
         ];
@@ -1724,6 +1726,7 @@ class FirewallService
                 "SELECT
                     COUNT(*) AS total_events,
                     SUM(CASE WHEN {$blockedCondition} THEN 1 ELSE 0 END) AS blocked,
+                    SUM(CASE WHEN event_type = 'request_blocked' AND event_source IN ('contact_form_7', 'fluent_forms') THEN 1 ELSE 0 END) AS forms_blocked,
                     SUM(CASE WHEN event_type = 'login_failed' THEN 1 ELSE 0 END) AS login_failed,
                     SUM(CASE WHEN event_type = 'login_blocked' THEN 1 ELSE 0 END) AS login_blocked,
                     SUM(CASE WHEN event_type = 'login_lockout' THEN 1 ELSE 0 END) AS login_lockout,
@@ -1734,6 +1737,7 @@ class FirewallService
                     SUM(CASE WHEN event_type = 'request_blocked' AND rule_id = 'sensitive_file_probe' THEN 1 ELSE 0 END) AS sensitive_file_probe,
                     SUM(CASE WHEN event_type = 'comment_spam_blocked' THEN 1 ELSE 0 END) AS comment_spam_blocked,
                     SUM(CASE WHEN event_type = 'comment_spam_held' THEN 1 ELSE 0 END) AS comment_spam_held,
+                    SUM(CASE WHEN event_type = 'comment_pending_review' THEN 1 ELSE 0 END) AS comment_pending_review,
                     SUM(CASE WHEN event_type = 'comment_rate_limited' THEN 1 ELSE 0 END) AS comment_rate_limited,
                     COUNT(DISTINCT CASE WHEN {$blockedCondition} AND ip_hash <> '' THEN ip_hash ELSE NULL END) AS unique_attackers
                  FROM {$tableName}

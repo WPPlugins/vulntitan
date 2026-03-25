@@ -11,6 +11,8 @@ class CommentSpamService
     protected const DUPLICATE_PREFIX = 'vulntitan_cs_dup_';
     protected const RATE_LIMIT_PREFIX = 'vulntitan_cs_rate_';
     protected const MIN_TOKEN_AGE = 1;
+    protected const SHORT_COMMENT_MAX_WORDS = 3;
+    protected const SHORT_COMMENT_MAX_LENGTH = 40;
 
     protected static bool $booted = false;
 
@@ -91,6 +93,10 @@ class CommentSpamService
         }
 
         if (($decision['action'] ?? 'allow') === 'allow') {
+            if (self::isEnabled() && self::supportsCommentType($commentData) && !self::shouldBypass($commentData) && ($approved === 0 || $approved === '0')) {
+                self::logPendingModeration($commentData);
+            }
+
             return $approved;
         }
 
@@ -130,12 +136,22 @@ class CommentSpamService
         $settings = FirewallService::getSettings();
         $commentContent = isset($commentData['comment_content']) ? (string) wp_unslash($commentData['comment_content']) : '';
         $normalizedContent = self::normalizeCommentContent($commentContent);
+        $authorName = isset($commentData['comment_author']) ? self::normalizeCommentContent((string) wp_unslash($commentData['comment_author'])) : '';
+        $authorUrl = isset($commentData['comment_author_url']) ? trim((string) wp_unslash($commentData['comment_author_url'])) : '';
         $postId = (int) ($commentData['comment_post_ID'] ?? 0);
         $ipAddress = self::resolveIpAddress($commentData);
         $visitorKey = self::buildVisitorKey($commentData, $ipAddress);
         $rateWindowMinutes = max(1, (int) ($settings['submission_rate_limit_window_minutes'] ?? $settings['comment_rate_limit_window_minutes'] ?? 10));
         $rateCount = self::incrementRateCounter($visitorKey, $rateWindowMinutes);
         $maxAttempts = max(1, (int) ($settings['submission_rate_limit_attempts'] ?? $settings['comment_rate_limit_attempts'] ?? 3));
+        $linkCount = self::countLinks($commentContent);
+        $authorDomain = self::normalizeDomain($authorUrl);
+        $externalDomains = self::extractExternalDomains($commentContent, $authorDomain);
+        [$topExternalDomain, $topExternalHits] = self::findTopDomain($externalDomains);
+        $spamKeywordMatches = self::matchSpamKeywords(implode("\n", array_filter([$normalizedContent, $authorName, self::normalizeCommentContent($authorUrl)])));
+        $promotionalPhraseMatches = self::matchPromotionalPhrases($normalizedContent);
+        $wordCount = self::countWords($normalizedContent);
+        $contentLength = self::measureLength($normalizedContent);
 
         if ($rateCount > $maxAttempts) {
             return self::buildDecision(
@@ -153,7 +169,7 @@ class CommentSpamService
                 ],
                 [
                     'comment_hash' => self::buildCommentHash($normalizedContent),
-                    'link_count' => self::countLinks($commentContent),
+                    'link_count' => $linkCount,
                 ]
             );
         }
@@ -238,8 +254,109 @@ class CommentSpamService
         }
 
         if (!self::isAuthenticatedCommenter($commentData)) {
-            $linkCount = self::countLinks($commentContent);
             $maxLinks = max(0, (int) ($settings['submission_max_links'] ?? $settings['comment_max_links'] ?? 2));
+
+            if ($spamKeywordMatches !== [] && $externalDomains !== []) {
+                return self::buildDecisionFromSuspiciousAction(
+                    (string) ($settings['comment_suspicious_action'] ?? 'hold'),
+                    'spam_keywords_with_external_url',
+                    __('Comment contains common spam keywords together with an external URL or website.', 'vulntitan'),
+                    [
+                        'post_id' => $postId,
+                        'rate_count' => $rateCount,
+                        'window_minutes' => $rateWindowMinutes,
+                        'link_count' => $linkCount,
+                        'author_url_domain' => $authorDomain,
+                        'matched_keywords' => $spamKeywordMatches,
+                    ],
+                    [
+                        'comment_hash' => self::buildCommentHash($normalizedContent),
+                        'link_count' => $linkCount,
+                        'external_domains' => array_values(array_unique($externalDomains)),
+                    ]
+                );
+            }
+
+            if (count($spamKeywordMatches) >= 2) {
+                return self::buildDecisionFromSuspiciousAction(
+                    (string) ($settings['comment_suspicious_action'] ?? 'hold'),
+                    'spam_keyword_cluster',
+                    __('Comment contains multiple high-risk spam keyword categories.', 'vulntitan'),
+                    [
+                        'post_id' => $postId,
+                        'rate_count' => $rateCount,
+                        'window_minutes' => $rateWindowMinutes,
+                        'matched_keywords' => $spamKeywordMatches,
+                    ],
+                    [
+                        'comment_hash' => self::buildCommentHash($normalizedContent),
+                        'matched_keywords' => $spamKeywordMatches,
+                    ]
+                );
+            }
+
+            if ($topExternalDomain !== '' && $topExternalHits >= 2) {
+                return self::buildDecisionFromSuspiciousAction(
+                    (string) ($settings['comment_suspicious_action'] ?? 'hold'),
+                    'repeated_external_domain',
+                    __('Comment repeats the same external domain across the message and author website fields.', 'vulntitan'),
+                    [
+                        'post_id' => $postId,
+                        'rate_count' => $rateCount,
+                        'window_minutes' => $rateWindowMinutes,
+                        'top_external_domain' => $topExternalDomain,
+                        'top_external_domain_hits' => $topExternalHits,
+                    ],
+                    [
+                        'comment_hash' => self::buildCommentHash($normalizedContent),
+                        'link_count' => $linkCount,
+                        'external_domains' => array_values(array_unique($externalDomains)),
+                        'top_external_domain' => $topExternalDomain,
+                        'top_external_domain_hits' => $topExternalHits,
+                    ]
+                );
+            }
+
+            if ($promotionalPhraseMatches !== [] && $externalDomains !== []) {
+                return self::buildDecisionFromSuspiciousAction(
+                    (string) ($settings['comment_suspicious_action'] ?? 'hold'),
+                    'promotional_link_comment',
+                    __('Comment combines promotional phrases with an external link or website.', 'vulntitan'),
+                    [
+                        'post_id' => $postId,
+                        'rate_count' => $rateCount,
+                        'window_minutes' => $rateWindowMinutes,
+                        'matched_promotions' => $promotionalPhraseMatches,
+                        'link_count' => $linkCount,
+                    ],
+                    [
+                        'comment_hash' => self::buildCommentHash($normalizedContent),
+                        'external_domains' => array_values(array_unique($externalDomains)),
+                        'matched_promotions' => $promotionalPhraseMatches,
+                    ]
+                );
+            }
+
+            if ($externalDomains !== [] && $wordCount > 0 && $wordCount <= self::SHORT_COMMENT_MAX_WORDS && $contentLength <= self::SHORT_COMMENT_MAX_LENGTH) {
+                return self::buildDecisionFromSuspiciousAction(
+                    (string) ($settings['comment_suspicious_action'] ?? 'hold'),
+                    'thin_external_link_comment',
+                    __('Very short guest comment submitted with an external link or website.', 'vulntitan'),
+                    [
+                        'post_id' => $postId,
+                        'rate_count' => $rateCount,
+                        'window_minutes' => $rateWindowMinutes,
+                        'word_count' => $wordCount,
+                        'content_length' => $contentLength,
+                        'author_url_domain' => $authorDomain,
+                    ],
+                    [
+                        'comment_hash' => self::buildCommentHash($normalizedContent),
+                        'link_count' => $linkCount,
+                        'external_domains' => array_values(array_unique($externalDomains)),
+                    ]
+                );
+            }
 
             if ($linkCount > $maxLinks) {
                 return self::buildDecisionFromSuspiciousAction(
@@ -311,6 +428,10 @@ class CommentSpamService
     ): array {
         $details['action'] = $action;
 
+        if ($action === 'hold') {
+            $details['approval_status'] = 'pending';
+        }
+
         return [
             'action' => $action,
             'event_type' => $eventType,
@@ -348,6 +469,42 @@ class CommentSpamService
             'reason' => (string) ($decision['reason'] ?? ''),
             'details' => $decision['details'] ?? [],
             'context' => $decision['context'] ?? [],
+        ]);
+    }
+
+    protected static function logPendingModeration(array $commentData): void
+    {
+        $commentContent = isset($commentData['comment_content']) ? (string) wp_unslash($commentData['comment_content']) : '';
+        $normalizedContent = self::normalizeCommentContent($commentContent);
+        $authorUrl = isset($commentData['comment_author_url']) ? trim((string) wp_unslash($commentData['comment_author_url'])) : '';
+        $authorDomain = self::normalizeDomain($authorUrl);
+        $externalDomains = self::extractExternalDomains($commentContent, $authorDomain);
+
+        FirewallService::logEvent('comment_pending_review', [
+            'event_source' => 'comment_shield',
+            'event_action' => 'log',
+            'blocked' => 0,
+            'response_code' => 0,
+            'severity' => 1,
+            'ip_address' => self::resolveIpAddress($commentData),
+            'username' => self::resolveUsername($commentData),
+            'request_method' => strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'POST')),
+            'request_uri' => (string) ($_SERVER['REQUEST_URI'] ?? ''),
+            'request_path' => (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH),
+            'rule_group' => 'comment_moderation',
+            'rule_id' => 'wordpress_pending_review',
+            'reason' => __('Comment entered the moderation queue.', 'vulntitan'),
+            'details' => [
+                'action' => 'hold',
+                'approval_status' => 'pending',
+                'post_id' => (int) ($commentData['comment_post_ID'] ?? 0),
+                'link_count' => self::countLinks($commentContent),
+                'author_url_domain' => $authorDomain,
+            ],
+            'context' => [
+                'comment_hash' => self::buildCommentHash($normalizedContent),
+                'external_domains' => array_values(array_unique($externalDomains)),
+            ],
         ]);
     }
 
@@ -478,6 +635,216 @@ class CommentSpamService
         preg_match_all('/https?:\/\/|www\./i', $content, $matches);
 
         return is_array($matches[0] ?? null) ? count($matches[0]) : 0;
+    }
+
+    /**
+     * @return array<int,string>
+     */
+    protected static function extractExternalDomains(string $content, string $authorDomain = ''): array
+    {
+        $domains = self::extractLinkDomains($content);
+
+        if ($authorDomain !== '') {
+            $domains[] = $authorDomain;
+        }
+
+        return array_values(array_filter($domains, [__CLASS__, 'isExternalDomain']));
+    }
+
+    /**
+     * @return array<int,string>
+     */
+    protected static function extractLinkDomains(string $content): array
+    {
+        if ($content === '') {
+            return [];
+        }
+
+        preg_match_all('~(?:https?://|www\.)[^\s<>"\']+~iu', $content, $matches);
+        $rawUrls = is_array($matches[0] ?? null) ? $matches[0] : [];
+        $domains = [];
+
+        foreach ($rawUrls as $rawUrl) {
+            if (!is_string($rawUrl)) {
+                continue;
+            }
+
+            $domain = self::normalizeDomain($rawUrl);
+            if ($domain !== '') {
+                $domains[] = $domain;
+            }
+        }
+
+        return $domains;
+    }
+
+    protected static function normalizeDomain(string $value): string
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return '';
+        }
+
+        if (strpos($value, '://') === false) {
+            $value = 'https://' . ltrim($value, '/');
+        }
+
+        $host = wp_parse_url($value, PHP_URL_HOST);
+        if (!is_string($host) || $host === '') {
+            return '';
+        }
+
+        $host = strtolower(trim($host));
+
+        return strpos($host, 'www.') === 0 ? substr($host, 4) : $host;
+    }
+
+    protected static function isExternalDomain(string $domain): bool
+    {
+        $normalizedDomain = self::normalizeDomain($domain);
+        if ($normalizedDomain === '') {
+            return false;
+        }
+
+        $siteDomain = self::normalizeDomain((string) home_url('/'));
+        if ($siteDomain === '') {
+            return true;
+        }
+
+        return $normalizedDomain !== $siteDomain
+            && substr($normalizedDomain, -strlen('.' . $siteDomain)) !== '.' . $siteDomain;
+    }
+
+    /**
+     * @param array<int,string> $domains
+     * @return array{0:string,1:int}
+     */
+    protected static function findTopDomain(array $domains): array
+    {
+        if ($domains === []) {
+            return ['', 0];
+        }
+
+        $counts = array_count_values(array_filter($domains, 'is_string'));
+        if ($counts === []) {
+            return ['', 0];
+        }
+
+        arsort($counts);
+        $topDomain = (string) array_key_first($counts);
+
+        return [$topDomain, (int) ($counts[$topDomain] ?? 0)];
+    }
+
+    /**
+     * @return array<int,string>
+     */
+    protected static function matchSpamKeywords(string $content): array
+    {
+        if ($content === '') {
+            return [];
+        }
+
+        $matches = [];
+
+        foreach (self::getSpamKeywordPatterns() as $label => $pattern) {
+            if (!is_string($pattern) || @preg_match($pattern, '') === false) {
+                continue;
+            }
+
+            if (preg_match($pattern, $content)) {
+                $matches[] = (string) $label;
+            }
+        }
+
+        return $matches;
+    }
+
+    /**
+     * @return array<int,string>
+     */
+    protected static function getSpamKeywordPatterns(): array
+    {
+        $patterns = [
+            'casino' => '/\bcasino(?:s)?\b/iu',
+            'betting' => '/\b(?:bet(?:s|ting)?|sportsbook|bookmaker(?:s)?)\b/iu',
+            'gambling' => '/\b(?:gambl(?:e|ing)|wager(?:s|ing)?)\b/iu',
+            'slots' => '/\b(?:slot(?:s)?|jackpot(?:s)?|roulette|blackjack|baccarat|poker|free\s*spin(?:s)?)\b/iu',
+            'pharma' => '/\b(?:viagra|cialis|levitra|pharmacy|pill(?:s)?)\b/iu',
+            'adult' => '/\b(?:adult|porn|xxx|escort(?:s)?)\b/iu',
+            'loans' => '/\b(?:loan(?:s)?|payday\s*loan(?:s)?|cash\s*advance|debt\s*relief)\b/iu',
+            'crypto' => '/\b(?:crypto|bitcoin|forex|trading\s*signal(?:s)?)\b/iu',
+            'seo' => '/\b(?:seo(?:\s+services?)?|backlink(?:s)?|guest\s+post(?:ing)?|domain\s+authority)\b/iu',
+        ];
+
+        $filtered = apply_filters('vulntitan_comment_spam_keyword_patterns', $patterns);
+
+        return is_array($filtered) ? $filtered : $patterns;
+    }
+
+    /**
+     * @return array<int,string>
+     */
+    protected static function matchPromotionalPhrases(string $content): array
+    {
+        if ($content === '') {
+            return [];
+        }
+
+        $matches = [];
+
+        foreach (self::getPromotionalPhrasePatterns() as $label => $pattern) {
+            if (!is_string($pattern) || @preg_match($pattern, '') === false) {
+                continue;
+            }
+
+            if (preg_match($pattern, $content)) {
+                $matches[] = (string) $label;
+            }
+        }
+
+        return $matches;
+    }
+
+    /**
+     * @return array<int|string,string>
+     */
+    protected static function getPromotionalPhrasePatterns(): array
+    {
+        $patterns = [
+            'check_it_out' => '/\bcheck\s+(?:it|this|them)\s+out\b/iu',
+            'go_to_spot' => '/\bgo-to\s+spot\b/iu',
+            'quick_bets' => '/\bquick\s+bets?\b/iu',
+            'best_odds' => '/\bbest\s+odds\b/iu',
+            'join_now' => '/\bjoin\s+now\b/iu',
+            'visit_site' => '/\bvisit\s+(?:my|our|this)\s+(?:site|website)\b/iu',
+        ];
+
+        $filtered = apply_filters('vulntitan_comment_promotional_phrase_patterns', $patterns);
+
+        return is_array($filtered) ? $filtered : $patterns;
+    }
+
+    protected static function countWords(string $content): int
+    {
+        if ($content === '') {
+            return 0;
+        }
+
+        preg_match_all('/[\p{L}\p{N}]+(?:[\'’-][\p{L}\p{N}]+)*/u', $content, $matches);
+
+        return is_array($matches[0] ?? null) ? count($matches[0]) : 0;
+    }
+
+    protected static function measureLength(string $content): int
+    {
+        if ($content === '') {
+            return 0;
+        }
+
+        return function_exists('mb_strlen')
+            ? (int) mb_strlen($content, 'UTF-8')
+            : strlen($content);
     }
 
     protected static function isAuthenticatedCommenter(array $commentData): bool
