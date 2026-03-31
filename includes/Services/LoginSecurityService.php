@@ -21,6 +21,11 @@ class LoginSecurityService
     protected const TRUSTED_COOKIE = 'vulntitan_2fa_trusted';
     protected const CHALLENGE_TTL = 10 * MINUTE_IN_SECONDS;
     protected const RECOVERY_PREVIEW_TTL = 15 * MINUTE_IN_SECONDS;
+    protected const ATTEMPT_PREFIX = 'vulntitan_2fa_attempt_';
+    protected const BLOCK_PREFIX = 'vulntitan_2fa_block_';
+    protected const MAX_CHALLENGE_ATTEMPTS = 5;
+    protected const ATTEMPT_WINDOW = 10 * MINUTE_IN_SECONDS;
+    protected const BLOCK_TTL = 10 * MINUTE_IN_SECONDS;
     protected static bool $booted = false;
 
     public static function boot(): void
@@ -107,6 +112,14 @@ class LoginSecurityService
             return $user;
         }
 
+        $rateLimit = self::getTwoFactorRateLimitState($user->ID, FirewallService::detectClientIp());
+        if (!empty($rateLimit['blocked'])) {
+            return new WP_Error(
+                'vulntitan_2fa_rate_limited',
+                self::getTwoFactorRateLimitMessage((int) ($rateLimit['remaining_seconds'] ?? self::BLOCK_TTL))
+            );
+        }
+
         $challengeId = self::createChallenge($user);
         $redirectUrl = add_query_arg([
             'action' => 'vulntitan_2fa',
@@ -143,6 +156,18 @@ class LoginSecurityService
             );
         }
 
+        $ipAddress = FirewallService::detectClientIp();
+        $rateLimit = self::getTwoFactorRateLimitState($user->ID, $ipAddress);
+        if (!empty($rateLimit['blocked'])) {
+            self::deleteChallenge($challengeId);
+            self::renderChallengePage(
+                __('Two-Factor Authentication', 'vulntitan'),
+                self::getTwoFactorRateLimitMessage((int) ($rateLimit['remaining_seconds'] ?? self::BLOCK_TTL)),
+                [],
+                true
+            );
+        }
+
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
             $nonce = isset($_POST[self::CHALLENGE_NONCE]) ? (string) wp_unslash($_POST[self::CHALLENGE_NONCE]) : '';
             if ($nonce === '' || !wp_verify_nonce($nonce, self::CHALLENGE_ACTION)) {
@@ -160,6 +185,7 @@ class LoginSecurityService
 
                 if ($isValid) {
                     self::deleteChallenge($challengeId);
+                    self::clearTwoFactorRateLimitState($user->ID, $ipAddress);
                     self::finalizeAuthenticatedLogin(
                         $user,
                         !empty($challenge['remember']),
@@ -180,6 +206,17 @@ class LoginSecurityService
                     'rule_id' => 'totp_verification_failed',
                     'reason' => 'Invalid two-factor verification code.',
                 ]);
+
+                $rateLimit = self::recordFailedTwoFactorAttempt($user, $ipAddress);
+                if (!empty($rateLimit['blocked'])) {
+                    self::deleteChallenge($challengeId);
+                    self::renderChallengePage(
+                        __('Two-Factor Authentication', 'vulntitan'),
+                        self::getTwoFactorRateLimitMessage((int) ($rateLimit['remaining_seconds'] ?? self::BLOCK_TTL)),
+                        [],
+                        true
+                    );
+                }
 
                 $errorMessage = __('The verification code was invalid. Please try again.', 'vulntitan');
             }
@@ -622,6 +659,97 @@ class LoginSecurityService
         }
 
         delete_transient(self::CHALLENGE_PREFIX . $challengeId);
+    }
+
+    protected static function getTwoFactorRateLimitState(int $userId, string $ipAddress): array
+    {
+        $blockedUntil = (int) get_transient(self::getTwoFactorBlockKey($userId, $ipAddress));
+        if ($blockedUntil > time()) {
+            return [
+                'blocked' => true,
+                'remaining_seconds' => max(1, $blockedUntil - time()),
+            ];
+        }
+
+        if ($blockedUntil > 0) {
+            delete_transient(self::getTwoFactorBlockKey($userId, $ipAddress));
+        }
+
+        return [
+            'blocked' => false,
+            'remaining_seconds' => 0,
+        ];
+    }
+
+    protected static function recordFailedTwoFactorAttempt(WP_User $user, string $ipAddress): array
+    {
+        $attemptKey = self::getTwoFactorAttemptKey($user->ID, $ipAddress);
+        $data = get_transient($attemptKey);
+
+        if (!is_array($data)) {
+            $data = [
+                'count' => 0,
+                'started_at' => time(),
+            ];
+        }
+
+        $data['count'] = max(0, (int) ($data['count'] ?? 0)) + 1;
+        $data['started_at'] = (int) ($data['started_at'] ?? time());
+        set_transient($attemptKey, $data, self::ATTEMPT_WINDOW);
+
+        if ((int) $data['count'] < self::MAX_CHALLENGE_ATTEMPTS) {
+            return [
+                'blocked' => false,
+                'remaining_seconds' => 0,
+            ];
+        }
+
+        $blockedUntil = time() + self::BLOCK_TTL;
+        set_transient(self::getTwoFactorBlockKey($user->ID, $ipAddress), $blockedUntil, self::BLOCK_TTL);
+        delete_transient($attemptKey);
+
+        FirewallService::logEvent('login_blocked', [
+            'ip_address' => $ipAddress,
+            'username' => $user->user_login,
+            'user_id' => $user->ID,
+            'event_source' => 'login_security',
+            'rule_group' => 'two_factor',
+            'rule_id' => 'totp_rate_limited',
+            'reason' => 'Too many invalid two-factor verification attempts.',
+            'details' => [
+                'attempts' => (int) $data['count'],
+                'retry_after_seconds' => self::BLOCK_TTL,
+            ],
+        ]);
+
+        return [
+            'blocked' => true,
+            'remaining_seconds' => self::BLOCK_TTL,
+        ];
+    }
+
+    protected static function clearTwoFactorRateLimitState(int $userId, string $ipAddress): void
+    {
+        delete_transient(self::getTwoFactorAttemptKey($userId, $ipAddress));
+        delete_transient(self::getTwoFactorBlockKey($userId, $ipAddress));
+    }
+
+    protected static function getTwoFactorAttemptKey(int $userId, string $ipAddress): string
+    {
+        return self::ATTEMPT_PREFIX . md5($userId . '|' . ($ipAddress !== '' ? $ipAddress : 'unknown'));
+    }
+
+    protected static function getTwoFactorBlockKey(int $userId, string $ipAddress): string
+    {
+        return self::BLOCK_PREFIX . md5($userId . '|' . ($ipAddress !== '' ? $ipAddress : 'unknown'));
+    }
+
+    protected static function getTwoFactorRateLimitMessage(int $remainingSeconds): string
+    {
+        return sprintf(
+            __('Too many two-factor verification attempts. Try again in %d minute(s).', 'vulntitan'),
+            max(1, (int) ceil($remainingSeconds / MINUTE_IN_SECONDS))
+        );
     }
 
     protected static function renderChallengePage(string $title, string $message = '', array $context = [], bool $isFatal = false): void

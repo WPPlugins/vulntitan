@@ -207,7 +207,8 @@ class Firewall extends TemplateParts
                                                     <label class="vulntitan-firewall-field">
                                                         <span class="vulntitan-firewall-field-label"><?php esc_html_e('Trusted Proxy IPs', 'vulntitan'); ?></span>
                                                         <textarea id="vulntitan-firewall-trusted-proxies" class="vulntitan-firewall-textarea" rows="4" placeholder="203.0.113.10"></textarea>
-                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Add one IP per line or comma-separated. Only these proxies will be trusted for X-Forwarded-For / X-Real-IP headers.', 'vulntitan'); ?></small>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Add one IP or CIDR per line or comma-separated. Only these proxies will be trusted for X-Forwarded-For / X-Real-IP headers.', 'vulntitan'); ?></small>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Private proxy addresses are not trusted automatically. List them here if your reverse proxy or load balancer terminates traffic on a private network.', 'vulntitan'); ?></small>
                                                         <small class="vulntitan-firewall-field-help"><?php esc_html_e('If you use Cloudflare, enable the toggle above (no manual IP list needed).', 'vulntitan'); ?></small>
                                                     </label>
                                                 </div>

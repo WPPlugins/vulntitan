@@ -12,6 +12,7 @@ class CaptchaService
     protected const CONTEXT_COMMENT = 'comment';
     protected static bool $booted = false;
     protected static bool $renderedWidget = false;
+    protected static array $commentRequestFieldOverrides = [];
 
     public static function boot(): void
     {
@@ -31,6 +32,8 @@ class CaptchaService
         add_filter('authenticate', [__CLASS__, 'verifyLoginCaptcha'], 40, 3);
         add_filter('registration_errors', [__CLASS__, 'verifyRegistrationCaptcha'], 20, 3);
         add_action('lostpassword_post', [__CLASS__, 'verifyLostPasswordCaptcha'], 10, 2);
+        add_filter('preprocess_comment', [__CLASS__, 'clearCommentRequestContext'], 1);
+        add_filter('rest_preprocess_comment', [__CLASS__, 'captureRestCommentContext'], 5, 2);
         add_filter('pre_comment_approved', [__CLASS__, 'verifyCommentCaptcha'], 8, 2);
     }
 
@@ -176,10 +179,6 @@ class CaptchaService
             return $approved;
         }
 
-        if (defined('REST_REQUEST') && REST_REQUEST) {
-            return $approved;
-        }
-
         $verification = self::verifyCurrentRequestToken();
         if ($verification['success']) {
             return $approved;
@@ -311,7 +310,50 @@ class CaptchaService
     {
         $field = $provider === 'turnstile' ? 'cf-turnstile-response' : 'h-captcha-response';
 
+        if (array_key_exists($field, self::$commentRequestFieldOverrides)) {
+            return trim((string) self::$commentRequestFieldOverrides[$field]);
+        }
+
         return trim((string) wp_unslash($_POST[$field] ?? $_REQUEST[$field] ?? ''));
+    }
+
+    /**
+     * @param array<string,mixed> $commentData
+     * @return array<string,mixed>
+     */
+    public static function clearCommentRequestContext(array $commentData): array
+    {
+        self::$commentRequestFieldOverrides = [];
+
+        return $commentData;
+    }
+
+    /**
+     * @param array<string,mixed> $preparedComment
+     * @return array<string,mixed>
+     */
+    public static function captureRestCommentContext(array $preparedComment, $request): array
+    {
+        self::$commentRequestFieldOverrides = self::extractRestCommentRequestFields($request);
+
+        return $preparedComment;
+    }
+
+    protected static function extractRestCommentRequestFields($request): array
+    {
+        if (!is_object($request) || !method_exists($request, 'get_param')) {
+            return [];
+        }
+
+        $fields = [];
+        foreach (['cf-turnstile-response', 'h-captcha-response'] as $field) {
+            $value = $request->get_param($field);
+            if (is_scalar($value) || $value === null) {
+                $fields[$field] = trim((string) $value);
+            }
+        }
+
+        return $fields;
     }
 
     protected static function isContextEnabled(string $context): bool

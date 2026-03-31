@@ -8,6 +8,8 @@ class FluentFormSpamService
     protected const HONEYPOT_FIELD = '_vulntitan_ff_hp';
     protected const RATE_LIMIT_PREFIX = 'vulntitan_fluentforms_rate_';
     protected const MIN_TOKEN_AGE = 1;
+    protected const MAX_TOKEN_AGE = 2 * HOUR_IN_SECONDS;
+    protected const MAX_TOKEN_FUTURE_SKEW = 5 * MINUTE_IN_SECONDS;
     protected const BLOCK_MESSAGE = 'Your submission was blocked because the system detected spam or abuse. Remove excessive links and try again.';
 
     protected static bool $booted = false;
@@ -628,6 +630,8 @@ class FluentFormSpamService
         $timestamp = (int) $timestampRaw;
         $tokenFormId = (int) $formIdRaw;
         $expected = wp_hash($timestampRaw . '|' . $formIdRaw . '|' . self::TOKEN_FIELD);
+        $now = time();
+        $age = max(0, $now - $timestamp);
 
         if ($timestamp <= 0 || $tokenFormId < 0 || !hash_equals($expected, $signature)) {
             return [
@@ -645,11 +649,26 @@ class FluentFormSpamService
             ];
         }
 
+        if ($timestamp > ($now + self::MAX_TOKEN_FUTURE_SKEW) || $age > self::getTokenMaxAge($formId)) {
+            return [
+                'present' => true,
+                'valid' => false,
+                'age' => $age,
+            ];
+        }
+
         return [
             'present' => true,
             'valid' => true,
-            'age' => max(0, time() - $timestamp),
+            'age' => $age,
         ];
+    }
+
+    protected static function getTokenMaxAge(int $formId): int
+    {
+        $maxAge = (int) apply_filters('vulntitan_form_token_max_age', self::MAX_TOKEN_AGE, 'fluent_forms', $formId);
+
+        return max(self::MIN_TOKEN_AGE, $maxAge);
     }
 
     /**

@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.17] - 2026-03-31
+### Added
+- Logged comments that land in the WordPress moderation queue into the firewall activity stream and weekly digest reporting.
+- Expanded the weekly digest protection profile and activity summaries to cover comment moderation and form-spam signals.
+
+### Changed
+- Refined the weekly digest email layout so two-column sections collapse cleanly on mobile screens.
+
+### Security
+- Hardened malware and integrity scan actions with stricter capability checks, safer in-root path validation, and server-side verification of auto-fix targets.
+- Enforced signed anti-spam tokens and CAPTCHA handling on REST comment submissions when anonymous REST comments are exposed elsewhere.
+- Tightened trusted proxy handling, bounded anti-spam token lifetimes, rate-limited 2FA challenge attempts, and moved maintenance self-heal work off the hot request path.
+
 ## [2.1.16] - 2026-03-25
 ### Added
 - Tightened Comment Shield spam detection with casino, betting, gambling, promotional-link, repeated-domain, and thin-link heuristics for guest comments.

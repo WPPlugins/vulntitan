@@ -11,6 +11,8 @@ class CommentSpamService
     protected const DUPLICATE_PREFIX = 'vulntitan_cs_dup_';
     protected const RATE_LIMIT_PREFIX = 'vulntitan_cs_rate_';
     protected const MIN_TOKEN_AGE = 1;
+    protected const MAX_TOKEN_AGE = 2 * HOUR_IN_SECONDS;
+    protected const MAX_TOKEN_FUTURE_SKEW = 5 * MINUTE_IN_SECONDS;
     protected const SHORT_COMMENT_MAX_WORDS = 3;
     protected const SHORT_COMMENT_MAX_LENGTH = 40;
 
@@ -23,6 +25,7 @@ class CommentSpamService
      * @var array<string,mixed>|null
      */
     protected static ?array $pendingDecision = null;
+    protected static array $requestFieldOverrides = [];
 
     public static function boot(): void
     {
@@ -49,6 +52,9 @@ class CommentSpamService
         if (function_exists('get_the_ID')) {
             $postId = (int) get_the_ID();
         }
+        if ($postId <= 0 && function_exists('get_queried_object_id')) {
+            $postId = (int) get_queried_object_id();
+        }
 
         echo '<p class="comment-form-vulntitan-honeypot" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">';
         echo '<label for="vulntitan-contact-hp">' . esc_html__('Leave this field empty', 'vulntitan') . '</label>';
@@ -59,6 +65,7 @@ class CommentSpamService
 
     public static function captureCommentDecision(array $commentData): array
     {
+        self::$requestFieldOverrides = [];
         self::$pendingDecision = self::evaluateDecision($commentData, false);
 
         return $commentData;
@@ -70,6 +77,7 @@ class CommentSpamService
      */
     public static function captureRestCommentDecision(array $preparedComment, $request): array
     {
+        self::$requestFieldOverrides = self::extractRestRequestFields($request);
         self::$pendingDecision = self::evaluateDecision($preparedComment, true);
 
         return $preparedComment;
@@ -194,43 +202,57 @@ class CommentSpamService
             );
         }
 
-        if (!$isRest) {
-            $tokenValidation = self::validateFormToken((string) self::readRequestField(self::TOKEN_FIELD), $postId);
-            if (!empty($tokenValidation['present']) && empty($tokenValidation['valid'])) {
-                return self::buildDecisionFromSuspiciousAction(
-                    (string) ($settings['comment_suspicious_action'] ?? 'hold'),
-                    'invalid_form_token',
-                    __('Comment form token validation failed.', 'vulntitan'),
-                    [
-                        'post_id' => $postId,
-                        'rate_count' => $rateCount,
-                        'window_minutes' => $rateWindowMinutes,
-                    ],
-                    [
-                        'comment_hash' => self::buildCommentHash($normalizedContent),
-                    ]
-                );
-            }
+        $tokenValidation = self::validateFormToken((string) self::readRequestField(self::TOKEN_FIELD), $postId);
+        if ($isRest && !self::isAuthenticatedCommenter($commentData) && empty($tokenValidation['present'])) {
+            return self::buildDecisionFromSuspiciousAction(
+                (string) ($settings['comment_suspicious_action'] ?? 'hold'),
+                'missing_form_token',
+                __('REST comment request is missing the signed anti-spam token.', 'vulntitan'),
+                [
+                    'post_id' => $postId,
+                    'rate_count' => $rateCount,
+                    'window_minutes' => $rateWindowMinutes,
+                ],
+                [
+                    'comment_hash' => self::buildCommentHash($normalizedContent),
+                ]
+            );
+        }
 
-            $minSeconds = max(self::MIN_TOKEN_AGE, (int) ($settings['submission_min_submit_seconds'] ?? $settings['comment_min_submit_seconds'] ?? 3));
-            $tokenAge = (int) ($tokenValidation['age'] ?? 0);
-            if (!empty($tokenValidation['valid']) && $tokenAge > 0 && $tokenAge < $minSeconds) {
-                return self::buildDecisionFromSuspiciousAction(
-                    (string) ($settings['comment_suspicious_action'] ?? 'hold'),
-                    'submitted_too_fast',
-                    __('Comment was submitted faster than the configured minimum time threshold.', 'vulntitan'),
-                    [
-                        'post_id' => $postId,
-                        'rate_count' => $rateCount,
-                        'window_minutes' => $rateWindowMinutes,
-                        'submitted_after_seconds' => $tokenAge,
-                        'minimum_seconds' => $minSeconds,
-                    ],
-                    [
-                        'comment_hash' => self::buildCommentHash($normalizedContent),
-                    ]
-                );
-            }
+        if (!empty($tokenValidation['present']) && empty($tokenValidation['valid'])) {
+            return self::buildDecisionFromSuspiciousAction(
+                (string) ($settings['comment_suspicious_action'] ?? 'hold'),
+                'invalid_form_token',
+                __('Comment form token validation failed.', 'vulntitan'),
+                [
+                    'post_id' => $postId,
+                    'rate_count' => $rateCount,
+                    'window_minutes' => $rateWindowMinutes,
+                ],
+                [
+                    'comment_hash' => self::buildCommentHash($normalizedContent),
+                ]
+            );
+        }
+
+        $minSeconds = max(self::MIN_TOKEN_AGE, (int) ($settings['submission_min_submit_seconds'] ?? $settings['comment_min_submit_seconds'] ?? 3));
+        $tokenAge = (int) ($tokenValidation['age'] ?? 0);
+        if (!empty($tokenValidation['valid']) && $tokenAge > 0 && $tokenAge < $minSeconds) {
+            return self::buildDecisionFromSuspiciousAction(
+                (string) ($settings['comment_suspicious_action'] ?? 'hold'),
+                'submitted_too_fast',
+                __('Comment was submitted faster than the configured minimum time threshold.', 'vulntitan'),
+                [
+                    'post_id' => $postId,
+                    'rate_count' => $rateCount,
+                    'window_minutes' => $rateWindowMinutes,
+                    'submitted_after_seconds' => $tokenAge,
+                    'minimum_seconds' => $minSeconds,
+                ],
+                [
+                    'comment_hash' => self::buildCommentHash($normalizedContent),
+                ]
+            );
         }
 
         if ($normalizedContent !== '') {
@@ -885,6 +907,8 @@ class CommentSpamService
         $timestamp = (int) $timestampRaw;
         $tokenPostId = (int) $postIdRaw;
         $expected = wp_hash($timestampRaw . '|' . $postIdRaw . '|' . self::TOKEN_FIELD);
+        $now = time();
+        $age = max(0, $now - $timestamp);
 
         if ($timestamp <= 0 || $tokenPostId < 0 || !hash_equals($expected, $signature)) {
             return [
@@ -902,15 +926,34 @@ class CommentSpamService
             ];
         }
 
+        if ($timestamp > ($now + self::MAX_TOKEN_FUTURE_SKEW) || $age > self::getTokenMaxAge()) {
+            return [
+                'present' => true,
+                'valid' => false,
+                'age' => $age,
+            ];
+        }
+
         return [
             'present' => true,
             'valid' => true,
-            'age' => max(0, time() - $timestamp),
+            'age' => $age,
         ];
+    }
+
+    protected static function getTokenMaxAge(): int
+    {
+        $maxAge = (int) apply_filters('vulntitan_comment_token_max_age', self::MAX_TOKEN_AGE);
+
+        return max(self::MIN_TOKEN_AGE, $maxAge);
     }
 
     protected static function readRequestField(string $field): string
     {
+        if (array_key_exists($field, self::$requestFieldOverrides)) {
+            return trim((string) self::$requestFieldOverrides[$field]);
+        }
+
         if (!isset($_REQUEST[$field])) {
             return '';
         }
@@ -921,5 +964,22 @@ class CommentSpamService
         }
 
         return trim((string) $value);
+    }
+
+    protected static function extractRestRequestFields($request): array
+    {
+        if (!is_object($request) || !method_exists($request, 'get_param')) {
+            return [];
+        }
+
+        $fields = [];
+        foreach ([self::TOKEN_FIELD, self::HONEYPOT_FIELD] as $field) {
+            $value = $request->get_param($field);
+            if (is_scalar($value) || $value === null) {
+                $fields[$field] = trim((string) $value);
+            }
+        }
+
+        return $fields;
     }
 }

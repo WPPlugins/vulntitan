@@ -1147,10 +1147,7 @@ class FirewallService
         $server = $_SERVER;
         $remoteAddr = isset($server['REMOTE_ADDR']) ? trim((string) $server['REMOTE_ADDR']) : '';
         $settings = self::getSettings();
-        $trustedProxies = self::getTrustedProxyIps($settings);
-        $trustCloudflare = !empty($settings['trust_cloudflare']);
-        $trustForwarded = self::isTrustedProxy($remoteAddr, $trustedProxies)
-            || ($trustCloudflare && self::isCloudflareIp($remoteAddr));
+        $trustForwarded = self::shouldTrustForwardedHeaders($remoteAddr, $settings);
 
         if ($trustForwarded) {
             if (!empty($server['HTTP_CF_CONNECTING_IP'])) {
@@ -1198,8 +1195,7 @@ class FirewallService
         $trustedProxies = self::getTrustedProxyIps($settings);
         $trustCloudflare = !empty($settings['trust_cloudflare']);
         $isCloudflare = self::isCloudflareIp($remoteAddr);
-        $trustForwarded = self::isTrustedProxy($remoteAddr, $trustedProxies)
-            || ($trustCloudflare && $isCloudflare);
+        $trustForwarded = self::shouldTrustForwardedHeaders($remoteAddr, $settings);
 
         return [
             'has_forwarded_headers' => $hasForwardedHeaders,
@@ -1242,11 +1238,21 @@ class FirewallService
             }
         }
 
-        $trusted = array_filter(array_map('trim', $trusted), static function ($ip) {
-            return $ip !== '';
-        });
+        return self::sanitizeTrustedProxyList($trusted);
+    }
 
-        return array_values(array_unique($trusted));
+    protected static function shouldTrustForwardedHeaders(string $remoteAddr, ?array $settings = null): bool
+    {
+        if ($settings === null) {
+            $settings = self::getSettings();
+        }
+
+        $trustedProxies = self::getTrustedProxyIps($settings);
+        if (self::isTrustedProxy($remoteAddr, $trustedProxies)) {
+            return true;
+        }
+
+        return !empty($settings['trust_cloudflare']) && self::isCloudflareIp($remoteAddr);
     }
 
     protected static function isTrustedProxy(string $remoteAddr, array $trustedProxies): bool
@@ -1255,11 +1261,26 @@ class FirewallService
             return false;
         }
 
-        if (in_array($remoteAddr, $trustedProxies, true)) {
-            return true;
+        foreach ($trustedProxies as $trustedProxy) {
+            $rule = self::sanitizeTrustedProxyRule((string) $trustedProxy);
+            if ($rule === '') {
+                continue;
+            }
+
+            if (strpos($rule, '/') !== false) {
+                if (self::ipInCidr($remoteAddr, $rule)) {
+                    return true;
+                }
+
+                continue;
+            }
+
+            if ($remoteAddr === $rule) {
+                return true;
+            }
         }
 
-        return self::isPrivateIp($remoteAddr);
+        return false;
     }
 
     protected static function isCloudflareIp(string $ip): bool
@@ -1533,7 +1554,7 @@ class FirewallService
             $defaults['two_factor_roles']
         );
         $lockoutAllowlist = self::sanitizeIpList($settings['lockout_allowlist_ips'] ?? $defaults['lockout_allowlist_ips']);
-        $trustedProxies = self::sanitizeIpList($settings['trusted_proxies'] ?? $defaults['trusted_proxies']);
+        $trustedProxies = self::sanitizeTrustedProxyList($settings['trusted_proxies'] ?? $defaults['trusted_proxies']);
         $weeklySummaryRecipient = sanitize_email((string) ($settings['weekly_summary_email_recipient'] ?? $defaults['weekly_summary_email_recipient']));
 
         if ($weeklySummaryRecipient === '') {
@@ -1640,6 +1661,62 @@ class FirewallService
         }
 
         return array_values($ips);
+    }
+
+    protected static function sanitizeTrustedProxyList($value): array
+    {
+        if (is_array($value)) {
+            $rawItems = $value;
+        } else {
+            $rawItems = preg_split('/[\r\n,]+/', (string) $value) ?: [];
+        }
+
+        $rules = [];
+
+        foreach ($rawItems as $item) {
+            $rule = self::sanitizeTrustedProxyRule((string) $item);
+            if ($rule === '') {
+                continue;
+            }
+
+            $rules[$rule] = $rule;
+        }
+
+        return array_values($rules);
+    }
+
+    protected static function sanitizeTrustedProxyRule(string $rule): string
+    {
+        $rule = trim($rule);
+        if ($rule === '') {
+            return '';
+        }
+
+        if (strpos($rule, '/') === false) {
+            return self::sanitizeIp($rule);
+        }
+
+        [$ip, $maskRaw] = explode('/', $rule, 2);
+        $ip = self::sanitizeIp($ip);
+        if ($ip === '' || !preg_match('/^\d{1,3}$/', $maskRaw)) {
+            return '';
+        }
+
+        $mask = (int) $maskRaw;
+
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            if ($mask < 0 || $mask > 32) {
+                return '';
+            }
+        } elseif (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+            if ($mask < 0 || $mask > 128) {
+                return '';
+            }
+        } else {
+            return '';
+        }
+
+        return $ip . '/' . $mask;
     }
 
     protected static function sanitizeRoleList($value, array $fallback): array

@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.16
+Stable tag: 2.1.17
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,18 +59,20 @@ VulnTitan includes firewall, WAF, login protection, and anti-spam controls to bl
 - CAPTCHA protection for login, registration, lost-password, and optional comment forms
 - XML-RPC allow, disable, or rate-limit policy controls with IP allowlisting
 - Weak-password blocking during profile updates, password resets, and compatible registrations
-- Comment Shield with honeypot, submit-time validation, duplicate detection, guest link limits, and IP rate limiting
+- Comment Shield with honeypot, signed tokens, submit-time validation, duplicate detection, guest link limits, IP rate limiting, and moderation-aware logging
 - Form Shield for Contact Form 7 and Fluent Forms with honeypot, signed submit tokens, link heuristics, repeated-domain detection, and IP rate limiting
 - Form spam blocks are logged into the WAF/live feed with provider-aware source labels for easier review
 - Suspicious comments can be held for moderation or blocked immediately
+- REST comments can enforce signed anti-spam tokens and CAPTCHA when anonymous REST commenting is enabled elsewhere
 - Configurable custom login slug so administrators can use a private login URL instead of the default `wp-login.php`
 - Default `wp-login.php` and guest `wp-admin` access can be hidden behind a `404` response when custom login is enabled
-- Weekly executive security report email with 7-day firewall, login abuse, WAF, and comment spam statistics
+- Weekly executive security report email with 7-day firewall, login abuse, WAF, form spam, and comment moderation statistics
 
 = Security-First Architecture =
 
 - Secure storage and cleanup of scan queues and logs
 - Hardened backup handling outside `ABSPATH` by default
+- Hardened malware and integrity scan actions with stricter capability checks and in-root path validation
 - Adaptive performance tuning for safe large-site scanning
 
 = WP-CLI Support =
@@ -173,6 +175,12 @@ If you use Cloudflare, enable "Trust Cloudflare" in **VulnTitan > Firewall > Acc
 Yes. VulnTitan currently supports spam protection for Contact Form 7 and Fluent Forms, alongside native WordPress comment anti-spam controls.
 
 == Changelog ==
+
+= v2.1.17 - 31 Mar, 2026 =
+* Hardened malware and integrity scan actions with stricter capability checks, boundary-safe path validation, and server-side verification of auto-fix targets.
+* Closed the conditional REST comment bypass by enforcing signed anti-spam tokens and comment CAPTCHA on REST comment submissions as well.
+* Added stronger 2FA challenge throttling, tighter proxy trust handling, bounded anti-spam token lifetimes, and reduced hot-path maintenance overhead.
+* Expanded release metadata and readme coverage for comment moderation, digest reporting, and hardening updates.
 
 = v2.1.16 - 25 Mar, 2026 =
 * Tightened Comment Shield spam detection with casino, betting, gambling, promotional-link, repeated-domain, and thin-link comment heuristics for guest comments.

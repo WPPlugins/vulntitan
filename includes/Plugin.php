@@ -22,13 +22,16 @@ class Plugin {
     protected const MALWARE_BACKUP_MAX_FILES = 500;
     protected const FIREWALL_LOG_CLEANUP_HOOK = 'vulntitan_cleanup_firewall_logs';
     protected const WEEKLY_SUMMARY_EMAIL_HOOK = 'vulntitan_send_weekly_summary_email';
+    protected const COMPONENT_HEALTH_CHECK_TRANSIENT = 'vulntitan_component_health_check';
+    protected const COMPONENT_HEALTH_CHECK_TTL = 12 * HOUR_IN_SECONDS;
+    protected const COMPONENT_HEALTH_CHECK_RETRY_TTL = 15 * MINUTE_IN_SECONDS;
 
     public $admin;
 
     public function init(): void
     {
         $this->maybe_generate_baseline();
-        $this->ensure_firewall_components();
+        $this->maybeEnsureFirewallComponents();
         $this->register_scheduled_events();
         $this->register_cli_commands();
         LoginAccessService::boot();
@@ -58,6 +61,7 @@ class Plugin {
         wp_clear_scheduled_hook(self::MALWARE_BACKUP_CLEANUP_HOOK);
         wp_clear_scheduled_hook(self::FIREWALL_LOG_CLEANUP_HOOK);
         wp_clear_scheduled_hook(self::WEEKLY_SUMMARY_EMAIL_HOOK);
+        delete_transient(self::COMPONENT_HEALTH_CHECK_TRANSIENT);
         FirewallService::removeMuLoader();
     }
 
@@ -135,11 +139,52 @@ class Plugin {
         }
     }
 
-    protected function ensure_firewall_components(): void
+    protected function maybeEnsureFirewallComponents(): void
     {
-        FirewallService::ensureTable();
-        FirewallService::installMuLoader();
-        VulnerabilityRiskService::ensureTables();
+        if (!$this->shouldRunComponentHealthCheck()) {
+            return;
+        }
+
+        $success = $this->ensure_firewall_components();
+        set_transient(
+            self::COMPONENT_HEALTH_CHECK_TRANSIENT,
+            $success ? 'ok' : 'retry',
+            $success ? self::COMPONENT_HEALTH_CHECK_TTL : self::COMPONENT_HEALTH_CHECK_RETRY_TTL
+        );
+    }
+
+    protected function shouldRunComponentHealthCheck(): bool
+    {
+        if (defined('WP_INSTALLING') && WP_INSTALLING) {
+            return false;
+        }
+
+        if (get_transient(self::COMPONENT_HEALTH_CHECK_TRANSIENT)) {
+            return false;
+        }
+
+        if (defined('WP_CLI') && WP_CLI) {
+            return true;
+        }
+
+        if (defined('DOING_CRON') && DOING_CRON) {
+            return true;
+        }
+
+        if (function_exists('wp_doing_ajax') && wp_doing_ajax()) {
+            return false;
+        }
+
+        return is_admin();
+    }
+
+    protected function ensure_firewall_components(): bool
+    {
+        $firewallReady = FirewallService::ensureTable();
+        $muLoader = FirewallService::installMuLoader();
+        $vulnerabilityReady = VulnerabilityRiskService::ensureTables();
+
+        return $firewallReady && !empty($muLoader['success']) && $vulnerabilityReady;
     }
 
     protected function register_cli_commands(): void
