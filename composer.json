@@ -1,5 +1,7 @@
 {
     "name": "vulntitan/scanner",
+    "description": "WordPress security plugin with malware scanning, vulnerability detection, firewall protection, and anti-spam controls.",
+    "license": "GPL-2.0-or-later",
     "autoload": {
       "psr-4": {
         "VulnTitan\\": "includes/"

@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: VulnTitan - Malware Scanner, Vulnerability Scanner & Security 2.1.15\n"
+"Project-Id-Version: VulnTitan - Malware Scanner, Vulnerability Scanner & Security 2.1.18\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vulntitan\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"

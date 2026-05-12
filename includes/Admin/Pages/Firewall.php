@@ -45,88 +45,110 @@ class Firewall extends TemplateParts
 
                                 <div class="vulntitan-firewall-form">
                                     <div class="vulntitan-firewall-workspace">
-                                        <div class="vulntitan-firewall-tabs" role="tablist" aria-label="<?php esc_attr_e('Firewall setting groups', 'vulntitan'); ?>">
-                                            <button
-                                                type="button"
-                                                class="vulntitan-firewall-tab is-active"
-                                                id="vulntitan-firewall-tab-access"
-                                                data-firewall-tab="access"
-                                                role="tab"
-                                                aria-selected="true"
-                                                aria-controls="vulntitan-firewall-panel-access"
-                                            >
-                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Access Shield', 'vulntitan'); ?></span>
-                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Runtime, login gate, and hidden entry path.', 'vulntitan'); ?></span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="vulntitan-firewall-tab"
-                                                id="vulntitan-firewall-tab-identity"
-                                                data-firewall-tab="identity"
-                                                role="tab"
-                                                aria-selected="false"
-                                                aria-controls="vulntitan-firewall-panel-identity"
-                                                tabindex="-1"
-                                            >
-                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Identity Security', 'vulntitan'); ?></span>
-                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('2FA, CAPTCHA, XML-RPC policy, and password rules.', 'vulntitan'); ?></span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="vulntitan-firewall-tab"
-                                                id="vulntitan-firewall-tab-waf"
-                                                data-firewall-tab="waf"
-                                                role="tab"
-                                                aria-selected="false"
-                                                aria-controls="vulntitan-firewall-panel-waf"
-                                                tabindex="-1"
-                                            >
-                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('WAF Rules', 'vulntitan'); ?></span>
-                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Payload inspection and safe route exceptions.', 'vulntitan'); ?></span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="vulntitan-firewall-tab"
-                                                id="vulntitan-firewall-tab-approvals"
-                                                data-firewall-tab="approvals"
-                                                role="tab"
-                                                aria-selected="false"
-                                                aria-controls="vulntitan-firewall-panel-approvals"
-                                                tabindex="-1"
-                                            >
-                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Approvals', 'vulntitan'); ?></span>
-                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Review and approve safe plugin requests.', 'vulntitan'); ?></span>
-                                                <span class="vulntitan-firewall-tab-count" id="vulntitan-firewall-approvals-count" aria-hidden="true"></span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="vulntitan-firewall-tab"
-                                                id="vulntitan-firewall-tab-lockouts"
-                                                data-firewall-tab="lockouts"
-                                                role="tab"
-                                                aria-selected="false"
-                                                aria-controls="vulntitan-firewall-panel-lockouts"
-                                                tabindex="-1"
-                                            >
-                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Lockouts & Logs', 'vulntitan'); ?></span>
-                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Brute-force thresholds, lock windows, and retention.', 'vulntitan'); ?></span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                class="vulntitan-firewall-tab"
-                                                id="vulntitan-firewall-tab-spam"
-                                                data-firewall-tab="spam"
-                                                role="tab"
-                                                aria-selected="false"
-                                                aria-controls="vulntitan-firewall-panel-spam"
-                                                tabindex="-1"
-                                            >
-                                                <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Spam Protection', 'vulntitan'); ?></span>
-                                                <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Comments, forms, providers, and shared anti-spam heuristics.', 'vulntitan'); ?></span>
-                                            </button>
-                                        </div>
+                                        <div class="vulntitan-firewall-settings-layout">
+                                            <aside class="vulntitan-firewall-settings-nav" aria-label="<?php esc_attr_e('Firewall settings navigation', 'vulntitan'); ?>">
+                                                <div class="vulntitan-firewall-settings-nav-title"><?php esc_html_e('Settings sections', 'vulntitan'); ?></div>
+                                                <div class="vulntitan-firewall-tabs" role="tablist" aria-label="<?php esc_attr_e('Firewall setting groups', 'vulntitan'); ?>">
+                                                    <button
+                                                        type="button"
+                                                        class="vulntitan-firewall-tab is-active"
+                                                        id="vulntitan-firewall-tab-access"
+                                                        data-firewall-tab="access"
+                                                        role="tab"
+                                                        aria-selected="true"
+                                                        aria-controls="vulntitan-firewall-panel-access"
+                                                    >
+                                                        <span class="vulntitan-firewall-tab-copy">
+                                                            <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Access & Proxy', 'vulntitan'); ?></span>
+                                                            <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Firewall runtime, login URL, proxy trust.', 'vulntitan'); ?></span>
+                                                        </span>
+                                                        <span class="vulntitan-firewall-tab-chevron" aria-hidden="true"></span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        class="vulntitan-firewall-tab"
+                                                        id="vulntitan-firewall-tab-identity"
+                                                        data-firewall-tab="identity"
+                                                        role="tab"
+                                                        aria-selected="false"
+                                                        aria-controls="vulntitan-firewall-panel-identity"
+                                                        tabindex="-1"
+                                                    >
+                                                        <span class="vulntitan-firewall-tab-copy">
+                                                            <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Login & Identity', 'vulntitan'); ?></span>
+                                                            <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('2FA, CAPTCHA, XML-RPC, passwords.', 'vulntitan'); ?></span>
+                                                        </span>
+                                                        <span class="vulntitan-firewall-tab-chevron" aria-hidden="true"></span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        class="vulntitan-firewall-tab"
+                                                        id="vulntitan-firewall-tab-waf"
+                                                        data-firewall-tab="waf"
+                                                        role="tab"
+                                                        aria-selected="false"
+                                                        aria-controls="vulntitan-firewall-panel-waf"
+                                                        tabindex="-1"
+                                                    >
+                                                        <span class="vulntitan-firewall-tab-copy">
+                                                            <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Request Firewall', 'vulntitan'); ?></span>
+                                                            <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Payload rules and safe path exceptions.', 'vulntitan'); ?></span>
+                                                        </span>
+                                                        <span class="vulntitan-firewall-tab-chevron" aria-hidden="true"></span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        class="vulntitan-firewall-tab"
+                                                        id="vulntitan-firewall-tab-approvals"
+                                                        data-firewall-tab="approvals"
+                                                        role="tab"
+                                                        aria-selected="false"
+                                                        aria-controls="vulntitan-firewall-panel-approvals"
+                                                        tabindex="-1"
+                                                    >
+                                                        <span class="vulntitan-firewall-tab-copy">
+                                                            <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Approvals', 'vulntitan'); ?></span>
+                                                            <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Review blocked requests before allowing them.', 'vulntitan'); ?></span>
+                                                        </span>
+                                                        <span class="vulntitan-firewall-tab-count" id="vulntitan-firewall-approvals-count" aria-hidden="true"></span>
+                                                        <span class="vulntitan-firewall-tab-chevron" aria-hidden="true"></span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        class="vulntitan-firewall-tab"
+                                                        id="vulntitan-firewall-tab-lockouts"
+                                                        data-firewall-tab="lockouts"
+                                                        role="tab"
+                                                        aria-selected="false"
+                                                        aria-controls="vulntitan-firewall-panel-lockouts"
+                                                        tabindex="-1"
+                                                    >
+                                                        <span class="vulntitan-firewall-tab-copy">
+                                                            <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Lockouts & Reports', 'vulntitan'); ?></span>
+                                                            <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Failed login limits, retention, weekly digest.', 'vulntitan'); ?></span>
+                                                        </span>
+                                                        <span class="vulntitan-firewall-tab-chevron" aria-hidden="true"></span>
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        class="vulntitan-firewall-tab"
+                                                        id="vulntitan-firewall-tab-spam"
+                                                        data-firewall-tab="spam"
+                                                        role="tab"
+                                                        aria-selected="false"
+                                                        aria-controls="vulntitan-firewall-panel-spam"
+                                                        tabindex="-1"
+                                                    >
+                                                        <span class="vulntitan-firewall-tab-copy">
+                                                            <span class="vulntitan-firewall-tab-title"><?php esc_html_e('Spam Protection', 'vulntitan'); ?></span>
+                                                            <span class="vulntitan-firewall-tab-desc"><?php esc_html_e('Comments, forms, providers, shared heuristics.', 'vulntitan'); ?></span>
+                                                        </span>
+                                                        <span class="vulntitan-firewall-tab-chevron" aria-hidden="true"></span>
+                                                    </button>
+                                                </div>
+                                            </aside>
 
-                                        <div class="vulntitan-firewall-tab-panels">
+                                            <div class="vulntitan-firewall-tab-panels">
                                             <section
                                                 class="vulntitan-firewall-tab-panel is-active"
                                                 id="vulntitan-firewall-panel-access"
@@ -147,22 +169,6 @@ class Firewall extends TemplateParts
                                                 $proxyAlertStyle = $showProxyAlert ? '' : 'style="display:none;"';
                                                 $proxyDisabledStyle = $showProxyDisabledNotice ? '' : 'style="display:none;"';
                                                 ?>
-
-                                                <div id="vulntitan-firewall-proxy-alert" class="vulntitan-firewall-section vulntitan-firewall-section--warning" <?php echo $proxyAlertStyle; ?>>
-                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Proxy/CDN Detected', 'vulntitan'); ?></div>
-                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Forwarded headers are present. To record real visitor IPs and enforce lockouts correctly, enable Trust Cloudflare or add your proxy IPs below.', 'vulntitan'); ?></div>
-                                                    <?php if (!empty($proxyStatus['remote_addr'])) : ?>
-                                                        <small class="vulntitan-firewall-field-help">
-                                                            <?php esc_html_e('Current proxy address:', 'vulntitan'); ?>
-                                                            <code><?php echo esc_html($proxyStatus['remote_addr']); ?></code>
-                                                        </small>
-                                                    <?php endif; ?>
-                                                </div>
-
-                                                <div id="vulntitan-firewall-proxy-missing" class="vulntitan-firewall-section vulntitan-firewall-section--warning" <?php echo $proxyDisabledStyle; ?>>
-                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Proxy/CDN Not Detected', 'vulntitan'); ?></div>
-                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('No proxy headers were detected. If you are not behind a reverse proxy or CDN, disable trusted proxy settings to avoid spoofed IPs.', 'vulntitan'); ?></div>
-                                                </div>
 
                                                 <div class="vulntitan-firewall-section">
                                                     <div class="vulntitan-firewall-section-title"><?php esc_html_e('Core Protection', 'vulntitan'); ?></div>
@@ -196,20 +202,35 @@ class Firewall extends TemplateParts
                                                 </div>
 
                                                 <div class="vulntitan-firewall-section">
-                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Proxy & CDN', 'vulntitan'); ?></div>
-                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('If your site is behind a reverse proxy or CDN, configure trusted proxy IPs so VulnTitan can log real visitor IPs and apply lockouts correctly.', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Cloudflare or proxy', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Use this only if your site runs through Cloudflare or another proxy. It helps VulnTitan block the real visitor, not the server in front of your site.', 'vulntitan'); ?></div>
 
                                                     <label class="vulntitan-firewall-toggle">
                                                         <input type="checkbox" id="vulntitan-firewall-trust-cloudflare" class="vulntitan-firewall-checkbox">
-                                                        <span><?php esc_html_e('Trust Cloudflare (use CF-Connecting-IP)', 'vulntitan'); ?></span>
+                                                        <span><?php esc_html_e('My site uses Cloudflare', 'vulntitan'); ?></span>
                                                     </label>
 
+                                                    <div id="vulntitan-firewall-proxy-alert" class="vulntitan-firewall-proxy-note" role="note" <?php echo $proxyAlertStyle; ?>>
+                                                        <div class="vulntitan-firewall-proxy-note-title"><?php esc_html_e('Proxy traffic detected', 'vulntitan'); ?></div>
+                                                        <div class="vulntitan-firewall-proxy-note-text"><?php esc_html_e('VulnTitan sees that this request came through a proxy. If this is Cloudflare, keep "My site uses Cloudflare" turned on. If it is another service, add its proxy IP below.', 'vulntitan'); ?></div>
+                                                        <?php if (!empty($proxyStatus['remote_addr'])) : ?>
+                                                            <small class="vulntitan-firewall-field-help">
+                                                                <?php esc_html_e('Detected proxy address:', 'vulntitan'); ?>
+                                                                <code><?php echo esc_html($proxyStatus['remote_addr']); ?></code>
+                                                            </small>
+                                                        <?php endif; ?>
+                                                    </div>
+
+                                                    <div id="vulntitan-firewall-proxy-missing" class="vulntitan-firewall-proxy-note" role="note" <?php echo $proxyDisabledStyle; ?>>
+                                                        <div class="vulntitan-firewall-proxy-note-title"><?php esc_html_e('Cloudflare not visible on this request', 'vulntitan'); ?></div>
+                                                        <div class="vulntitan-firewall-proxy-note-text"><?php esc_html_e('This admin page is not showing Cloudflare information right now. If public visitors really go through Cloudflare, you can keep this on. If not, turn it off.', 'vulntitan'); ?></div>
+                                                    </div>
+
                                                     <label class="vulntitan-firewall-field">
-                                                        <span class="vulntitan-firewall-field-label"><?php esc_html_e('Trusted Proxy IPs', 'vulntitan'); ?></span>
+                                                        <span class="vulntitan-firewall-field-label"><?php esc_html_e('Other proxy IPs', 'vulntitan'); ?></span>
                                                         <textarea id="vulntitan-firewall-trusted-proxies" class="vulntitan-firewall-textarea" rows="4" placeholder="203.0.113.10"></textarea>
-                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Add one IP or CIDR per line or comma-separated. Only these proxies will be trusted for X-Forwarded-For / X-Real-IP headers.', 'vulntitan'); ?></small>
-                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Private proxy addresses are not trusted automatically. List them here if your reverse proxy or load balancer terminates traffic on a private network.', 'vulntitan'); ?></small>
-                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('If you use Cloudflare, enable the toggle above (no manual IP list needed).', 'vulntitan'); ?></small>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('Leave this empty unless your host or CDN gave you proxy IP addresses to trust.', 'vulntitan'); ?></small>
+                                                        <small class="vulntitan-firewall-field-help"><?php esc_html_e('If you only use Cloudflare, turn on the Cloudflare option above and leave this field empty.', 'vulntitan'); ?></small>
                                                     </label>
                                                 </div>
                                             </section>
@@ -227,32 +248,22 @@ class Firewall extends TemplateParts
                                                     <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Add multi-step login verification, challenge-based bot resistance, XML-RPC controls, and stronger credential hygiene.', 'vulntitan'); ?></div>
                                                 </div>
 
-                                                <div class="vulntitan-firewall-guidance-grid">
-                                                    <article class="vulntitan-firewall-guidance-card">
-                                                        <span class="vulntitan-firewall-guidance-kicker"><?php esc_html_e('2FA Rollout', 'vulntitan'); ?></span>
-                                                        <h4 class="vulntitan-firewall-guidance-title"><?php esc_html_e('Recommended administrator rollout', 'vulntitan'); ?></h4>
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Two-Factor Authentication', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Require a TOTP authenticator code for users in selected roles. Enrollment is completed from each user profile.', 'vulntitan'); ?></div>
+
+                                                    <details class="vulntitan-firewall-guidance-note">
+                                                        <summary class="vulntitan-firewall-guidance-summary">
+                                                            <span class="vulntitan-firewall-guidance-kicker"><?php esc_html_e('2FA Rollout', 'vulntitan'); ?></span>
+                                                            <span class="vulntitan-firewall-guidance-title"><?php esc_html_e('Recommended administrator rollout', 'vulntitan'); ?></span>
+                                                        </summary>
                                                         <ol class="vulntitan-firewall-guidance-list">
                                                             <li><?php esc_html_e('Enable global 2FA enforcement here first.', 'vulntitan'); ?></li>
                                                             <li><?php esc_html_e('Select the roles that must use 2FA, then have each of those users enroll from their WordPress profile.', 'vulntitan'); ?></li>
                                                             <li><?php esc_html_e('Confirm recovery codes are stored offline before enforcing sign-in changes team-wide.', 'vulntitan'); ?></li>
                                                             <li><?php esc_html_e('Use trusted devices only on managed machines.', 'vulntitan'); ?></li>
                                                         </ol>
-                                                    </article>
-
-                                                    <article class="vulntitan-firewall-guidance-card">
-                                                        <span class="vulntitan-firewall-guidance-kicker"><?php esc_html_e('CAPTCHA Setup', 'vulntitan'); ?></span>
-                                                        <h4 class="vulntitan-firewall-guidance-title"><?php esc_html_e('Recommended challenge rollout', 'vulntitan'); ?></h4>
-                                                        <ol class="vulntitan-firewall-guidance-list">
-                                                            <li><?php esc_html_e('Choose Cloudflare Turnstile or hCaptcha and save both the site key and secret key.', 'vulntitan'); ?></li>
-                                                            <li><?php esc_html_e('Start with login and lost-password protection, then expand to registration or comments if your site uses them.', 'vulntitan'); ?></li>
-                                                            <li><?php esc_html_e('Test every protected form once before considering the rollout complete.', 'vulntitan'); ?></li>
-                                                        </ol>
-                                                    </article>
-                                                </div>
-
-                                                <div class="vulntitan-firewall-section">
-                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Two-Factor Authentication', 'vulntitan'); ?></div>
-                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Require a TOTP authenticator code for users in selected roles. Enrollment is completed from each user profile.', 'vulntitan'); ?></div>
+                                                    </details>
 
                                                     <?php
                                                     $roleOptions = function_exists('wp_roles') ? wp_roles()->get_names() : [];
@@ -296,6 +307,18 @@ class Firewall extends TemplateParts
                                                 <div class="vulntitan-firewall-section">
                                                     <div class="vulntitan-firewall-section-title"><?php esc_html_e('CAPTCHA Challenge Layer', 'vulntitan'); ?></div>
                                                     <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Deploy Cloudflare Turnstile or hCaptcha to login, register, lost-password, and optional comment submission screens.', 'vulntitan'); ?></div>
+
+                                                    <details class="vulntitan-firewall-guidance-note">
+                                                        <summary class="vulntitan-firewall-guidance-summary">
+                                                            <span class="vulntitan-firewall-guidance-kicker"><?php esc_html_e('CAPTCHA Setup', 'vulntitan'); ?></span>
+                                                            <span class="vulntitan-firewall-guidance-title"><?php esc_html_e('Recommended challenge rollout', 'vulntitan'); ?></span>
+                                                        </summary>
+                                                        <ol class="vulntitan-firewall-guidance-list">
+                                                            <li><?php esc_html_e('Choose Cloudflare Turnstile or hCaptcha and save both the site key and secret key.', 'vulntitan'); ?></li>
+                                                            <li><?php esc_html_e('Start with login and lost-password protection, then expand to registration or comments if your site uses them.', 'vulntitan'); ?></li>
+                                                            <li><?php esc_html_e('Test every protected form once before considering the rollout complete.', 'vulntitan'); ?></li>
+                                                        </ol>
+                                                    </details>
 
                                                     <div class="vulntitan-firewall-field-grid">
                                                         <label class="vulntitan-firewall-field">
@@ -657,6 +680,7 @@ class Firewall extends TemplateParts
                                                     </div>
                                                 </div>
                                             </section>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
