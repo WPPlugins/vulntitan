@@ -30,6 +30,8 @@ class FirewallService
             'captcha_secret_key' => '',
             'captcha_login_enabled' => 0,
             'captcha_register_enabled' => 0,
+            'captcha_woocommerce_login_enabled' => 0,
+            'captcha_woocommerce_register_enabled' => 0,
             'captcha_lostpassword_enabled' => 0,
             'captcha_comment_enabled' => 0,
             'xmlrpc_policy' => 'allow',
@@ -120,6 +122,11 @@ class FirewallService
         update_option(self::OPTION_SETTINGS, $normalized, false);
 
         return $normalized;
+    }
+
+    public static function isWooCommerceActive(): bool
+    {
+        return class_exists('\WooCommerce') || function_exists('WC');
     }
 
     public static function getCustomLoginSlug(): string
@@ -1568,6 +1575,7 @@ class FirewallService
         $formShieldEnabled = !empty($settings['form_shield_enabled']) ? 1 : 0;
         $formProviderCf7Enabled = !empty($settings['form_provider_cf7_enabled']) ? 1 : 0;
         $formProviderFluentFormsEnabled = !empty($settings['form_provider_fluentforms_enabled']) ? 1 : 0;
+        $woocommerceActive = self::isWooCommerceActive();
 
         return [
             'enabled' => !empty($settings['enabled']) ? 1 : 0,
@@ -1581,6 +1589,8 @@ class FirewallService
             'captcha_secret_key' => self::sanitizeShortText((string) ($settings['captcha_secret_key'] ?? $defaults['captcha_secret_key']), 255),
             'captcha_login_enabled' => !empty($settings['captcha_login_enabled']) ? 1 : 0,
             'captcha_register_enabled' => !empty($settings['captcha_register_enabled']) ? 1 : 0,
+            'captcha_woocommerce_login_enabled' => $woocommerceActive && !empty($settings['captcha_woocommerce_login_enabled']) ? 1 : 0,
+            'captcha_woocommerce_register_enabled' => $woocommerceActive && !empty($settings['captcha_woocommerce_register_enabled']) ? 1 : 0,
             'captcha_lostpassword_enabled' => !empty($settings['captcha_lostpassword_enabled']) ? 1 : 0,
             'captcha_comment_enabled' => !empty($settings['captcha_comment_enabled']) ? 1 : 0,
             'xmlrpc_policy' => self::sanitizeXmlrpcPolicy($settings['xmlrpc_policy'] ?? $defaults['xmlrpc_policy']),

@@ -346,6 +346,8 @@ class Ajax
             'captcha_secret_key' => isset($_POST['captcha_secret_key']) ? (string) wp_unslash($_POST['captcha_secret_key']) : '',
             'captcha_login_enabled' => isset($_POST['captcha_login_enabled']) ? (int) wp_unslash($_POST['captcha_login_enabled']) : 0,
             'captcha_register_enabled' => isset($_POST['captcha_register_enabled']) ? (int) wp_unslash($_POST['captcha_register_enabled']) : 0,
+            'captcha_woocommerce_login_enabled' => isset($_POST['captcha_woocommerce_login_enabled']) ? (int) wp_unslash($_POST['captcha_woocommerce_login_enabled']) : 0,
+            'captcha_woocommerce_register_enabled' => isset($_POST['captcha_woocommerce_register_enabled']) ? (int) wp_unslash($_POST['captcha_woocommerce_register_enabled']) : 0,
             'captcha_lostpassword_enabled' => isset($_POST['captcha_lostpassword_enabled']) ? (int) wp_unslash($_POST['captcha_lostpassword_enabled']) : 0,
             'captcha_comment_enabled' => isset($_POST['captcha_comment_enabled']) ? (int) wp_unslash($_POST['captcha_comment_enabled']) : 0,
             'xmlrpc_policy' => isset($_POST['xmlrpc_policy']) ? (string) wp_unslash($_POST['xmlrpc_policy']) : 'allow',

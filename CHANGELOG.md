@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.19] - 2026-06-03
+### Added
+- Added separate Cloudflare Turnstile and hCaptcha controls for WooCommerce My Account login and registration forms, available only when WooCommerce is active.
+- Kept WordPress login and registration CAPTCHA settings separate from WooCommerce account-form protection.
+- Updated CAPTCHA coverage reporting and release metadata for WooCommerce-specific form protection.
+
 ## [2.1.18] - 2026-05-12
 ### Changed
 - Improved Firewall settings navigation with clearer tab affordances, simpler labels, and grouped one-column settings sections.

@@ -858,6 +858,12 @@ class WeeklySummaryEmailService
         if (!empty($settings['captcha_register_enabled'])) {
             $surfaces[] = __('registration', 'vulntitan');
         }
+        if (!empty($settings['captcha_woocommerce_login_enabled'])) {
+            $surfaces[] = __('WooCommerce login', 'vulntitan');
+        }
+        if (!empty($settings['captcha_woocommerce_register_enabled'])) {
+            $surfaces[] = __('WooCommerce registration', 'vulntitan');
+        }
         if (!empty($settings['captcha_lostpassword_enabled'])) {
             $surfaces[] = __('password reset', 'vulntitan');
         }

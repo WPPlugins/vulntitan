@@ -8,6 +8,8 @@ class CaptchaService
 {
     protected const CONTEXT_LOGIN = 'login';
     protected const CONTEXT_REGISTER = 'register';
+    protected const CONTEXT_WOOCOMMERCE_LOGIN = 'woocommerce_login';
+    protected const CONTEXT_WOOCOMMERCE_REGISTER = 'woocommerce_register';
     protected const CONTEXT_LOSTPASSWORD = 'lostpassword';
     protected const CONTEXT_COMMENT = 'comment';
     protected static bool $booted = false;
@@ -27,10 +29,13 @@ class CaptchaService
         add_action('login_form', [__CLASS__, 'renderLoginWidget']);
         add_action('register_form', [__CLASS__, 'renderRegisterWidget']);
         add_action('lostpassword_form', [__CLASS__, 'renderLostPasswordWidget']);
+        add_action('woocommerce_login_form', [__CLASS__, 'renderWooCommerceLoginWidget']);
+        add_action('woocommerce_register_form', [__CLASS__, 'renderWooCommerceRegisterWidget']);
         add_action('comment_form_after_fields', [__CLASS__, 'renderCommentWidget']);
         add_action('comment_form_logged_in_after', [__CLASS__, 'renderCommentWidget']);
         add_filter('authenticate', [__CLASS__, 'verifyLoginCaptcha'], 40, 3);
         add_filter('registration_errors', [__CLASS__, 'verifyRegistrationCaptcha'], 20, 3);
+        add_filter('woocommerce_process_registration_errors', [__CLASS__, 'verifyWooCommerceRegistrationCaptcha'], 20, 4);
         add_action('lostpassword_post', [__CLASS__, 'verifyLostPasswordCaptcha'], 10, 2);
         add_filter('preprocess_comment', [__CLASS__, 'clearCommentRequestContext'], 1);
         add_filter('rest_preprocess_comment', [__CLASS__, 'captureRestCommentContext'], 5, 2);
@@ -55,11 +60,11 @@ class CaptchaService
 
     public static function enqueueFrontendScripts(): void
     {
-        if (!self::isContextEnabled(self::CONTEXT_COMMENT)) {
+        if (is_admin()) {
             return;
         }
 
-        if (is_admin()) {
+        if (!self::shouldEnqueueFrontendProviderScript()) {
             return;
         }
 
@@ -86,6 +91,16 @@ class CaptchaService
         self::renderWidget(self::CONTEXT_LOSTPASSWORD);
     }
 
+    public static function renderWooCommerceLoginWidget(): void
+    {
+        self::renderWidget(self::CONTEXT_WOOCOMMERCE_LOGIN);
+    }
+
+    public static function renderWooCommerceRegisterWidget(): void
+    {
+        self::renderWidget(self::CONTEXT_WOOCOMMERCE_REGISTER);
+    }
+
     public static function renderCommentWidget(): void
     {
         self::renderWidget(self::CONTEXT_COMMENT);
@@ -93,7 +108,11 @@ class CaptchaService
 
     public static function verifyLoginCaptcha($user, $username, $password)
     {
-        if (!self::isContextEnabled(self::CONTEXT_LOGIN) || !self::isProviderConfigured()) {
+        $context = self::isWooCommerceLoginRequest()
+            ? self::CONTEXT_WOOCOMMERCE_LOGIN
+            : self::CONTEXT_LOGIN;
+
+        if (!self::isContextEnabled($context) || !self::isProviderConfigured()) {
             return $user;
         }
 
@@ -122,7 +141,34 @@ class CaptchaService
 
     public static function verifyRegistrationCaptcha(WP_Error $errors, $sanitizedUserLogin, $userEmail): WP_Error
     {
-        if (!self::isContextEnabled(self::CONTEXT_REGISTER) || !self::isProviderConfigured()) {
+        if (!self::isContextEnabled(self::CONTEXT_WOOCOMMERCE_REGISTER) || !self::isProviderConfigured()) {
+            return $errors;
+        }
+
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            return $errors;
+        }
+
+        $verification = self::verifyCurrentRequestToken();
+        if ($verification['success']) {
+            return $errors;
+        }
+
+        $errors->add(
+            'vulntitan_captcha_failed',
+            (string) ($verification['message'] ?? __('Complete the CAPTCHA challenge to continue.', 'vulntitan'))
+        );
+
+        return $errors;
+    }
+
+    public static function verifyWooCommerceRegistrationCaptcha($errors, $username, $password, $email): WP_Error
+    {
+        if (!$errors instanceof WP_Error) {
+            $errors = new WP_Error();
+        }
+
+        if (!self::isContextEnabled(self::CONTEXT_WOOCOMMERCE_REGISTER) || !self::isProviderConfigured()) {
             return $errors;
         }
 
@@ -250,6 +296,50 @@ class CaptchaService
         }
     }
 
+    protected static function shouldEnqueueFrontendProviderScript(): bool
+    {
+        if (self::isContextEnabled(self::CONTEXT_COMMENT)) {
+            return true;
+        }
+
+        if (self::isContextEnabled(self::CONTEXT_WOOCOMMERCE_LOGIN) && self::isWooCommerceLoginSurface()) {
+            return true;
+        }
+
+        return self::isContextEnabled(self::CONTEXT_WOOCOMMERCE_REGISTER) && self::isWooCommerceRegistrationSurface();
+    }
+
+    protected static function isWooCommerceLoginSurface(): bool
+    {
+        if (!FirewallService::isWooCommerceActive()) {
+            return false;
+        }
+
+        if (function_exists('is_account_page') && is_account_page()) {
+            return true;
+        }
+
+        return function_exists('is_checkout') && is_checkout();
+    }
+
+    protected static function isWooCommerceRegistrationSurface(): bool
+    {
+        return FirewallService::isWooCommerceActive() && function_exists('is_account_page') && is_account_page();
+    }
+
+    protected static function isWooCommerceLoginRequest(): bool
+    {
+        if (!FirewallService::isWooCommerceActive()) {
+            return false;
+        }
+
+        if (!isset($_POST['login'])) {
+            return false;
+        }
+
+        return isset($_POST['woocommerce-login-nonce']) || isset($_POST['_wpnonce']);
+    }
+
     protected static function verifyCurrentRequestToken(): array
     {
         $provider = self::getProvider();
@@ -365,6 +455,10 @@ class CaptchaService
                 return !empty($settings['captcha_login_enabled']);
             case self::CONTEXT_REGISTER:
                 return !empty($settings['captcha_register_enabled']);
+            case self::CONTEXT_WOOCOMMERCE_LOGIN:
+                return !empty($settings['captcha_woocommerce_login_enabled']);
+            case self::CONTEXT_WOOCOMMERCE_REGISTER:
+                return !empty($settings['captcha_woocommerce_register_enabled']);
             case self::CONTEXT_LOSTPASSWORD:
                 return !empty($settings['captcha_lostpassword_enabled']);
             case self::CONTEXT_COMMENT:

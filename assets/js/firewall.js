@@ -30,6 +30,8 @@ jQuery(document).ready(function ($) {
     const $firewallCaptchaSecretKey = $('#vulntitan-firewall-captcha-secret-key');
     const $firewallCaptchaLoginEnabled = $('#vulntitan-firewall-captcha-login-enabled');
     const $firewallCaptchaRegisterEnabled = $('#vulntitan-firewall-captcha-register-enabled');
+    const $firewallCaptchaWooCommerceLoginEnabled = $('#vulntitan-firewall-captcha-woocommerce-login-enabled');
+    const $firewallCaptchaWooCommerceRegisterEnabled = $('#vulntitan-firewall-captcha-woocommerce-register-enabled');
     const $firewallCaptchaLostPasswordEnabled = $('#vulntitan-firewall-captcha-lostpassword-enabled');
     const $firewallCaptchaCommentEnabled = $('#vulntitan-firewall-captcha-comment-enabled');
     const $firewallXmlrpcPolicy = $('#vulntitan-firewall-xmlrpc-policy');
@@ -504,6 +506,8 @@ jQuery(document).ready(function ($) {
         $firewallCaptchaSecretKey.prop('disabled', state.hardBusy || !hasCaptchaProvider);
         $firewallCaptchaLoginEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider);
         $firewallCaptchaRegisterEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider);
+        $firewallCaptchaWooCommerceLoginEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider || !isInstalledProviderControl($firewallCaptchaWooCommerceLoginEnabled));
+        $firewallCaptchaWooCommerceRegisterEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider || !isInstalledProviderControl($firewallCaptchaWooCommerceRegisterEnabled));
         $firewallCaptchaLostPasswordEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider);
         $firewallCaptchaCommentEnabled.prop('disabled', state.hardBusy || !hasCaptchaProvider);
         $firewallXmlrpcRateLimitAttempts.prop('disabled', state.hardBusy || !isXmlrpcRateLimit);
@@ -538,6 +542,8 @@ jQuery(document).ready(function ($) {
         $firewallCaptchaSecretKey.val(String(data.captcha_secret_key || ''));
         $firewallCaptchaLoginEnabled.prop('checked', !!Number(data.captcha_login_enabled || 0));
         $firewallCaptchaRegisterEnabled.prop('checked', !!Number(data.captcha_register_enabled || 0));
+        $firewallCaptchaWooCommerceLoginEnabled.prop('checked', !!Number(data.captcha_woocommerce_login_enabled || 0));
+        $firewallCaptchaWooCommerceRegisterEnabled.prop('checked', !!Number(data.captcha_woocommerce_register_enabled || 0));
         $firewallCaptchaLostPasswordEnabled.prop('checked', !!Number(data.captcha_lostpassword_enabled || 0));
         $firewallCaptchaCommentEnabled.prop('checked', !!Number(data.captcha_comment_enabled || 0));
         $firewallXmlrpcPolicy.val(String(data.xmlrpc_policy || 'allow'));
@@ -1261,6 +1267,8 @@ jQuery(document).ready(function ($) {
             captcha_secret_key: String($firewallCaptchaSecretKey.val() || ''),
             captcha_login_enabled: $firewallCaptchaLoginEnabled.is(':checked') ? 1 : 0,
             captcha_register_enabled: $firewallCaptchaRegisterEnabled.is(':checked') ? 1 : 0,
+            captcha_woocommerce_login_enabled: $firewallCaptchaWooCommerceLoginEnabled.is(':checked') ? 1 : 0,
+            captcha_woocommerce_register_enabled: $firewallCaptchaWooCommerceRegisterEnabled.is(':checked') ? 1 : 0,
             captcha_lostpassword_enabled: $firewallCaptchaLostPasswordEnabled.is(':checked') ? 1 : 0,
             captcha_comment_enabled: $firewallCaptchaCommentEnabled.is(':checked') ? 1 : 0,
             xmlrpc_policy: String($firewallXmlrpcPolicy.val() || 'allow'),

@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.1.18
+Stable tag: 2.1.19
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,7 +56,7 @@ VulnTitan includes firewall, WAF, login protection, and anti-spam controls to bl
 - Login lockout protection against brute-force attacks
 - TOTP-based two-factor authentication for selected roles
 - Recovery codes and trusted-device support for enrolled accounts
-- CAPTCHA protection for login, registration, lost-password, and optional comment forms
+- CAPTCHA protection for WordPress login/registration, WooCommerce login/registration, WordPress lost-password, and optional comment forms
 - XML-RPC allow, disable, or rate-limit policy controls with IP allowlisting
 - Weak-password blocking during profile updates, password resets, and compatible registrations
 - Comment Shield with honeypot, signed tokens, submit-time validation, duplicate detection, guest link limits, IP rate limiting, and moderation-aware logging
@@ -175,6 +175,11 @@ If you use Cloudflare, enable "Trust Cloudflare" in **VulnTitan > Firewall > Acc
 Yes. VulnTitan currently supports spam protection for Contact Form 7 and Fluent Forms, alongside native WordPress comment anti-spam controls.
 
 == Changelog ==
+
+= v2.1.19 - 3 Jun, 2026 =
+* Added separate Cloudflare Turnstile and hCaptcha controls for WooCommerce My Account login and registration forms, available only when WooCommerce is active.
+* Kept WordPress login and registration CAPTCHA settings separate from WooCommerce account-form protection.
+* Updated CAPTCHA coverage reporting and release metadata for WooCommerce-specific form protection.
 
 = v2.1.18 - 12 May, 2026 =
 * Improved Firewall settings navigation with clearer tab affordances, simpler labels, and grouped one-column settings sections.

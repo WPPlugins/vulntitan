@@ -10,6 +10,7 @@ class Firewall extends TemplateParts
     {
         $contactForm7Installed = class_exists('\WPCF7_Submission') && class_exists('\WPCF7_ContactForm');
         $fluentFormsInstalled = defined('FLUENTFORM') && class_exists('\FluentForm\App\Modules\SubmissionHandler\SubmissionHandler');
+        $woocommerceInstalled = FirewallService::isWooCommerceActive();
         ?>
         <div class="wrap vulntitan-wrapper vulntitan-wrapper--firewall">
             <div class="vulntitan-layout">
@@ -306,7 +307,7 @@ class Firewall extends TemplateParts
 
                                                 <div class="vulntitan-firewall-section">
                                                     <div class="vulntitan-firewall-section-title"><?php esc_html_e('CAPTCHA Challenge Layer', 'vulntitan'); ?></div>
-                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Deploy Cloudflare Turnstile or hCaptcha to login, register, lost-password, and optional comment submission screens.', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Deploy Cloudflare Turnstile or hCaptcha to WordPress and WooCommerce login/register screens, WordPress lost-password, and optional comment submission screens.', 'vulntitan'); ?></div>
 
                                                     <details class="vulntitan-firewall-guidance-note">
                                                         <summary class="vulntitan-firewall-guidance-summary">
@@ -315,7 +316,7 @@ class Firewall extends TemplateParts
                                                         </summary>
                                                         <ol class="vulntitan-firewall-guidance-list">
                                                             <li><?php esc_html_e('Choose Cloudflare Turnstile or hCaptcha and save both the site key and secret key.', 'vulntitan'); ?></li>
-                                                            <li><?php esc_html_e('Start with login and lost-password protection, then expand to registration or comments if your site uses them.', 'vulntitan'); ?></li>
+                                                            <li><?php esc_html_e('Start with login and lost-password protection, then expand to registration, WooCommerce account forms, or comments if your site uses them.', 'vulntitan'); ?></li>
                                                             <li><?php esc_html_e('Test every protected form once before considering the rollout complete.', 'vulntitan'); ?></li>
                                                         </ol>
                                                     </details>
@@ -354,6 +355,38 @@ class Firewall extends TemplateParts
                                                             <input type="checkbox" id="vulntitan-firewall-captcha-register-enabled" class="vulntitan-firewall-checkbox">
                                                             <span><?php esc_html_e('Protect registration form', 'vulntitan'); ?></span>
                                                         </label>
+
+                                                        <div class="vulntitan-firewall-field">
+                                                            <label class="vulntitan-firewall-toggle">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    id="vulntitan-firewall-captcha-woocommerce-login-enabled"
+                                                                    class="vulntitan-firewall-checkbox"
+                                                                    data-provider-installed="<?php echo $woocommerceInstalled ? '1' : '0'; ?>"
+                                                                    <?php disabled(!$woocommerceInstalled); ?>
+                                                                >
+                                                                <span><?php esc_html_e('Protect WooCommerce login form', 'vulntitan'); ?></span>
+                                                            </label>
+                                                            <?php if (!$woocommerceInstalled) : ?>
+                                                                <small class="vulntitan-firewall-field-help"><?php esc_html_e('Not active. Install and activate WooCommerce to enable this form.', 'vulntitan'); ?></small>
+                                                            <?php endif; ?>
+                                                        </div>
+
+                                                        <div class="vulntitan-firewall-field">
+                                                            <label class="vulntitan-firewall-toggle">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    id="vulntitan-firewall-captcha-woocommerce-register-enabled"
+                                                                    class="vulntitan-firewall-checkbox"
+                                                                    data-provider-installed="<?php echo $woocommerceInstalled ? '1' : '0'; ?>"
+                                                                    <?php disabled(!$woocommerceInstalled); ?>
+                                                                >
+                                                                <span><?php esc_html_e('Protect WooCommerce registration form', 'vulntitan'); ?></span>
+                                                            </label>
+                                                            <?php if (!$woocommerceInstalled) : ?>
+                                                                <small class="vulntitan-firewall-field-help"><?php esc_html_e('Not active. Install and activate WooCommerce to enable this form.', 'vulntitan'); ?></small>
+                                                            <?php endif; ?>
+                                                        </div>
 
                                                         <label class="vulntitan-firewall-toggle">
                                                             <input type="checkbox" id="vulntitan-firewall-captcha-lostpassword-enabled" class="vulntitan-firewall-checkbox">
