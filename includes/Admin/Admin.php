@@ -40,13 +40,6 @@ class Admin
         $cssSuffix = $isDev ? '' : '.min';
         $jsSuffix  = $isDev ? '' : '.min';
 
-        wp_enqueue_style(
-            'vulntitan-admin-global',
-            VULNTITAN_PLUGIN_URL . "/assets/css/admin-global{$cssSuffix}.css",
-            [],
-            $this->assetVersion("assets/css/admin-global{$cssSuffix}.css")
-        );
-
         $isDashboardPage = $hook === 'toplevel_page_vulntitan';
         $isFirewallPage = $hook === 'vulntitan_page_vulntitan-firewall';
         $isLiveFeedPage = $hook === 'vulntitan_page_vulntitan-live-feed';
@@ -54,6 +47,13 @@ class Admin
         if (!$isDashboardPage && !$isFirewallPage && !$isLiveFeedPage) {
             return;
         }
+
+        wp_enqueue_style(
+            'vulntitan-admin-global',
+            VULNTITAN_PLUGIN_URL . "/assets/css/admin-global{$cssSuffix}.css",
+            [],
+            $this->assetVersion("assets/css/admin-global{$cssSuffix}.css")
+        );
 
         wp_enqueue_style(
             'vulntitan-admin',
@@ -113,9 +113,13 @@ class Admin
                     'firewall_load_failed' => esc_html__('Failed to load firewall data.', 'vulntitan'),
                     'firewall_settings_saved' => esc_html__('Firewall settings saved.', 'vulntitan'),
                     'firewall_save_failed' => esc_html__('Failed to save firewall settings.', 'vulntitan'),
-                    'firewall_logs_cleared' => esc_html__('Firewall logs cleared.', 'vulntitan'),
+                    'firewall_logs_cleared' => esc_html__('All firewall logs deleted.', 'vulntitan'),
+                    'firewall_logs_pruned' => esc_html__('Expired firewall logs deleted.', 'vulntitan'),
                     'firewall_clear_failed' => esc_html__('Failed to clear firewall logs.', 'vulntitan'),
-                    'firewall_confirm_clear' => esc_html__('Clear firewall log history?', 'vulntitan'),
+                    'firewall_prune_failed' => esc_html__('Failed to delete expired firewall logs.', 'vulntitan'),
+                    'firewall_confirm_clear' => esc_html__('Permanently delete all firewall logs? This cannot be undone.', 'vulntitan'),
+                    'firewall_confirm_prune' => esc_html__('Delete firewall logs older than the current retention period?', 'vulntitan'),
+                    'firewall_pruning' => esc_html__('Deleting expired firewall logs...', 'vulntitan'),
                     'firewall_overview_total' => esc_html__('Events (24h)', 'vulntitan'),
                     'firewall_overview_blocked' => esc_html__('Blocked (24h)', 'vulntitan'),
                     'firewall_overview_forms_blocked' => esc_html__('Forms Blocked (24h)', 'vulntitan'),
@@ -491,16 +495,6 @@ class Admin
 
     public function addAdminMenu(): void
     {
-        $approvalCount = FirewallService::getPendingApprovalCount();
-        $approvalBadge = '';
-        if ($approvalCount > 0) {
-            $approvalBadge = sprintf(
-                ' <span class="update-plugins count-%1$d"><span class="plugin-count">%2$s</span></span>',
-                absint($approvalCount),
-                esc_html(number_format_i18n($approvalCount))
-            );
-        }
-
         add_menu_page(
             esc_html__('VulnTitan', 'vulntitan'),
             esc_html__('VulnTitan', 'vulntitan'),
@@ -522,7 +516,7 @@ class Admin
         add_submenu_page(
             'vulntitan',
             esc_html__('Firewall', 'vulntitan'),
-            esc_html__('Firewall', 'vulntitan') . $approvalBadge,
+            esc_html__('Firewall', 'vulntitan'),
             'manage_options',
             'vulntitan-firewall',
             [Firewall::class, 'render'],
@@ -541,6 +535,10 @@ class Admin
 
     public function renderApprovalsNotice(): void
     {
+        if (!$this->isVulnTitanAdminScreen()) {
+            return;
+        }
+
         if (!current_user_can('manage_options')) {
             return;
         }
@@ -564,5 +562,21 @@ class Admin
         echo '<div class="notice notice-warning"><p>' . esc_html($message) . ' ';
         echo '<a href="' . esc_url($reviewUrl) . '" class="button button-primary">';
         echo esc_html__('Review approvals', 'vulntitan') . '</a></p></div>';
+    }
+
+    protected function isVulnTitanAdminScreen(): bool
+    {
+        if (!function_exists('get_current_screen')) {
+            return false;
+        }
+
+        $screen = get_current_screen();
+        $screenId = is_object($screen) && isset($screen->id) ? (string) $screen->id : '';
+
+        return in_array($screenId, [
+            'toplevel_page_vulntitan',
+            'vulntitan_page_vulntitan-firewall',
+            'vulntitan_page_vulntitan-live-feed',
+        ], true);
     }
 }

@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [2.1.20] - 2026-06-04
+### Added
+- Added visible firewall log retention controls, including manual deletion for expired logs and all firewall logs.
+
+### Fixed
+- Stopped pending WAF approval counts and VulnTitan admin assets from running on unrelated WordPress admin screens.
+- Moved firewall component self-heal checks off unrelated admin requests and cached firewall settings per request to reduce repeated admin-side processing.
+
 ## [2.1.19] - 2026-06-03
 ### Added
 - Added separate Cloudflare Turnstile and hCaptcha controls for WooCommerce My Account login and registration forms, available only when WooCommerce is active.

@@ -1003,6 +1003,12 @@
     gap: 8px;
 }
 
+.vulntitan-firewall-inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
 .vulntitan-fw-btn {
     appearance: none;
     border: 1px solid #2a3c52;

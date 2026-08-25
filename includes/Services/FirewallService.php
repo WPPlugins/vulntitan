@@ -15,6 +15,7 @@ class FirewallService
 
     protected static bool $tableChecked = false;
     protected static bool $tableReady = false;
+    protected static ?array $settingsCache = null;
 
     public static function getDefaultSettings(): array
     {
@@ -72,6 +73,10 @@ class FirewallService
 
     public static function getSettings(): array
     {
+        if (self::$settingsCache !== null) {
+            return self::$settingsCache;
+        }
+
         $defaults = self::getDefaultSettings();
         $stored = get_option(self::OPTION_SETTINGS, []);
 
@@ -111,7 +116,9 @@ class FirewallService
             $stored['submission_rate_limit_window_minutes'] = $stored['comment_rate_limit_window_minutes'] ?? $defaults['submission_rate_limit_window_minutes'];
         }
 
-        return self::sanitizeSettings(array_merge($defaults, $stored));
+        self::$settingsCache = self::sanitizeSettings(array_merge($defaults, $stored));
+
+        return self::$settingsCache;
     }
 
     public static function saveSettings(array $input): array
@@ -120,6 +127,7 @@ class FirewallService
         $normalized = self::sanitizeSettings(array_merge($current, $input));
 
         update_option(self::OPTION_SETTINGS, $normalized, false);
+        self::$settingsCache = $normalized;
 
         return $normalized;
     }

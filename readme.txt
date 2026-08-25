@@ -1,9 +1,9 @@
 === VulnTitan - Malware Scanner, Vulnerability Scanner & Security ===
 Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.19
+Stable tag: 2.1.20
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -175,6 +175,11 @@ If you use Cloudflare, enable "Trust Cloudflare" in **VulnTitan > Firewall > Acc
 Yes. VulnTitan currently supports spam protection for Contact Form 7 and Fluent Forms, alongside native WordPress comment anti-spam controls.
 
 == Changelog ==
+
+= v2.1.20 - 4 Jun, 2026 =
+* Added firewall log retention controls with manual cleanup for expired logs and permanent deletion for all firewall logs.
+* Stopped pending WAF approval counts, admin assets, and firewall component self-heal checks from running on unrelated WordPress admin screens.
+* Reduced repeated admin-side processing by caching firewall settings for the current request.
 
 = v2.1.19 - 3 Jun, 2026 =
 * Added separate Cloudflare Turnstile and hCaptcha controls for WooCommerce My Account login and registration forms, available only when WooCommerce is active.

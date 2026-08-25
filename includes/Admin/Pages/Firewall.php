@@ -557,7 +557,7 @@ class Firewall extends TemplateParts
 
                                                 <div class="vulntitan-firewall-section">
                                                     <div class="vulntitan-firewall-section-title"><?php esc_html_e('Login Lockout Policy', 'vulntitan'); ?></div>
-                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Tighten brute force resilience with adaptive limits and retention.', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Tighten brute force resilience with adaptive limits and trusted IP exceptions.', 'vulntitan'); ?></div>
 
                                                     <div class="vulntitan-firewall-field-grid">
                                                         <label class="vulntitan-firewall-field">
@@ -570,10 +570,6 @@ class Firewall extends TemplateParts
                                                             <input type="number" id="vulntitan-firewall-lockout-minutes" class="vulntitan-firewall-input" min="5" max="240" value="15">
                                                         </label>
 
-                                                        <label class="vulntitan-firewall-field">
-                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Log retention (days)', 'vulntitan'); ?></span>
-                                                            <input type="number" id="vulntitan-firewall-log-retention" class="vulntitan-firewall-input" min="1" max="365" value="30">
-                                                        </label>
                                                     </div>
 
                                                     <div class="vulntitan-firewall-field-grid">
@@ -582,6 +578,28 @@ class Firewall extends TemplateParts
                                                             <textarea id="vulntitan-firewall-lockout-allowlist" class="vulntitan-firewall-input vulntitan-firewall-textarea" rows="4" placeholder="203.0.113.10&#10;198.51.100.42"></textarea>
                                                             <small class="vulntitan-firewall-field-help"><?php esc_html_e('Allowlisted IPs bypass login lockouts only. One IPv4 or IPv6 address per line.', 'vulntitan'); ?></small>
                                                         </label>
+                                                    </div>
+                                                </div>
+
+                                                <div class="vulntitan-firewall-section">
+                                                    <div class="vulntitan-firewall-section-title"><?php esc_html_e('Firewall Log Retention', 'vulntitan'); ?></div>
+                                                    <div class="vulntitan-firewall-section-desc"><?php esc_html_e('Control how long firewall activity stays in the database and delete old or all log entries when needed.', 'vulntitan'); ?></div>
+
+                                                    <div class="vulntitan-firewall-field-grid">
+                                                        <label class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Automatic retention (days)', 'vulntitan'); ?></span>
+                                                            <input type="number" id="vulntitan-firewall-log-retention" class="vulntitan-firewall-input" min="1" max="365" value="30">
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Saved value is enforced by the daily VulnTitan cleanup task. Use 1-365 days.', 'vulntitan'); ?></small>
+                                                        </label>
+
+                                                        <div class="vulntitan-firewall-field">
+                                                            <span class="vulntitan-firewall-field-label"><?php esc_html_e('Manual cleanup', 'vulntitan'); ?></span>
+                                                            <div class="vulntitan-firewall-inline-actions">
+                                                                <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary" id="vulntitan-firewall-prune-logs"><?php esc_html_e('Delete expired logs now', 'vulntitan'); ?></button>
+                                                                <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-danger" id="vulntitan-firewall-clear-logs"><?php esc_html_e('Delete all firewall logs', 'vulntitan'); ?></button>
+                                                            </div>
+                                                            <small class="vulntitan-firewall-field-help"><?php esc_html_e('Expired cleanup uses the number of days currently shown above. Deleting all logs is permanent.', 'vulntitan'); ?></small>
+                                                        </div>
                                                     </div>
                                                 </div>
 

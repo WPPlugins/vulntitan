@@ -31,6 +31,7 @@ class Ajax
         add_action('wp_ajax_vulntitan_firewall_get_data', [$this, 'firewallGetData']);
         add_action('wp_ajax_vulntitan_firewall_save_settings', [$this, 'firewallSaveSettings']);
         add_action('wp_ajax_vulntitan_firewall_clear_logs', [$this, 'firewallClearLogs']);
+        add_action('wp_ajax_vulntitan_firewall_prune_logs', [$this, 'firewallPruneLogs']);
         add_action('wp_ajax_vulntitan_firewall_approve_request', [$this, 'firewallApproveRequest']);
         add_action('wp_ajax_vulntitan_firewall_dismiss_approval', [$this, 'firewallDismissApproval']);
         add_action('wp_ajax_vulntitan_firewall_unblock_ip', [$this, 'firewallUnblockIp']);
@@ -420,6 +421,31 @@ class Ajax
 
         wp_send_json_success([
             'deleted' => $deleted,
+            'summary' => FirewallService::getSummary(24),
+            'logs' => FirewallService::getRecentLogs(120),
+            'approvals' => FirewallService::getPendingApprovals(80),
+        ]);
+    }
+
+    public function firewallPruneLogs(): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
+        }
+
+        $retentionDays = isset($_POST['retention_days']) ? (int) wp_unslash($_POST['retention_days']) : null;
+        if ($retentionDays !== null) {
+            $retentionDays = max(1, min(365, $retentionDays));
+        }
+
+        FirewallService::ensureTable();
+        $deleted = FirewallService::cleanupOldLogs($retentionDays);
+
+        wp_send_json_success([
+            'deleted' => $deleted,
+            'retention_days' => $retentionDays,
             'summary' => FirewallService::getSummary(24),
             'logs' => FirewallService::getRecentLogs(120),
             'approvals' => FirewallService::getPendingApprovals(80),

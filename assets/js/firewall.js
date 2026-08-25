@@ -73,6 +73,7 @@ jQuery(document).ready(function ($) {
     const $firewallSaveSettings = $('#vulntitan-firewall-save-settings');
     const $firewallRefresh = $('#vulntitan-firewall-refresh');
     const $firewallClearLogs = $('#vulntitan-firewall-clear-logs');
+    const $firewallPruneLogs = $('#vulntitan-firewall-prune-logs');
     const $firewallTabs = $firewallRoot.find('[data-firewall-tab]');
     const $firewallTabPanels = $firewallRoot.find('[data-firewall-tab-panel]');
     const i18n = (window.VulnTitan && window.VulnTitan.i18n) ? window.VulnTitan.i18n : {};
@@ -919,6 +920,7 @@ jQuery(document).ready(function ($) {
         $firewallSaveSettings.prop('disabled', !!isBusy);
         $firewallRefresh.prop('disabled', !!isBusy);
         $firewallClearLogs.prop('disabled', !!isBusy);
+        $firewallPruneLogs.prop('disabled', !!isBusy);
         $firewallFeedToggle.prop('disabled', !!isBusy);
         $firewallFeedSearch.prop('disabled', !!isBusy);
         $firewallFeedFilters.prop('disabled', !!isBusy);
@@ -1343,12 +1345,64 @@ jQuery(document).ready(function ($) {
         });
     }
 
+    function applyLogCleanupPayload(payload) {
+        state.selectedLogId = '';
+        state.allLogs = Array.isArray(payload.logs) ? payload.logs : [];
+        state.approvals = Array.isArray(payload.approvals) ? payload.approvals : [];
+        state.lastUpdatedAt = new Date();
+        state.lastRefreshFailed = false;
+
+        renderOverview(payload.summary || {}, latestMuLoaderStatus || {});
+        renderFeed();
+        renderApprovals();
+        updateFeedChrome();
+    }
+
+    function pruneLogs() {
+        if (state.requestInFlight) {
+            return;
+        }
+
+        const confirmMessage = i18n.firewall_confirm_prune || 'Delete firewall logs older than the current retention period?';
+        if (!window.confirm(confirmMessage)) {
+            return;
+        }
+
+        setBusyState(true);
+        state.requestInFlight = true;
+        updateFeedChrome();
+        setFeedback('info', i18n.firewall_pruning || 'Deleting expired firewall logs...');
+
+        $.post(VulnTitan.ajaxUrl, {
+            action: 'vulntitan_firewall_prune_logs',
+            nonce: VulnTitan.nonce,
+            retention_days: Number($firewallLogRetention.val() || 30)
+        }, function (response) {
+            if (!response || !response.success) {
+                const message = (response && response.data && response.data.message)
+                    ? response.data.message
+                    : (i18n.firewall_prune_failed || 'Failed to delete expired firewall logs.');
+                setFeedback('error', message);
+                return;
+            }
+
+            applyLogCleanupPayload(response.data || {});
+            setFeedback('success', i18n.firewall_logs_pruned || 'Expired firewall logs deleted.');
+        }).fail(function () {
+            setFeedback('error', i18n.firewall_prune_failed || 'Failed to delete expired firewall logs.');
+        }).always(function () {
+            state.requestInFlight = false;
+            updateFeedChrome();
+            setBusyState(false);
+        });
+    }
+
     function clearLogs() {
         if (state.requestInFlight) {
             return;
         }
 
-        const confirmMessage = i18n.firewall_confirm_clear || 'Clear firewall log history?';
+        const confirmMessage = i18n.firewall_confirm_clear || 'Permanently delete all firewall logs?';
         if (!window.confirm(confirmMessage)) {
             return;
         }
@@ -1370,17 +1424,7 @@ jQuery(document).ready(function ($) {
                 return;
             }
 
-            const payload = response.data || {};
-            state.selectedLogId = '';
-            state.allLogs = Array.isArray(payload.logs) ? payload.logs : [];
-            state.approvals = Array.isArray(payload.approvals) ? payload.approvals : [];
-            state.lastUpdatedAt = new Date();
-            state.lastRefreshFailed = false;
-
-            renderOverview(payload.summary || {}, latestMuLoaderStatus || {});
-            renderFeed();
-            renderApprovals();
-            updateFeedChrome();
+            applyLogCleanupPayload(response.data || {});
             setFeedback('success', i18n.firewall_logs_cleared || 'Firewall logs cleared.');
         }).fail(function () {
             setFeedback('error', i18n.firewall_clear_failed || 'Failed to clear firewall logs.');
@@ -1574,6 +1618,10 @@ jQuery(document).ready(function ($) {
 
     $firewallClearLogs.off('click').on('click', function () {
         clearLogs();
+    });
+
+    $firewallPruneLogs.off('click').on('click', function () {
+        pruneLogs();
     });
 
     $firewallFeedToggle.off('click').on('click', function () {

@@ -175,7 +175,22 @@ class Plugin {
             return false;
         }
 
-        return is_admin();
+        return $this->isVulnTitanAdminRequest();
+    }
+
+    protected function isVulnTitanAdminRequest(): bool
+    {
+        if (!is_admin()) {
+            return false;
+        }
+
+        $page = isset($_GET['page']) ? sanitize_key((string) wp_unslash($_GET['page'])) : '';
+
+        return in_array($page, [
+            'vulntitan',
+            'vulntitan-firewall',
+            'vulntitan-live-feed',
+        ], true);
     }
 
     protected function ensure_firewall_components(): bool
