@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.20
+Stable tag: 2.1.21
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,8 @@ VulnTitan is a WordPress security plugin focused on malware scanning and removal
 Instantly scan your WordPress site for malware infections and known vulnerabilities, review detailed results, and clean or remove malware safely using a guided fix workflow with automatic backups.
 
 VulnTitan focuses on practical protection: vulnerability detection, malware scanning and removal, file integrity monitoring, firewall protection, anti-spam defense for comments and supported forms, hidden custom login access, and a weekly executive security digest every 7 days.
+
+The light indigo dashboard brings malware, vulnerability, and file integrity scanners into clear view. Review live activity in Firewall and configure protection in eight organized Settings groups, with existing options and saved settings preserved when updating.
 
 = Malware Scanner =
 
@@ -61,7 +63,7 @@ VulnTitan includes firewall, WAF, login protection, and anti-spam controls to bl
 - Weak-password blocking during profile updates, password resets, and compatible registrations
 - Comment Shield with honeypot, signed tokens, submit-time validation, duplicate detection, guest link limits, IP rate limiting, and moderation-aware logging
 - Form Shield for Contact Form 7 and Fluent Forms with honeypot, signed submit tokens, link heuristics, repeated-domain detection, and IP rate limiting
-- Form spam blocks are logged into the WAF/live feed with provider-aware source labels for easier review
+- Form spam blocks are logged in Firewall activity with provider-aware source labels for easier review
 - Suspicious comments can be held for moderation or blocked immediately
 - REST comments can enforce signed anti-spam tokens and CAPTCHA when anonymous REST commenting is enabled elsewhere
 - Configurable custom login slug so administrators can use a private login URL instead of the default `wp-login.php`
@@ -103,13 +105,15 @@ The external service is provided and operated by VulnTitan.com.
 
 == Screenshots ==
 
-1. WordPress malware and vulnerability scan dashboard overview.
-2. Malware detection results with safe-fix workflow and backup protection.
-3. Vulnerability scanner results showing vulnerable plugins and themes.
-4. File integrity scan results with baseline comparison.
-5. Firewall and WAF protection settings panel.
-6. Vulnerability scan progress bar.
-7. Firewall hidden custom login configuration and protected access screen.
+1. Security overview with three clearly visible scanners, protection status, and recent activity.
+2. Malware scan overview and files flagged for review before remediation.
+3. Vulnerability scan results with severity summaries and component filters.
+4. File integrity results with checksum status, modified files, and review guidance.
+5. Grouped Settings with firewall protection, trusted exceptions, and learning controls.
+6. Firewall activity with filters and an example blocked request with expandable details.
+7. Two-factor authentication settings with role requirements and trusted-device duration.
+8. VulnTitan Access Shield shown when the default login route is protected.
+9. Example weekly email digest with security metrics in the new indigo design.
 
 == Installation ==
 
@@ -130,9 +134,11 @@ The external service is provided and operated by VulnTitan.com.
 = Once activated =
 
 - Go to **VulnTitan** in your admin menu
-- Click **Scan Now** to run a malware and vulnerability scan
+- Choose the malware, vulnerability, or file integrity scanner from the overview, or open **Scanners**
 - Review detected vulnerabilities, malware infections, and file integrity issues
 - Apply guided safe fixes where needed
+- Open **Settings** to configure protection, login access, spam controls, and reporting
+- Open **Firewall** to review activity and expand an event for more details
 
 == Frequently Asked Questions ==
 
@@ -168,13 +174,22 @@ Examples:
 
 = My site is behind a proxy or CDN. How do I configure IP detection? =
 
-If you use Cloudflare, enable "Trust Cloudflare" in **VulnTitan > Firewall > Access Shield > Proxy & CDN**. For other reverse proxies or load balancers, add their IP addresses to "Trusted Proxy IPs". If your site is not behind a proxy or CDN, leave these settings disabled to avoid spoofed IP addresses in logs and lockouts.
+If you use Cloudflare, enable "My site uses Cloudflare" in **VulnTitan > Settings > Network & API**. For other reverse proxies or load balancers, add their IP addresses to "Other proxy IPs". If your site is not behind a proxy or CDN, leave these settings disabled to avoid spoofed IP addresses in logs and lockouts.
 
 = Does VulnTitan protect contact forms from spam? =
 
 Yes. VulnTitan currently supports spam protection for Contact Form 7 and Fluent Forms, alongside native WordPress comment anti-spam controls.
 
 == Changelog ==
+
+= v2.1.21 - 23 Sep, 2026 =
+* Redesigned the admin dashboard with a light indigo theme and prominent access to all three scanners.
+* Organized all existing controls into eight Settings groups, with clearer explanations for firewall, SQL injection, and command injection protection.
+* Renamed Live Feed to Firewall and added visible, keyboard-accessible controls for expanding event details.
+* Refreshed the weekly email digest and protected login Access Shield with the new indigo design.
+* Preserved saved settings and existing security behavior, including redirects from the previous Firewall settings URL.
+* Updated plugin directory banners, all screenshots, setup guidance, and translations template.
+* Retained PHP 7.4 support and verified active-plugin upgrades from 2.1.20 on PHP 7.4 and 8.5.
 
 = v2.1.20 - 4 Jun, 2026 =
 * Added firewall log retention controls with manual cleanup for expired logs and permanent deletion for all firewall logs.

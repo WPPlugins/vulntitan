@@ -189,6 +189,7 @@ class Plugin {
         return in_array($page, [
             'vulntitan',
             'vulntitan-firewall',
+            'vulntitan-settings',
             'vulntitan-live-feed',
         ], true);
     }

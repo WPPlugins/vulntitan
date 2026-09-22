@@ -1,12 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+/* Local system fonts. */
 
 /* Various */
 .vulntitan-text-white {
-    color: #fff;
+    color: #202537;
 }
 
 .vulntitan-text-sky {
-    color: #33d1a0;
+    color: #3858e9;
 }
 
 /* Top bar */
@@ -19,11 +19,11 @@
     z-index: 100;
     height: 78px;
     gap: 28px;
-    background: linear-gradient(135deg, rgba(16, 24, 34, 0.96), rgba(10, 15, 22, 0.92));
+    background: #ffffff;
     padding: 0 1.75rem;
-    border: 1px solid rgba(44, 62, 84, 0.6);
+    border: 1px solid #e1e5ee;
     border-radius: 16px;
-    box-shadow: 0 22px 50px rgba(3, 7, 12, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    box-shadow: none;
     backdrop-filter: blur(10px);
     isolation: isolate;
 }
@@ -33,8 +33,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: radial-gradient(600px 140px at 12% 0%, rgba(90, 176, 255, 0.22), transparent 70%),
-        radial-gradient(520px 120px at 88% 0%, rgba(51, 209, 160, 0.18), transparent 70%);
+    background: #ffffff;
     opacity: 0.65;
     pointer-events: none;
 }
@@ -46,7 +45,7 @@
     left: 10%;
     right: 10%;
     height: 1px;
-    background: linear-gradient(90deg, rgba(90, 176, 255, 0.8), rgba(51, 209, 160, 0.45), transparent);
+    background: #ffffff;
     opacity: 0.9;
     pointer-events: none;
 }
@@ -66,12 +65,12 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    color: #00c2ff;
+    color: #3858e9;
     padding: 4px 8px;
     border-radius: 999px;
-    background: rgba(9, 14, 21, 0.55);
-    border: 1px solid rgba(33, 46, 63, 0.6);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    background: #f7f8fc;
+    border: 1px solid #e1e5ee;
+    box-shadow: none;
 }
 
 .vulntitan-topbar-left,
@@ -94,15 +93,15 @@
     font-size: 1.35rem;
     font-weight: 600;
     letter-spacing: 0.02em;
-    font-family: 'Space Grotesk', sans-serif;
-    text-shadow: 0 8px 18px rgba(6, 11, 18, 0.6);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    text-shadow: none;
 }
 
 .vulntitan-brand-tagline {
     font-size: 10px;
     letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: #a6b9cf;
+    color: #646b7c;
 }
 
 .vulntitan-logo img {
@@ -129,37 +128,37 @@
     align-items: center;
     padding: 0 1.2rem;
     height: 36px;
-    color: #94a3b8;
+    color: #646b7c;
     text-decoration: none;
     font-weight: 500;
     position: relative;
     font-size: 12px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    background: rgba(8, 12, 18, 0.5);
-    border: 1px solid rgba(33, 46, 63, 0.6);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    background: #f7f8fc;
+    border: 1px solid #e1e5ee;
+    box-shadow: none;
     transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
     border-radius: 999px;
 }
 
 .vulntitan-nav-links a:hover {
-    color: #ffffff;
-    background: rgba(90, 176, 255, 0.18);
-    border-color: rgba(90, 176, 255, 0.45);
+    color: #202537;
+    background: rgba(56, 88, 233, 0.06);
+    border-color: #e1e5ee;
     transform: translateY(-1px);
 }
 
 .vulntitan-nav-links a.active {
-    color: #ffffff;
-    background: linear-gradient(135deg, rgba(90, 176, 255, 0.3), rgba(51, 209, 160, 0.2));
-    border-color: rgba(90, 176, 255, 0.6);
-    box-shadow: 0 10px 22px rgba(90, 176, 255, 0.2);
+    color: #202537;
+    background: #ffffff;
+    border-color: #e1e5ee;
+    box-shadow: none;
 }
 
 .vulntitan-nav-links a:focus {
-    color: #355969;
-    box-shadow: 0 0 0 2px #355969;
+    color: #3d4660;
+    box-shadow: none;
 }
 
 .vulntitan-nav-links a.active::after {
@@ -172,10 +171,10 @@
     gap: 10px;
     padding: 6px 12px;
     border-left: none;
-    border: 1px solid rgba(33, 46, 63, 0.6);
+    border: 1px solid #e1e5ee;
     border-radius: 999px;
-    background: rgba(9, 14, 21, 0.55);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    background: #f7f8fc;
+    box-shadow: none;
     position: relative;
 }
 
@@ -186,25 +185,25 @@
     top: 8px;
     bottom: 8px;
     width: 1px;
-    background: rgba(31, 44, 61, 0.8);
+    background: #f7f8fc;
 }
 
 .vulntitan-topbar-pill {
     padding: 4px 10px;
     border-radius: 999px;
-    background: linear-gradient(135deg, rgba(51, 209, 160, 0.25), rgba(90, 176, 255, 0.18));
-    border: 1px solid rgba(51, 209, 160, 0.55);
-    color: #33d1a0;
+    background: #ffffff;
+    border: 1px solid #e1e5ee;
+    color: #3858e9;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    box-shadow: 0 8px 18px rgba(51, 209, 160, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    box-shadow: none;
 }
 
 .vulntitan-topbar-meta {
     font-size: 10px;
-    color: #a6b9cf;
+    color: #646b7c;
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
@@ -213,8 +212,8 @@
 .vulntitan-wrapper {
     display: flex;
     flex-direction: column;
-    background-color: #0B0D12;
-    color: #dfe6f1;
+    background-color: #f5f6fb;
+    color: #202537;
     padding: 2rem;
     border-radius: 10px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -245,8 +244,8 @@
 
 /* Section Wrapper */
 .vulntitan-dashboard-section-wrapper {
-    background: #0F151C;
-    border: 1px solid #20252F;
+    background: #f5f6fb;
+    border: 1px solid #e1e5ee;
     border-radius: 10px;
     padding: 20px;
     margin-top: 30px;
@@ -260,8 +259,8 @@
 }
 
 .vulntitan-dashboard-card {
-    background: #0F151C;
-    border: 1px solid #20252F;
+    background: #f5f6fb;
+    border: 1px solid #e1e5ee;
     padding: 1.5rem;
     border-radius: 10px;
     display: flex;
@@ -280,33 +279,33 @@
 .vulntitan-settings-btn {
     background: transparent;
     border: none;
-    color: #94a3b8;
+    color: #646b7c;
     font-size: 1.25rem;
     cursor: pointer;
     transition: color 0.2s ease;
 }
 
 .vulntitan-settings-btn:hover {
-    color: #00c2ff;
+    color: #3858e9;
 }
 
 .vulntitan-dashboard-card .stat-number {
     font-size: 2.5rem;
     font-weight: bold;
-    color: #ffffff;
+    color: #202537;
     margin-bottom: 1rem;
 }
 
 .vulntitan-card-description {
-    background-color: #1a252b;
-    border-left: 3px solid #355969;
-    color: #94a3b8; /* softer than white */
+    background-color: #f5f6fb;
+    border-left: 3px solid #e1e5ee;
+    color: #646b7c; /* softer than white */
     font-size: 13.5px;
     line-height: 1.6;
     padding: 0.85rem 1.1rem;
     border-radius: 8px;
     margin-top: 0.5rem;
-    box-shadow: inset 0 0 0 1px #1f2d33;
+    box-shadow: none;
 }
 
 .vulntitan-card-description::before {
@@ -319,8 +318,8 @@
 
 .vulntitan-dashboard-card .vulntitan-action-button {
     display: inline-block;
-    background-color: #00c2ff;
-    color: #0b1120;
+    background-color: #3858e9;
+    color: #ffffff;
     padding: 0.5rem 1.5rem;
     font-weight: bold;
     border: none;
@@ -331,12 +330,12 @@
 }
 
 .vulntitan-dashboard-card .vulntitan-action-button:hover:enabled {
-    background-color: #00a7db;
+    background-color: #2848d7;
 }
 
 .vulntitan-dashboard-card .vulntitan-action-button:disabled {
     background-color: #4b5563;
-    color: #d1d5db;
+    color: #202537;
     cursor: not-allowed;
     opacity: 0.6;
 }
@@ -347,7 +346,7 @@
     gap: 0.5rem;
     font-size: 1.25rem;
     font-weight: 600;
-    color: #cbd5e1;
+    color: #202537;
     margin: 0;
 }
 
@@ -368,15 +367,15 @@
 
 /* Scan Buttons */
 .vulntitan-scan-button {
-    background: linear-gradient(to right, #2052D7, #2252D7);
-    color: #E1E7F2;
+    background: #ffffff;
+    color: #202537;
     border: none;
     padding: 0.6rem 1.4rem;
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
     font-size: 14px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    box-shadow: none;
     transition: all 0.2s ease-in-out;
     position: relative;
     overflow: hidden;
@@ -385,7 +384,7 @@
 }
 
 .vulntitan-scan-button:hover {
-    color: #E1E7F2;
+    color: #202537;
 }
 
 .vulntitan-scan-button:disabled {
@@ -397,8 +396,8 @@
     display: inline-block;
     width: 16px;
     height: 16px;
-    border: 2px solid #E5E7EB;
-    border-top: 2px solid #00c2ff;
+    border: 2px solid #e1e5ee;
+    border-top: 2px solid #e1e5ee;
     border-radius: 50%;
     animation: spin 0.6s linear infinite;
     vertical-align: middle;
@@ -413,7 +412,7 @@
 .vulntitan-scan-button.scanning {
     position: relative;
     overflow: hidden;
-    color: #E1E7F2;
+    color: #202537;
     pointer-events: none;
 }
 
@@ -423,7 +422,7 @@
     top: 0; left: -100%;
     width: 200%;
     height: 100%;
-    background: linear-gradient(120deg, #1e3a8a 0%, #3b82f6 50%, #1e3a8a 100%);
+    background: #ffffff;
     animation: scanGradient 2s linear infinite;
     z-index: 0;
     opacity: 0.5;
@@ -441,14 +440,14 @@
 
 /* Scan Progress Bar */
 #vulntitan-scan-progress-bar-container {
-    background: #1e2a38;
+    background: #f5f6fb;
     height: 68px;
     border-radius: 5px;
     overflow: hidden;
 }
 
 #vulntitan-scan-progress-bar {
-    background: linear-gradient(to right, #1fb6ff, #009eeb);
+    background: #ffffff;
     width: 0%;
     height: 100%;
     transition: width 0.4s ease;
@@ -459,7 +458,7 @@
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    color: #fff;
+    color: #202537;
     font-weight: bold;
     line-height: 24px;
 }
@@ -475,17 +474,17 @@
 }
 
 #vulntitan-scan-results-container::-webkit-scrollbar-track {
-    background: #0e1621; /* Match your dark layout */
+    background: #f5f6fb; /* Match your dark layout */
 }
 
 #vulntitan-scan-results-container::-webkit-scrollbar-thumb {
-    background-color: #2e3b4f;
+    background-color: #f5f6fb;
     border-radius: 6px;
-    border: 2px solid #0e1621; /* Creates padding effect */
+    border: 2px solid #e1e5ee; /* Creates padding effect */
 }
 
 #vulntitan-scan-results-container::-webkit-scrollbar-thumb:hover {
-    background-color: #00b4ff;
+    background-color: #3858e9;
 }
 
 /* Findings inside scan results */
@@ -493,14 +492,14 @@
     font-weight: bold;
     font-size: 14px;
     margin-bottom: 6px;
-    color: #f87171;
+    color: #b42332;
 }
 
 .vulntitan-scan-file-name {
     font-weight: bold;
     font-size: 14px;
     margin-bottom: 6px;
-    color: #f87171;
+    color: #b42332;
 }
 
 .vulntitan-scan-findings-list {
@@ -508,7 +507,7 @@
     margin-left: 20px;
     padding-left: 0;
     font-size: 13px;
-    color: #e2e8f0;
+    color: #202537;
 }
 
 .vulntitan-scan-finding-item {
@@ -517,16 +516,16 @@
 
 .vulntitan-finding-type {
     font-weight: bold;
-    color: #facc15;
+    color: #3858e9;
 }
 
 .vulntitan-finding-message {
-    color: #cbd5e1;
+    color: #202537;
 }
 
 .vulntitan-scan-result.skipped {
-    background-color: #1e293b;
-    border-left: 4px solid #38bdf8;
+    background-color: #f5f6fb;
+    border-left: 4px solid #e1e5ee;
     padding: 0.75rem 1rem;
     margin-bottom: 1rem;
     border-radius: 6px;
@@ -534,7 +533,7 @@
 }
 
 .vulntitan-scan-result.skipped .vulntitan-scan-file-name {
-    color: #94a3b8 !important;
+    color: #646b7c !important;
 }
 
 .vulntitan-scan-scope-info small {
@@ -545,9 +544,9 @@
 }
 
 .highlight-high {
-    background-color: #1F2937;
+    background-color: #f5f6fb;
     border-radius: 5px;
-    border-left: 4px solid #e3342f;
+    border-left: 4px solid #e1e5ee;
     padding-left: 8px;
 }
 
@@ -564,7 +563,7 @@
     margin: 0;
     font-size: 22px;
     line-height: 1.2;
-    color: #dbeafe;
+    color: #202537;
     letter-spacing: 0.01em;
 }
 
@@ -573,7 +572,7 @@
     max-width: 860px;
     font-size: 13px;
     line-height: 1.55;
-    color: #9fb3c8;
+    color: #646b7c;
 }
 
 .vulntitan-firewall-feedback {
@@ -594,12 +593,12 @@
     gap: 12px;
     padding: 14px 14px 14px 12px;
     border-radius: 14px;
-    border: 1px solid #1f3346;
-    background: rgba(10, 18, 28, 0.96);
-    color: #bfdbfe;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 12px;
     line-height: 1.5;
-    box-shadow: 0 18px 34px rgba(4, 9, 16, 0.38);
+    box-shadow: none;
     backdrop-filter: blur(14px);
     opacity: 0;
     transform: translateY(-8px);
@@ -619,9 +618,9 @@
     min-height: 28px;
     padding: 0 10px;
     border-radius: 999px;
-    border: 1px solid rgba(90, 176, 255, 0.24);
-    background: rgba(90, 176, 255, 0.12);
-    color: #cfe4ff;
+    border: 1px solid #e1e5ee;
+    background: rgba(56, 88, 233, 0.06);
+    color: #202537;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -640,8 +639,8 @@
     height: 28px;
     border: 0;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.04);
-    color: #8fa7bf;
+    background: #f7f8fc;
+    color: #646b7c;
     font-size: 12px;
     font-weight: 700;
     line-height: 1;
@@ -652,44 +651,44 @@
 .vulntitan-firewall-toast-close:hover,
 .vulntitan-firewall-toast-close:focus {
     outline: none;
-    background: rgba(255, 255, 255, 0.08);
-    color: #e2e8f0;
+    background: #f7f8fc;
+    color: #202537;
 }
 
 .vulntitan-firewall-toast.is-success {
-    border-color: #1f5131;
-    background: rgba(11, 29, 21, 0.96);
-    color: #86efac;
+    border-color: #e1e5ee;
+    background: #f7f8fc;
+    color: #087b64;
 }
 
 .vulntitan-firewall-toast.is-success .vulntitan-firewall-toast-badge {
-    border-color: rgba(91, 206, 122, 0.28);
-    background: rgba(31, 81, 49, 0.32);
-    color: #bbf7d0;
+    border-color: #e1e5ee;
+    background: rgba(56, 88, 233, 0.06);
+    color: #087b64;
 }
 
 .vulntitan-firewall-toast.is-error {
-    border-color: #5f1f1f;
-    background: rgba(34, 20, 22, 0.97);
-    color: #fecaca;
+    border-color: #e1e5ee;
+    background: #f7f8fc;
+    color: #b42332;
 }
 
 .vulntitan-firewall-toast.is-error .vulntitan-firewall-toast-badge {
-    border-color: rgba(248, 113, 113, 0.28);
-    background: rgba(127, 29, 29, 0.28);
-    color: #fecaca;
+    border-color: #e1e5ee;
+    background: rgba(56, 88, 233, 0.06);
+    color: #b42332;
 }
 
 .vulntitan-firewall-toast.is-warning {
-    border-color: #5f4a1f;
-    background: rgba(34, 29, 19, 0.97);
-    color: #fde68a;
+    border-color: #e1e5ee;
+    background: #f7f8fc;
+    color: #946200;
 }
 
 .vulntitan-firewall-toast.is-warning .vulntitan-firewall-toast-badge {
-    border-color: rgba(245, 158, 11, 0.28);
-    background: rgba(95, 74, 31, 0.3);
-    color: #fde68a;
+    border-color: #e1e5ee;
+    background: rgba(56, 88, 233, 0.06);
+    color: #946200;
 }
 
 .vulntitan-firewall-overview {
@@ -703,9 +702,9 @@
 }
 
 .vulntitan-firewall-stat-card {
-    border: 1px solid #263447;
+    border: 1px solid #e1e5ee;
     border-radius: 10px;
-    background: linear-gradient(180deg, #121b26 0%, #0f151c 100%);
+    background: #ffffff;
     padding: 12px 14px;
     display: grid;
     gap: 8px;
@@ -716,7 +715,7 @@
     font-size: 11px;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #9fb3c8;
+    color: #646b7c;
     font-weight: 600;
     line-height: 1.35;
 }
@@ -725,47 +724,47 @@
     font-size: 24px;
     line-height: 1;
     font-weight: 700;
-    color: #e2e8f0;
+    color: #202537;
 }
 
 .vulntitan-firewall-stat-card.is-info {
-    border-color: #1f3346;
+    border-color: #e1e5ee;
 }
 
 .vulntitan-firewall-stat-card.is-danger {
-    border-color: #5f1f1f;
-    background: linear-gradient(180deg, #1d1216 0%, #140f12 100%);
+    border-color: #e1e5ee;
+    background: #ffffff;
 }
 
 .vulntitan-firewall-stat-card.is-danger .vulntitan-firewall-stat-label,
 .vulntitan-firewall-stat-card.is-danger .vulntitan-firewall-stat-value {
-    color: #fecaca;
+    color: #b42332;
 }
 
 .vulntitan-firewall-stat-card.is-warning {
-    border-color: #5f4a1f;
-    background: linear-gradient(180deg, #1e1a12 0%, #16120d 100%);
+    border-color: #e1e5ee;
+    background: #ffffff;
 }
 
 .vulntitan-firewall-stat-card.is-warning .vulntitan-firewall-stat-label,
 .vulntitan-firewall-stat-card.is-warning .vulntitan-firewall-stat-value {
-    color: #fde68a;
+    color: #946200;
 }
 
 .vulntitan-firewall-stat-card.is-accent {
-    border-color: #3a2f49;
-    background: linear-gradient(180deg, #191324 0%, #130f1c 100%);
+    border-color: #e1e5ee;
+    background: #ffffff;
 }
 
 .vulntitan-firewall-stat-card.is-accent .vulntitan-firewall-stat-label,
 .vulntitan-firewall-stat-card.is-accent .vulntitan-firewall-stat-value {
-    color: #ddd6fe;
+    color: #7051aa;
 }
 
 .vulntitan-firewall-runtime {
     margin-top: 10px;
-    border: 1px solid #263447;
-    background: #101824;
+    border: 1px solid #e1e5ee;
+    background: #f5f6fb;
     border-radius: 8px;
     padding: 9px 12px;
     display: flex;
@@ -773,19 +772,19 @@
     flex-wrap: wrap;
     gap: 8px;
     font-size: 12px;
-    color: #9fb3c8;
+    color: #646b7c;
 }
 
 .vulntitan-firewall-runtime.is-active {
-    border-color: #1f5131;
-    background: #0f1d16;
-    color: #86efac;
+    border-color: #e1e5ee;
+    background: #f5f6fb;
+    color: #087b64;
 }
 
 .vulntitan-firewall-runtime.is-inactive {
-    border-color: #5f1f1f;
-    background: #221416;
-    color: #fecaca;
+    border-color: #e1e5ee;
+    background: #fff2f1;
+    color: #b42332;
 }
 
 .vulntitan-firewall-runtime-dot {
@@ -802,11 +801,11 @@
 
 .vulntitan-firewall-runtime-path {
     margin: 0;
-    border: 1px solid #2a384a;
+    border: 1px solid #e1e5ee;
     border-radius: 999px;
-    background: #0b1118;
+    background: #f5f6fb;
     padding: 2px 8px;
-    color: #cbd5e1;
+    color: #202537;
     font-size: 11px;
     line-height: 1.35;
     word-break: break-all;
@@ -814,7 +813,7 @@
 
 .vulntitan-firewall-runtime-error {
     margin-top: 6px;
-    color: #fda4af;
+    color: #b42332;
     font-size: 11px;
 }
 
@@ -826,9 +825,9 @@
 }
 
 .vulntitan-firewall-panel {
-    border: 1px solid #20252F;
+    border: 1px solid #e1e5ee;
     border-radius: 10px;
-    background: linear-gradient(180deg, #111923 0%, #0f151c 100%);
+    background: #ffffff;
     padding: 14px;
     min-width: 0;
 }
@@ -838,7 +837,7 @@
     font-size: 13px;
     line-height: 1.35;
     font-weight: 700;
-    color: #d8e2ef;
+    color: #202537;
     letter-spacing: 0.02em;
     text-transform: uppercase;
 }
@@ -852,7 +851,7 @@
 .vulntitan-firewall-field-group {
     margin-top: 6px;
     padding-top: 10px;
-    border-top: 1px solid #1d2a39;
+    border-top: 1px solid #e1e5ee;
 }
 
 .vulntitan-firewall-group-title {
@@ -860,12 +859,12 @@
     font-size: 12px;
     letter-spacing: 0.03em;
     text-transform: uppercase;
-    color: #d2deeb;
+    color: #202537;
 }
 
 .vulntitan-firewall-group-description {
     margin: 6px 0 0;
-    color: #8fa7bf;
+    color: #646b7c;
     font-size: 12px;
     line-height: 1.45;
 }
@@ -875,7 +874,7 @@
     align-items: center;
     gap: 8px;
     font-size: 12px;
-    color: #d2deeb;
+    color: #202537;
     font-weight: 600;
 }
 
@@ -885,38 +884,36 @@
     width: 18px;
     height: 18px;
     border-radius: 5px;
-    border: 1px solid rgba(42, 60, 82, 0.85);
-    background: linear-gradient(180deg, rgba(14, 20, 30, 0.95), rgba(10, 16, 24, 0.92));
+    border: 1px solid #e1e5ee;
+    background: #ffffff;
     margin: 0;
     flex: 0 0 auto;
     cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 14px rgba(5, 9, 15, 0.35);
+    box-shadow: none;
     transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
 }
 
 .vulntitan-firewall-page input.vulntitan-firewall-checkbox,
 .vulntitan-firewall-page input.vulntitan-firewall-checkbox:not(:checked) {
-    background-color: #0b1118 !important;
-    border-color: rgba(42, 60, 82, 0.85) !important;
-    background-image: linear-gradient(180deg, rgba(14, 20, 30, 0.95), rgba(10, 16, 24, 0.92)) !important;
+    background-color: #f5f6fb !important;
+    border-color: #e1e5ee !important;
+    background-image: none !important;
 }
 
 .vulntitan-firewall-checkbox:checked {
-    border-color: rgba(90, 176, 255, 0.75);
-    background-color: #1f86d9;
-    background-image: linear-gradient(135deg, rgba(90, 176, 255, 0.95), rgba(51, 209, 160, 0.85)),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M6.3 11.2 2.9 7.8l-1.1 1.1 4.5 4.5L14.2 5.5l-1.1-1.1z'/%3E%3C/svg%3E");
+    border-color: #e1e5ee;
+    background-color: #3858e9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M6.3 11.2 2.9 7.8l-1.1 1.1 4.5 4.5L14.2 5.5l-1.1-1.1z'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: center;
     background-size: 12px 12px;
-    box-shadow: 0 8px 18px rgba(90, 176, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    box-shadow: none;
 }
 
 .vulntitan-firewall-page input.vulntitan-firewall-checkbox:checked {
-    background-color: #1f86d9 !important;
-    border-color: rgba(90, 176, 255, 0.75) !important;
-    background-image: linear-gradient(135deg, rgba(90, 176, 255, 0.95), rgba(51, 209, 160, 0.85)),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M6.3 11.2 2.9 7.8l-1.1 1.1 4.5 4.5L14.2 5.5l-1.1-1.1z'/%3E%3C/svg%3E") !important;
+    background-color: #3858e9 !important;
+    border-color: #e1e5ee !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffffff' d='M6.3 11.2 2.9 7.8l-1.1 1.1 4.5 4.5L14.2 5.5l-1.1-1.1z'/%3E%3C/svg%3E") !important;
     background-repeat: no-repeat !important;
     background-position: center !important;
     background-size: 12px 12px !important;
@@ -924,7 +921,7 @@
 
 .vulntitan-firewall-checkbox:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(90, 176, 255, 0.25), 0 8px 18px rgba(6, 12, 18, 0.35);
+    box-shadow: none;
 }
 
 .vulntitan-firewall-field {
@@ -936,7 +933,7 @@
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: #93a9bf;
+    color: #646b7c;
     font-weight: 600;
 }
 
@@ -945,9 +942,9 @@
     max-width: 220px;
     height: 38px;
     border-radius: 8px;
-    border: 1px solid #2a384a;
-    background: #0b1118 !important;
-    color: #e2e8f0 !important;
+    border: 1px solid #e1e5ee;
+    background: #f5f6fb !important;
+    color: #202537 !important;
     font-size: 13px;
     padding: 0 11px;
     transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
@@ -955,7 +952,7 @@
 
 .vulntitan-firewall-page .vulntitan-firewall-input,
 .vulntitan-firewall-page .vulntitan-firewall-textarea {
-    border: 1px solid #2a384a !important;
+    border: 1px solid #e1e5ee !important;
 }
 
 .vulntitan-firewall-textarea {
@@ -964,19 +961,19 @@
     padding: 10px 11px;
     line-height: 1.45;
     resize: vertical;
-    background: #0b1118 !important;
-    color: #e2e8f0 !important;
+    background: #f5f6fb !important;
+    color: #202537 !important;
 }
 
 .vulntitan-firewall-input::placeholder,
 .vulntitan-firewall-textarea::placeholder {
-    color: #8ea3b8;
+    color: #646b7c;
     opacity: 1;
 }
 
 .vulntitan-firewall-field-help {
     margin-top: 2px;
-    color: #7f96ac;
+    color: #646b7c;
     font-size: 11px;
     line-height: 1.45;
 }
@@ -985,9 +982,9 @@
 .vulntitan-firewall-textarea:focus,
 .vulntitan-firewall-page .vulntitan-firewall-textarea:focus {
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
-    background: #101722 !important;
+    border-color: #e1e5ee;
+    box-shadow: none;
+    background: #f5f6fb !important;
 }
 
 .vulntitan-firewall-input:disabled,
@@ -1011,10 +1008,10 @@
 
 .vulntitan-fw-btn {
     appearance: none;
-    border: 1px solid #2a3c52;
+    border: 1px solid #e1e5ee;
     border-radius: 8px;
-    background: #162131;
-    color: #dbe7f5;
+    background: #f5f6fb;
+    color: #202537;
     font-size: 12px;
     line-height: 1;
     font-weight: 700;
@@ -1027,12 +1024,12 @@
 
 .vulntitan-fw-btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 8px 18px rgba(1, 6, 16, 0.35);
+    box-shadow: none;
 }
 
 .vulntitan-fw-btn:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28);
+    box-shadow: none;
 }
 
 .vulntitan-fw-btn:disabled {
@@ -1043,30 +1040,30 @@
 }
 
 .vulntitan-fw-btn-primary {
-    border-color: #2248b3;
-    background: linear-gradient(180deg, #2962ff 0%, #1f4ddb 100%);
-    color: #eff6ff;
+    border-color: #e1e5ee;
+    background: #ffffff;
+    color: #202537;
 }
 
 .vulntitan-fw-btn-secondary {
-    border-color: #35597a;
-    background: linear-gradient(180deg, #1b2939 0%, #152131 100%);
-    color: #cde1f6;
+    border-color: #e1e5ee;
+    background: #ffffff;
+    color: #202537;
 }
 
 .vulntitan-fw-btn-danger {
-    border-color: #7f1d1d;
-    background: linear-gradient(180deg, #451414 0%, #2a1010 100%);
-    color: #fecaca;
+    border-color: #e1e5ee;
+    background: #ffffff;
+    color: #b42332;
 }
 
 .vulntitan-firewall-empty {
     margin-top: 10px;
     padding: 10px 12px;
-    border: 1px dashed #2a3c52;
+    border: 1px dashed #e1e5ee;
     border-radius: 8px;
-    background: #111923;
-    color: #9fb3c8;
+    background: #f5f6fb;
+    color: #646b7c;
     font-size: 12px;
 }
 
@@ -1084,14 +1081,14 @@
 }
 
 .vulntitan-firewall-log-list::-webkit-scrollbar-thumb {
-    background: #2a3c52;
+    background: #f5f6fb;
     border-radius: 999px;
 }
 
 .vulntitan-firewall-log-item {
-    border: 1px solid #20252F;
+    border: 1px solid #e1e5ee;
     border-radius: 8px;
-    background: #0f151c;
+    background: #f5f6fb;
     padding: 10px 11px;
     display: grid;
     gap: 6px;
@@ -1110,9 +1107,9 @@
     align-items: center;
     padding: 3px 8px;
     border-radius: 999px;
-    border: 1px solid #2a3c52;
-    background: #111c28;
-    color: #93c5fd;
+    border: 1px solid #e1e5ee;
+    background: #f5f6fb;
+    color: #646b7c;
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1120,31 +1117,31 @@
 }
 
 .vulntitan-firewall-log-badge.is-danger {
-    border-color: #7f1d1d;
-    background: #2a1010;
-    color: #fecaca;
+    border-color: #e1e5ee;
+    background: #fff2f1;
+    color: #b42332;
 }
 
 .vulntitan-firewall-log-badge.is-warning {
-    border-color: #7a5c16;
-    background: #2b220f;
-    color: #fde68a;
+    border-color: #e1e5ee;
+    background: #fff8e8;
+    color: #946200;
 }
 
 .vulntitan-firewall-log-badge.is-success {
-    border-color: #1f5131;
-    background: #102117;
-    color: #86efac;
+    border-color: #e1e5ee;
+    background: #f5f6fb;
+    color: #087b64;
 }
 
 .vulntitan-firewall-log-time {
     font-size: 11px;
-    color: #95a9bf;
+    color: #646b7c;
 }
 
 .vulntitan-firewall-log-request {
     font-size: 12px;
-    color: #e2e8f0;
+    color: #202537;
     word-break: break-all;
     font-family: Consolas, Monaco, monospace;
 }
@@ -1157,18 +1154,18 @@
 
 .vulntitan-firewall-log-meta-item {
     font-size: 11px;
-    color: #9fb3c8;
+    color: #646b7c;
 }
 
 .vulntitan-firewall-log-reason {
     font-size: 11px;
     line-height: 1.5;
-    color: #cbd5e1;
+    color: #202537;
 }
 
 .vulntitan-firewall-approval-pattern {
     font-size: 12px;
-    color: #93c5fd;
+    color: #646b7c;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -1179,12 +1176,12 @@
     font-size: 11px;
     padding: 2px 6px;
     border-radius: 6px;
-    background: #0b1320;
-    border: 1px solid rgba(90, 176, 255, 0.2);
+    background: #f5f6fb;
+    border: 1px solid #e1e5ee;
 }
 
 .vulntitan-firewall-approval-pattern.is-empty {
-    color: #fca5a5;
+    color: #b42332;
 }
 
 .vulntitan-firewall-approval-actions {
@@ -1196,10 +1193,10 @@
 
 .vulntitan-firewall-approvals-empty {
     padding: 12px;
-    border: 1px dashed #2a3c52;
+    border: 1px dashed #e1e5ee;
     border-radius: 10px;
-    background: #0f151c;
-    color: #9fb3c8;
+    background: #f5f6fb;
+    color: #646b7c;
     font-size: 12px;
 }
 
@@ -1246,7 +1243,7 @@
     }
 
     .vulntitan-topbar-status {
-        border: 1px solid rgba(33, 46, 63, 0.5);
+        border: 1px solid #e1e5ee;
         padding: 6px 10px;
     }
 
@@ -1299,31 +1296,29 @@
 
 /* Elite Dashboard Redesign */
 .vulntitan-wrapper--dashboard {
-    --vt-bg: #0a0f14;
-    --vt-surface: #0f1621;
-    --vt-surface-strong: #111a27;
-    --vt-border: #1d2a3a;
-    --vt-accent: #33d1a0;
-    --vt-accent-2: #5ab0ff;
+    --vt-bg: #f7f8fc;
+    --vt-surface: #ffffff;
+    --vt-surface-strong: #f5f6fb;
+    --vt-border: #e1e5ee;
+    --vt-accent: #3858e9;
+    --vt-accent-2: #7b90ff;
     --vt-accent-3: #f5c451;
-    --vt-text: #e6edf6;
-    --vt-muted: #9fb3c8;
-    background: radial-gradient(1200px 600px at 10% -10%, rgba(51, 209, 160, 0.16), transparent 55%),
-        radial-gradient(900px 600px at 100% 0%, rgba(90, 176, 255, 0.15), transparent 50%),
-        #0a0f14;
+    --vt-text: #202537;
+    --vt-muted: #646b7c;
+    background: #ffffff;
     color: var(--vt-text);
-    font-family: 'IBM Plex Sans', 'Space Grotesk', sans-serif;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .vulntitan-wrapper--dashboard .vulntitan-topbar {
-    background: linear-gradient(135deg, rgba(12, 19, 28, 0.92), rgba(9, 14, 21, 0.92));
+    background: #ffffff;
     border-color: var(--vt-border);
-    box-shadow: 0 24px 55px rgba(5, 9, 15, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow: none;
     backdrop-filter: blur(10px);
 }
 
 .vulntitan-wrapper--dashboard .vulntitan-logo h1 {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-weight: 600;
     letter-spacing: 0.02em;
     padding: 0;
@@ -1343,7 +1338,7 @@
 }
 
 .vulntitan-wrapper--dashboard .vulntitan-dashboard-section-wrapper {
-    background: linear-gradient(180deg, rgba(18, 26, 38, 0.9), rgba(13, 19, 28, 0.95));
+    background: #ffffff;
     border-color: var(--vt-border);
     border-radius: 16px;
     padding: 24px;
@@ -1360,9 +1355,9 @@
     gap: 24px;
     padding: 24px;
     border-radius: 18px;
-    background: linear-gradient(135deg, rgba(51, 209, 160, 0.08), rgba(90, 176, 255, 0.12)), #0f1621;
+    background: #ffffff;
     border: 1px solid var(--vt-border);
-    box-shadow: 0 20px 45px rgba(5, 10, 18, 0.4);
+    box-shadow: none;
     position: relative;
     overflow: hidden;
 }
@@ -1374,7 +1369,7 @@
     right: -10%;
     width: 420px;
     height: 420px;
-    background: radial-gradient(circle, rgba(51, 209, 160, 0.18), transparent 70%);
+    background: #ffffff;
     opacity: 0.6;
     pointer-events: none;
 }
@@ -1391,7 +1386,7 @@
 }
 
 .vulntitan-elite-title {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 28px;
     margin: 10px 0 8px;
     color: var(--vt-text);
@@ -1416,22 +1411,22 @@
 .vulntitan-metric-pill {
     padding: 6px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(90, 176, 255, 0.3);
-    background: rgba(11, 17, 24, 0.7);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
     font-size: 11px;
     font-weight: 600;
-    color: #cde2f7;
+    color: #202537;
 }
 
 .vulntitan-elite-hero-panel {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background: rgba(9, 14, 20, 0.75);
-    border: 1px solid rgba(90, 176, 255, 0.25);
+    background: #f7f8fc;
+    border: 1px solid #e1e5ee;
     border-radius: 16px;
     padding: 18px 20px;
-    box-shadow: inset 0 0 0 1px rgba(51, 209, 160, 0.08);
+    box-shadow: none;
 }
 
 .vulntitan-panel-title {
@@ -1439,15 +1434,15 @@
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #cde2f7;
+    color: #202537;
 }
 
 .vulntitan-panel-title.is-danger {
-    color: #ffb4b4;
+    color: #b42332;
 }
 
 .vulntitan-panel-title.is-info {
-    color: #b8d6ff;
+    color: #202537;
 }
 
 .vulntitan-panel-subtitle {
@@ -1465,7 +1460,7 @@
 .vulntitan-status-pill {
     padding: 4px 10px;
     border-radius: 999px;
-    background: rgba(51, 209, 160, 0.15);
+    background: rgba(56, 88, 233, 0.06);
     color: var(--vt-accent);
     font-size: 11px;
     font-weight: 700;
@@ -1485,24 +1480,24 @@
 }
 
 .vulntitan-status-card {
-    border: 1px solid rgba(90, 176, 255, 0.2);
+    border: 1px solid #e1e5ee;
     border-radius: 12px;
     padding: 10px 12px;
-    background: rgba(11, 17, 24, 0.7);
+    background: #f7f8fc;
 }
 
 .vulntitan-status-label {
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: #86a2c1;
+    color: #646b7c;
     margin-bottom: 4px;
 }
 
 .vulntitan-status-value {
     font-size: 12px;
     font-weight: 600;
-    color: #dbeafe;
+    color: #202537;
 }
 
 .vulntitan-elite-scan-grid {
@@ -1517,15 +1512,15 @@
     border: 1px solid var(--vt-border);
     border-radius: 16px;
     padding: 18px 18px 20px;
-    box-shadow: 0 16px 30px rgba(6, 10, 16, 0.35);
+    box-shadow: none;
     display: flex;
     flex-direction: column;
     gap: 14px;
 }
 
 .vulntitan-scan-card--accent {
-    background: linear-gradient(160deg, rgba(51, 209, 160, 0.06), rgba(90, 176, 255, 0.08)), #0f1724;
-    border-color: rgba(51, 209, 160, 0.25);
+    background: #ffffff;
+    border-color: #e1e5ee;
 }
 
 .vulntitan-scan-card-head {
@@ -1547,7 +1542,7 @@
     font-size: 16px;
     font-weight: 700;
     color: var(--vt-text);
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .vulntitan-scan-card-meta {
@@ -1561,9 +1556,9 @@
     top: -6px;
     padding: 4px 10px;
     border-radius: 999px;
-    border: 1px solid rgba(90, 176, 255, 0.25);
-    background: rgba(9, 14, 20, 0.8);
-    color: #b8d6ff;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -1584,22 +1579,22 @@
 }
 
 .vulntitan-wrapper--dashboard .vulntitan-scan-button {
-    background: linear-gradient(135deg, var(--vt-accent), var(--vt-accent-2));
+    background: #ffffff;
     color: #06131a;
     border-radius: 999px;
     font-weight: 700;
     letter-spacing: 0.03em;
-    box-shadow: 0 10px 20px rgba(51, 209, 160, 0.2);
+    box-shadow: none;
     padding: 0.65rem 1.6rem;
 }
 
 .vulntitan-wrapper--dashboard .vulntitan-scan-button:hover {
     transform: translateY(-1px);
-    box-shadow: 0 14px 24px rgba(90, 176, 255, 0.25);
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--dashboard .vulntitan-scan-button.scanning::before {
-    background: linear-gradient(120deg, rgba(51, 209, 160, 0.5), rgba(90, 176, 255, 0.55), rgba(51, 209, 160, 0.5));
+    background: #ffffff;
 }
 
 .vulntitan-elite-output {
@@ -1613,17 +1608,17 @@
     border-radius: 14px;
     padding: 16px 18px;
     background: var(--vt-surface-strong);
-    box-shadow: 0 14px 24px rgba(6, 10, 16, 0.3);
+    box-shadow: none;
 }
 
 .vulntitan-panel--danger {
-    border-color: #3b2020;
-    background: #140f12;
+    border-color: #e1e5ee;
+    background: #f5f6fb;
 }
 
 .vulntitan-panel--info {
-    border-color: #1f3346;
-    background: #101a24;
+    border-color: #e1e5ee;
+    background: #f5f6fb;
 }
 
 .vulntitan-panel--results {
@@ -1637,10 +1632,7 @@
     top: 18px;
     z-index: 5;
     overflow: hidden;
-    background:
-        radial-gradient(480px 220px at 100% -10%, rgba(90, 176, 255, 0.18), transparent 62%),
-        radial-gradient(360px 200px at 0% 0%, rgba(51, 209, 160, 0.12), transparent 58%),
-        linear-gradient(180deg, rgba(18, 27, 39, 0.96), rgba(11, 17, 26, 0.98));
+    background: #ffffff;
 }
 
 .vulntitan-panel--vuln-overview::before {
@@ -1648,15 +1640,13 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.03), transparent 36%);
+    background: #ffffff;
 }
 
 .vulntitan-panel--results.is-vulnerability-layout {
     max-height: none;
     overflow: visible;
-    background:
-        radial-gradient(700px 300px at 100% 0%, rgba(90, 176, 255, 0.08), transparent 56%),
-        linear-gradient(180deg, rgba(16, 24, 36, 0.98), rgba(10, 16, 25, 0.98));
+    background: #ffffff;
 }
 
 .vulntitan-panel--results.is-vulnerability-layout > .vulntitan-panel-title {
@@ -1683,9 +1673,9 @@
     gap: 8px;
     padding: 6px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(90, 176, 255, 0.22);
-    background: rgba(7, 12, 19, 0.72);
-    color: #bfdbfe;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -1705,9 +1695,9 @@
     min-height: 30px;
     padding: 0 12px;
     border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    background: rgba(12, 18, 27, 0.7);
-    color: #d7e2f1;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -1724,26 +1714,26 @@
     gap: 8px;
     padding: 14px 15px;
     border-radius: 14px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(9, 14, 21, 0.76);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    box-shadow: none;
 }
 
 .vulntitan-vuln-stat-card.is-neutral {
-    border-color: rgba(90, 176, 255, 0.18);
+    border-color: #e1e5ee;
 }
 
 .vulntitan-vuln-stat-card.is-danger {
-    border-color: rgba(239, 68, 68, 0.24);
-    background: linear-gradient(180deg, rgba(27, 16, 21, 0.92), rgba(18, 13, 18, 0.98));
+    border-color: #e1e5ee;
+    background: #ffffff;
 }
 
 .vulntitan-vuln-stat-card.is-accent {
-    border-color: rgba(51, 209, 160, 0.2);
+    border-color: #e1e5ee;
 }
 
 .vulntitan-vuln-stat-label {
-    color: #9fb3c8;
+    color: #646b7c;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -1751,7 +1741,7 @@
 }
 
 .vulntitan-vuln-stat-value {
-    color: #f8fbff;
+    color: #202537;
     font-size: 30px;
     line-height: 1;
     font-weight: 700;
@@ -1770,8 +1760,8 @@
     gap: 12px;
     padding: 12px 14px;
     border-radius: 16px;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    background: rgba(10, 16, 24, 0.7);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
 }
 
 .vulntitan-vuln-toolbar-group {
@@ -1782,7 +1772,7 @@
 }
 
 .vulntitan-vuln-toolbar-label {
-    color: #cbd5f5;
+    color: #202537;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -1793,7 +1783,7 @@
     display: grid;
     gap: 6px;
     font-size: 12px;
-    color: #c7d2fe;
+    color: #202537;
 }
 
 .vulntitan-vuln-filter span {
@@ -1801,7 +1791,7 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-size: 10px;
-    color: #94a3b8;
+    color: #646b7c;
 }
 
 .vulntitan-vuln-select {
@@ -1809,14 +1799,13 @@
     min-height: 34px;
     padding: 6px 34px 6px 12px;
     border-radius: 10px;
-    border: 1px solid #2a384a !important;
-    background-color: #0b1118 !important;
-    background-image: linear-gradient(180deg, rgba(36, 51, 70, 0.35), rgba(12, 18, 26, 0.2)),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 7.5l4.5 5 4.5-5' fill='none' stroke='%23a6b9cf' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    border: 1px solid #e1e5ee !important;
+    background-color: #f5f6fb !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 7.5l4.5 5 4.5-5' fill='none' stroke='%23a6b9cf' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 10px center;
     background-size: auto, 14px 14px;
-    color: #e2e8f0 !important;
+    color: #202537 !important;
     font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -1826,19 +1815,19 @@
 
 .vulntitan-vuln-select:hover,
 .vulntitan-vuln-select:active {
-    background-color: #0f1722 !important;
+    background-color: #f5f6fb !important;
 }
 
 .vulntitan-vuln-select:focus {
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
-    background-color: #101722 !important;
+    border-color: #e1e5ee;
+    box-shadow: none;
+    background-color: #f5f6fb !important;
 }
 
 .vulntitan-vuln-select option {
-    background-color: #0b1118;
-    color: #e2e8f0;
+    background-color: #f5f6fb;
+    color: #202537;
 }
 
 .vulntitan-vuln-severity-chip {
@@ -1848,9 +1837,9 @@
     min-height: 34px;
     padding: 0 12px;
     border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(8, 13, 19, 0.72);
-    color: #dbeafe;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 12px;
     font-weight: 600;
 }
@@ -1860,7 +1849,7 @@
     height: 10px;
     border-radius: 50%;
     flex: 0 0 10px;
-    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.03);
+    box-shadow: none;
 }
 
 .vulntitan-vuln-shell {
@@ -1869,21 +1858,20 @@
 }
 
 .vulntitan-vuln-section {
-    border: 1px solid rgba(90, 176, 255, 0.14);
+    border: 1px solid #e1e5ee;
     border-radius: 16px;
     padding: 18px;
-    background:
-        linear-gradient(180deg, rgba(13, 20, 31, 0.92), rgba(9, 14, 22, 0.98));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    background: #ffffff;
+    box-shadow: none;
 }
 
 .vulntitan-vuln-empty-state {
     margin-top: 14px;
     padding: 16px 18px;
-    border: 1px dashed rgba(90, 176, 255, 0.2);
+    border: 1px dashed #e1e5ee;
     border-radius: 14px;
-    background: rgba(10, 15, 23, 0.62);
-    color: #9fb3c8;
+    background: #f7f8fc;
+    color: #646b7c;
     font-size: 13px;
     line-height: 1.6;
 }
@@ -1901,10 +1889,9 @@
     min-width: 0;
     padding: 16px;
     border-radius: 14px;
-    border: 1px solid rgba(239, 68, 68, 0.18);
-    background:
-        linear-gradient(180deg, rgba(23, 14, 20, 0.96), rgba(15, 10, 16, 0.98));
-    box-shadow: 0 16px 30px rgba(7, 10, 16, 0.26);
+    border: 1px solid #e1e5ee;
+    background: #ffffff;
+    box-shadow: none;
 }
 
 .vulntitan-vuln-component-top,
@@ -1926,7 +1913,7 @@
 .vulntitan-vuln-component-title,
 .vulntitan-vuln-detail-title,
 .vulntitan-vuln-finding-title {
-    color: #f8fbff;
+    color: #202537;
     font-size: 16px;
     line-height: 1.35;
     font-weight: 700;
@@ -1936,7 +1923,7 @@
 .vulntitan-vuln-detail-meta,
 .vulntitan-vuln-finding-meta {
     margin-top: 4px;
-    color: #9fb3c8;
+    color: #646b7c;
     font-size: 12px;
     line-height: 1.6;
 }
@@ -1952,28 +1939,27 @@
     gap: 14px;
     padding: 16px;
     border-radius: 16px;
-    border: 1px solid rgba(90, 176, 255, 0.12);
-    background:
-        linear-gradient(180deg, rgba(10, 16, 24, 0.94), rgba(7, 11, 18, 0.98));
-    box-shadow: 0 18px 34px rgba(5, 9, 15, 0.3);
+    border: 1px solid #e1e5ee;
+    background: #ffffff;
+    box-shadow: none;
 }
 
 .vulntitan-vuln-detail-item.is-vulnerable {
-    border-color: rgba(239, 68, 68, 0.18);
+    border-color: #e1e5ee;
 }
 
 .vulntitan-vuln-detail-item.is-clean {
-    border-color: rgba(51, 209, 160, 0.18);
+    border-color: #e1e5ee;
 }
 
 .vulntitan-vuln-detail-item.is-error,
 .vulntitan-vuln-detail-item.is-stopped {
-    border-color: rgba(248, 113, 113, 0.24);
+    border-color: #e1e5ee;
 }
 
 .vulntitan-vuln-detail-item.is-pending,
 .vulntitan-vuln-detail-item.is-finished {
-    border-color: rgba(90, 176, 255, 0.18);
+    border-color: #e1e5ee;
 }
 
 .vulntitan-vuln-detail-badges {
@@ -1990,9 +1976,9 @@
     min-height: 30px;
     padding: 0 10px;
     border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(7, 12, 19, 0.8);
-    color: #dbeafe;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -2001,28 +1987,28 @@
 }
 
 .vulntitan-vuln-severity-pill.is-critical {
-    border-color: rgba(239, 68, 68, 0.28);
-    color: #fecaca;
+    border-color: #e1e5ee;
+    color: #b42332;
 }
 
 .vulntitan-vuln-severity-pill.is-high {
-    border-color: rgba(249, 115, 22, 0.26);
-    color: #fdba74;
+    border-color: #e1e5ee;
+    color: #946200;
 }
 
 .vulntitan-vuln-severity-pill.is-medium {
-    border-color: rgba(245, 158, 11, 0.26);
-    color: #fde68a;
+    border-color: #e1e5ee;
+    color: #946200;
 }
 
 .vulntitan-vuln-severity-pill.is-low {
-    border-color: rgba(51, 209, 160, 0.24);
-    color: #a7f3d0;
+    border-color: #e1e5ee;
+    color: #087b64;
 }
 
 .vulntitan-vuln-severity-pill.is-unknown {
-    border-color: rgba(148, 163, 184, 0.2);
-    color: #cbd5e1;
+    border-color: #e1e5ee;
+    color: #202537;
 }
 
 .vulntitan-vuln-risk-pill {
@@ -2031,9 +2017,9 @@
     min-height: 30px;
     padding: 0 10px;
     border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: rgba(8, 12, 18, 0.8);
-    color: #e2e8f0;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -2041,27 +2027,27 @@
 }
 
 .vulntitan-vuln-risk-pill.is-critical {
-    border-color: rgba(239, 68, 68, 0.4);
-    color: #fecaca;
+    border-color: #e1e5ee;
+    color: #b42332;
 }
 
 .vulntitan-vuln-risk-pill.is-high {
-    border-color: rgba(249, 115, 22, 0.32);
-    color: #fdba74;
+    border-color: #e1e5ee;
+    color: #946200;
 }
 
 .vulntitan-vuln-risk-pill.is-medium {
-    border-color: rgba(245, 158, 11, 0.3);
-    color: #fde68a;
+    border-color: #e1e5ee;
+    color: #946200;
 }
 
 .vulntitan-vuln-risk-pill.is-low {
-    border-color: rgba(51, 209, 160, 0.24);
-    color: #a7f3d0;
+    border-color: #e1e5ee;
+    color: #087b64;
 }
 
 .vulntitan-vuln-detail-status {
-    color: #fecaca;
+    color: #b42332;
     font-size: 13px;
     font-weight: 700;
 }
@@ -2080,9 +2066,9 @@
     min-height: 32px;
     padding: 0 12px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: rgba(10, 16, 24, 0.9);
-    color: #dbeafe;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -2092,53 +2078,53 @@
 
 .vulntitan-vuln-action:hover,
 .vulntitan-vuln-action:focus {
-    border-color: rgba(96, 165, 250, 0.5);
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+    border-color: #e1e5ee;
+    box-shadow: none;
     transform: translateY(-1px);
 }
 
 .vulntitan-vuln-action.is-primary {
-    border-color: rgba(34, 197, 94, 0.4);
-    background: rgba(16, 185, 129, 0.15);
-    color: #bbf7d0;
+    border-color: #e1e5ee;
+    background: rgba(56, 88, 233, 0.06);
+    color: #087b64;
 }
 
 .vulntitan-vuln-action.is-danger {
-    border-color: rgba(239, 68, 68, 0.4);
-    background: rgba(239, 68, 68, 0.12);
-    color: #fecaca;
+    border-color: #e1e5ee;
+    background: rgba(56, 88, 233, 0.06);
+    color: #b42332;
 }
 
 .vulntitan-vuln-action.is-ghost {
-    border-color: rgba(148, 163, 184, 0.2);
-    background: rgba(15, 23, 42, 0.35);
-    color: #bfdbfe;
+    border-color: #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
 }
 
 .vulntitan-vuln-notice {
     padding: 13px 14px;
     border-radius: 12px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(7, 12, 19, 0.72);
-    color: #dbeafe;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 13px;
     line-height: 1.6;
 }
 
 .vulntitan-vuln-notice.is-pending,
 .vulntitan-vuln-notice.is-finished {
-    border-color: rgba(90, 176, 255, 0.2);
-    color: #bfdbfe;
+    border-color: #e1e5ee;
+    color: #202537;
 }
 
 .vulntitan-vuln-notice.is-clean {
-    border-color: rgba(51, 209, 160, 0.24);
-    color: #bbf7d0;
+    border-color: #e1e5ee;
+    color: #087b64;
 }
 
 .vulntitan-vuln-notice.is-error {
-    border-color: rgba(248, 113, 113, 0.28);
-    color: #fecaca;
+    border-color: #e1e5ee;
+    color: #b42332;
 }
 
 .vulntitan-vuln-findings {
@@ -2151,8 +2137,8 @@
     gap: 10px;
     padding: 15px;
     border-radius: 14px;
-    border: 1px solid rgba(90, 176, 255, 0.14);
-    background: rgba(8, 12, 18, 0.82);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
 }
 
 .vulntitan-vuln-finding-card.is-ignored {
@@ -2160,7 +2146,7 @@
 }
 
 .vulntitan-vuln-risk-status {
-    color: #93c5fd;
+    color: #646b7c;
     font-size: 12px;
     font-weight: 600;
 }
@@ -2170,8 +2156,8 @@
     gap: 6px;
     padding: 10px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(7, 12, 19, 0.65);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
 }
 
 .vulntitan-vuln-finding-row {
@@ -2179,12 +2165,12 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    color: #bfdbfe;
+    color: #202537;
     font-size: 12px;
 }
 
 .vulntitan-vuln-finding-row span {
-    color: #94a3b8;
+    color: #646b7c;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -2192,12 +2178,12 @@
 }
 
 .vulntitan-vuln-finding-row strong {
-    color: #e2e8f0;
+    color: #202537;
     font-weight: 700;
 }
 
 .vulntitan-vuln-finding-copy {
-    color: #dbeafe;
+    color: #202537;
     font-size: 13px;
     line-height: 1.65;
 }
@@ -2212,7 +2198,7 @@
     display: grid;
     gap: 6px;
     font-size: 11px;
-    color: #94a3b8;
+    color: #646b7c;
 }
 
 .vulntitan-vuln-risk-expiry span {
@@ -2225,9 +2211,9 @@
 .vulntitan-vuln-risk-audit {
     padding: 10px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.16);
-    background: rgba(7, 12, 19, 0.6);
-    color: #cbd5e1;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 12px;
     line-height: 1.5;
 }
@@ -2243,7 +2229,7 @@
 
 .vulntitan-vuln-risk-audit-empty,
 .vulntitan-vuln-risk-audit-loading {
-    color: #94a3b8;
+    color: #646b7c;
 }
 
 .vulntitan-vuln-link {
@@ -2252,9 +2238,9 @@
     min-height: 34px;
     padding: 0 12px;
     border-radius: 999px;
-    border: 1px solid rgba(90, 176, 255, 0.24);
-    background: rgba(13, 26, 40, 0.88);
-    color: #bfdbfe;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -2264,9 +2250,9 @@
 
 .vulntitan-vuln-link:hover,
 .vulntitan-vuln-link:focus {
-    border-color: rgba(90, 176, 255, 0.36);
-    background: rgba(16, 34, 52, 0.95);
-    color: #eff6ff;
+    border-color: #e1e5ee;
+    background: rgba(56, 88, 233, 0.06);
+    color: #202537;
     transform: translateY(-1px);
 }
 
@@ -2289,7 +2275,7 @@
 
 .vulntitan-panel-list {
     margin: 10px 0 0 18px;
-    color: #dbeafe;
+    color: #202537;
     font-size: 12px;
     line-height: 1.6;
 }
@@ -2301,8 +2287,8 @@
 #vulntitan-scan-progress {
     height: 12px;
     border-radius: 999px;
-    background: #0b1320;
-    border: 1px solid rgba(90, 176, 255, 0.2);
+    background: #f5f6fb;
+    border: 1px solid #e1e5ee;
     overflow: hidden;
     margin-top: 12px;
     position: relative;
@@ -2311,7 +2297,7 @@
 #vulntitan-scan-progress-bar {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, var(--vt-accent), var(--vt-accent-2));
+    background: #ffffff;
     transition: width 0.3s ease;
     border-radius: inherit;
 }
@@ -2322,7 +2308,7 @@
     top: 50%;
     transform: translate(-50%, -50%);
     font-size: 11px;
-    color: #e6edf6;
+    color: #202537;
     font-weight: 700;
     letter-spacing: 0.02em;
     line-height: 1;
@@ -2347,9 +2333,9 @@
     min-height: 34px;
     padding: 0 14px;
     border-radius: 10px;
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    background: rgba(10, 16, 24, 0.8);
-    color: #e2e8f0;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -2358,8 +2344,8 @@
 
 .vulntitan-scan-control-btn:hover:not(:disabled),
 .vulntitan-scan-control-btn:focus:not(:disabled) {
-    border-color: rgba(96, 165, 250, 0.5);
-    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+    border-color: #e1e5ee;
+    box-shadow: none;
     transform: translateY(-1px);
 }
 
@@ -2373,7 +2359,7 @@
 .vulntitan-scan-progress-note {
     margin-top: 8px;
     font-size: 12px;
-    color: #93c5fd;
+    color: #646b7c;
     letter-spacing: 0.02em;
     display: none;
 }
@@ -2389,10 +2375,10 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    border: 1px solid rgba(90, 176, 255, 0.15);
+    border: 1px solid #e1e5ee;
     border-radius: 10px;
     padding: 8px 10px;
-    background: rgba(9, 14, 20, 0.65);
+    background: #f7f8fc;
     min-width: 0;
 }
 
@@ -2406,7 +2392,7 @@
 
 .vulntitan-integrity-legend-text {
     font-size: 12px;
-    color: #cbd5e1;
+    color: #202537;
     line-height: 1.45;
 }
 
@@ -2416,9 +2402,9 @@
     align-items: flex-start;
     gap: 8px;
     padding: 8px 10px;
-    border: 1px dashed rgba(167, 139, 250, 0.4);
+    border: 1px dashed #e1e5ee;
     border-radius: 10px;
-    background: rgba(21, 19, 28, 0.8);
+    background: #f7f8fc;
 }
 
 @media (max-width: 1024px) {
@@ -2467,30 +2453,28 @@
 
 /* Elite Firewall Redesign */
 .vulntitan-wrapper--firewall {
-    --vt-fw-bg: #0a0f14;
-    --vt-fw-surface: #0f1621;
-    --vt-fw-surface-strong: #111a27;
-    --vt-fw-border: #1d2a3a;
-    --vt-fw-accent: #33d1a0;
-    --vt-fw-accent-2: #5ab0ff;
-    --vt-fw-text: #e6edf6;
-    --vt-fw-muted: #9fb3c8;
-    background: radial-gradient(1100px 520px at 0% -10%, rgba(51, 209, 160, 0.12), transparent 55%),
-        radial-gradient(900px 620px at 100% 0%, rgba(90, 176, 255, 0.14), transparent 50%),
-        #0a0f14;
+    --vt-fw-bg: #f7f8fc;
+    --vt-fw-surface: #ffffff;
+    --vt-fw-surface-strong: #f5f6fb;
+    --vt-fw-border: #e1e5ee;
+    --vt-fw-accent: #3858e9;
+    --vt-fw-accent-2: #7b90ff;
+    --vt-fw-text: #202537;
+    --vt-fw-muted: #646b7c;
+    background: #ffffff;
     color: var(--vt-fw-text);
-    font-family: 'IBM Plex Sans', 'Space Grotesk', sans-serif;
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-topbar {
-    background: linear-gradient(135deg, rgba(12, 19, 28, 0.92), rgba(9, 14, 21, 0.92));
+    background: #ffffff;
     border-color: var(--vt-fw-border);
-    box-shadow: 0 24px 55px rgba(5, 9, 15, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow: none;
     backdrop-filter: blur(10px);
 }
 
 .vulntitan-wrapper--firewall .vulntitan-dashboard-section-wrapper {
-    background: linear-gradient(180deg, rgba(18, 26, 38, 0.92), rgba(13, 19, 28, 0.95));
+    background: #ffffff;
     border-color: var(--vt-fw-border);
     border-radius: 16px;
     padding: 24px;
@@ -2502,9 +2486,9 @@
     gap: 24px;
     padding: 24px;
     border-radius: 18px;
-    background: linear-gradient(135deg, rgba(51, 209, 160, 0.08), rgba(90, 176, 255, 0.1)), #0f1621;
+    background: #ffffff;
     border: 1px solid var(--vt-fw-border);
-    box-shadow: 0 20px 45px rgba(5, 10, 18, 0.4);
+    box-shadow: none;
     position: relative;
     overflow: hidden;
 }
@@ -2516,13 +2500,13 @@
     right: -5%;
     width: 380px;
     height: 380px;
-    background: radial-gradient(circle, rgba(90, 176, 255, 0.2), transparent 70%);
+    background: #ffffff;
     opacity: 0.6;
     pointer-events: none;
 }
 
 .vulntitan-firewall-hero-content .vulntitan-firewall-title {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     font-size: 26px;
     margin: 8px 0 10px;
     color: var(--vt-fw-text);
@@ -2545,11 +2529,11 @@
 }
 
 .vulntitan-firewall-hero-panel {
-    background: rgba(9, 14, 20, 0.75);
-    border: 1px solid rgba(90, 176, 255, 0.25);
+    background: #f7f8fc;
+    border: 1px solid #e1e5ee;
     border-radius: 16px;
     padding: 18px 20px;
-    box-shadow: inset 0 0 0 1px rgba(51, 209, 160, 0.08);
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-overview {
@@ -2562,9 +2546,9 @@
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-stat-card {
     border-radius: 14px;
-    background: rgba(11, 17, 24, 0.8);
-    border: 1px solid rgba(90, 176, 255, 0.2);
-    box-shadow: 0 10px 20px rgba(6, 10, 16, 0.35);
+    background: #f7f8fc;
+    border: 1px solid #e1e5ee;
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-stat-label {
@@ -2579,8 +2563,8 @@
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-runtime {
     margin-top: 14px;
-    background: rgba(11, 17, 24, 0.85);
-    border-color: rgba(90, 176, 255, 0.25);
+    background: #f7f8fc;
+    border-color: #e1e5ee;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-runtime-label {
@@ -2588,9 +2572,9 @@
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-runtime-path {
-    background: #0b1320;
-    border-color: rgba(90, 176, 255, 0.25);
-    color: #b8d6ff;
+    background: #f5f6fb;
+    border-color: #e1e5ee;
+    color: #202537;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-feedback {
@@ -2607,7 +2591,7 @@
     background: var(--vt-fw-surface);
     border: 1px solid var(--vt-fw-border);
     border-radius: 16px;
-    box-shadow: 0 16px 30px rgba(6, 10, 16, 0.35);
+    box-shadow: none;
     padding: 18px;
 }
 
@@ -2622,7 +2606,7 @@
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-panel--logs {
     padding: 20px;
-    background: linear-gradient(180deg, rgba(11, 18, 28, 0.96), rgba(8, 14, 22, 0.98));
+    background: #ffffff;
 }
 
 .vulntitan-firewall-panel-head {
@@ -2663,9 +2647,9 @@
     gap: 8px;
     border-radius: 999px;
     padding: 7px 12px;
-    border: 1px solid rgba(90, 176, 255, 0.22);
-    background: rgba(10, 18, 28, 0.9);
-    color: #d6e8fb;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 11px;
     font-weight: 700;
     line-height: 1;
@@ -2678,23 +2662,23 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #33d1a0;
-    box-shadow: 0 0 0 5px rgba(51, 209, 160, 0.12);
+    background: #147659;
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-live-pill.is-paused::before {
     background: #f59e0b;
-    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.14);
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-live-pill.is-updating::before {
-    background: #5ab0ff;
-    box-shadow: 0 0 0 5px rgba(90, 176, 255, 0.14);
+    background: #7b90ff;
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-live-pill.is-warning::before {
     background: #fb7185;
-    box-shadow: 0 0 0 5px rgba(251, 113, 133, 0.14);
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-workspace {
@@ -2718,9 +2702,9 @@
     gap: 12px;
     padding: 14px;
     border-radius: 16px;
-    border: 1px solid rgba(90, 176, 255, 0.16);
-    background: rgba(9, 14, 20, 0.72);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-settings-nav-title {
@@ -2742,9 +2726,9 @@
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab {
     appearance: none;
     width: 100%;
-    border: 1px solid rgba(90, 176, 255, 0.16);
+    border: 1px solid #e1e5ee;
     border-radius: 12px;
-    background: linear-gradient(180deg, rgba(11, 17, 24, 0.94), rgba(7, 12, 18, 0.98));
+    background: #ffffff;
     min-height: 68px;
     padding: 12px;
     text-align: left;
@@ -2755,17 +2739,17 @@
     color: var(--vt-fw-text);
     cursor: pointer;
     transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-    box-shadow: 0 10px 20px rgba(6, 10, 16, 0.2);
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab:hover {
-    border-color: rgba(90, 176, 255, 0.32);
+    border-color: #e1e5ee;
     transform: translateY(-1px);
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(90, 176, 255, 0.18), 0 14px 26px rgba(6, 10, 16, 0.3);
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab:disabled {
@@ -2775,9 +2759,9 @@
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab.is-active {
-    border-color: rgba(90, 176, 255, 0.38);
-    background: linear-gradient(180deg, rgba(16, 27, 40, 0.96), rgba(9, 16, 24, 0.98));
-    box-shadow: inset 0 0 0 1px rgba(51, 209, 160, 0.1), 0 18px 32px rgba(6, 10, 16, 0.35);
+    border-color: #e1e5ee;
+    background: #ffffff;
+    box-shadow: none;
     transform: translateX(2px);
 }
 
@@ -2792,7 +2776,7 @@
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #d7e8fb;
+    color: #202537;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab-desc {
@@ -2804,8 +2788,8 @@
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab-chevron {
     width: 9px;
     height: 9px;
-    border-top: 2px solid rgba(90, 176, 255, 0.56);
-    border-right: 2px solid rgba(90, 176, 255, 0.56);
+    border-top: 2px solid #e1e5ee;
+    border-right: 2px solid #e1e5ee;
     justify-self: end;
     transform: rotate(45deg);
     transition: transform 0.18s ease, border-color 0.18s ease;
@@ -2813,7 +2797,7 @@
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab:hover .vulntitan-firewall-tab-chevron,
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab.is-active .vulntitan-firewall-tab-chevron {
-    border-color: rgba(51, 209, 160, 0.75);
+    border-color: #e1e5ee;
     transform: translateX(2px) rotate(45deg);
 }
 
@@ -2825,9 +2809,9 @@
     height: 22px;
     padding: 0 6px;
     border-radius: 999px;
-    background: rgba(14, 24, 39, 0.9);
-    border: 1px solid rgba(90, 176, 255, 0.4);
-    color: #dbeafe;
+    background: #f7f8fc;
+    border: 1px solid #e1e5ee;
+    color: #202537;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -2843,7 +2827,7 @@
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab.is-active .vulntitan-firewall-tab-desc {
-    color: #cfe4ff;
+    color: #202537;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab-panels {
@@ -2876,8 +2860,8 @@
 .vulntitan-wrapper--firewall .vulntitan-firewall-tab-panel-head {
     padding: 16px 18px;
     border-radius: 14px;
-    border: 1px solid rgba(90, 176, 255, 0.16);
-    background: linear-gradient(135deg, rgba(51, 209, 160, 0.08), rgba(90, 176, 255, 0.08)), rgba(9, 14, 20, 0.72);
+    border: 1px solid #e1e5ee;
+    background: #ffffff;
     display: grid;
     gap: 8px;
 }
@@ -2886,8 +2870,8 @@
     position: relative;
     padding: 12px 14px;
     border-radius: 10px;
-    border: 1px solid rgba(51, 209, 160, 0.18);
-    background: rgba(8, 14, 21, 0.56);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
     display: grid;
     gap: 8px;
 }
@@ -2926,9 +2910,9 @@
     min-height: 28px;
     padding: 0 10px;
     border-radius: 999px;
-    background: rgba(8, 14, 21, 0.84);
-    border: 1px solid rgba(90, 176, 255, 0.22);
-    color: #d7e8fb;
+    background: #f7f8fc;
+    border: 1px solid #e1e5ee;
+    color: #202537;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -2938,13 +2922,13 @@
 .vulntitan-wrapper--firewall .vulntitan-firewall-guidance-title {
     margin: 0;
     font-size: 15px;
-    color: #edf5ff;
+    color: #202537;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-guidance-list {
     margin: 2px 0 0;
     padding-left: 18px;
-    color: #c9d9ea;
+    color: #202537;
     font-size: 13px;
     line-height: 1.7;
 }
@@ -2956,15 +2940,15 @@
 .vulntitan-firewall-section {
     padding: 16px 18px;
     border-radius: 14px;
-    border: 1px solid rgba(90, 176, 255, 0.18);
-    background: rgba(9, 14, 20, 0.7);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
     display: grid;
     gap: 12px;
 }
 
 .vulntitan-firewall-section--warning {
-    border-color: rgba(255, 178, 90, 0.5);
-    background: rgba(30, 20, 10, 0.75);
+    border-color: #e1e5ee;
+    background: #f7f8fc;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-proxy-note {
@@ -2972,12 +2956,12 @@
     gap: 6px;
     padding: 12px 14px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 178, 90, 0.38);
-    background: rgba(30, 20, 10, 0.52);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-proxy-note-title {
-    color: #f8d79a;
+    color: #946200;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -2999,7 +2983,7 @@
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #cde2f7;
+    color: #202537;
 }
 
 .vulntitan-firewall-section-desc {
@@ -3008,23 +2992,23 @@
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-toggle {
-    background: rgba(11, 17, 24, 0.65);
-    border: 1px solid rgba(90, 176, 255, 0.2);
+    background: #f7f8fc;
+    border: 1px solid #e1e5ee;
     border-radius: 10px;
     padding: 10px 12px;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-input,
 .vulntitan-wrapper--firewall .vulntitan-firewall-textarea {
-    background: #0b1320;
-    border-color: rgba(90, 176, 255, 0.25);
+    background: #f5f6fb;
+    border-color: #e1e5ee;
     color: var(--vt-fw-text);
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-input:focus,
 .vulntitan-wrapper--firewall .vulntitan-firewall-textarea:focus {
     border-color: var(--vt-fw-accent-2);
-    box-shadow: 0 0 0 2px rgba(90, 176, 255, 0.2);
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-field-help {
@@ -3047,8 +3031,8 @@
     z-index: 5;
     margin: 18px -20px -20px;
     padding: 14px 20px;
-    border-top: 1px solid rgba(90, 176, 255, 0.16);
-    background: rgba(15, 22, 33, 0.96);
+    border-top: 1px solid #e1e5ee;
+    background: #f7f8fc;
     backdrop-filter: blur(10px);
 }
 
@@ -3066,20 +3050,20 @@
 }
 
 .vulntitan-wrapper--firewall .vulntitan-fw-btn-primary {
-    background: linear-gradient(135deg, var(--vt-fw-accent), var(--vt-fw-accent-2));
+    background: #ffffff;
     color: #041219;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-fw-btn-secondary {
-    background: rgba(12, 20, 30, 0.8);
-    color: #cde2f7;
-    border: 1px solid rgba(90, 176, 255, 0.25);
+    background: #f7f8fc;
+    color: #202537;
+    border: 1px solid #e1e5ee;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-fw-btn-danger {
-    background: rgba(120, 30, 30, 0.8);
-    color: #ffd0d0;
-    border: 1px solid rgba(255, 120, 120, 0.35);
+    background: rgba(56, 88, 233, 0.06);
+    color: #b42332;
+    border: 1px solid #e1e5ee;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-feed-toolbar {
@@ -3097,10 +3081,10 @@
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-filter-chip {
     appearance: none;
-    border: 1px solid rgba(90, 176, 255, 0.16);
+    border: 1px solid #e1e5ee;
     border-radius: 999px;
-    background: rgba(10, 18, 28, 0.78);
-    color: #cde2f7;
+    background: #f7f8fc;
+    color: #202537;
     padding: 8px 12px;
     font-size: 11px;
     font-weight: 700;
@@ -3111,14 +3095,14 @@
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-filter-chip:hover {
-    border-color: rgba(90, 176, 255, 0.3);
+    border-color: #e1e5ee;
     transform: translateY(-1px);
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-filter-chip.is-active {
-    border-color: rgba(51, 209, 160, 0.4);
-    background: linear-gradient(135deg, rgba(51, 209, 160, 0.16), rgba(90, 176, 255, 0.18));
-    color: #effaf7;
+    border-color: #e1e5ee;
+    background: #ffffff;
+    color: #202537;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-filter-chip:disabled {
@@ -3168,31 +3152,31 @@
     font: inherit;
     cursor: pointer;
     border-radius: 16px;
-    border: 1px solid rgba(90, 176, 255, 0.14);
-    background: linear-gradient(180deg, rgba(8, 14, 21, 0.96), rgba(6, 11, 18, 0.98));
+    border: 1px solid #e1e5ee;
+    background: #ffffff;
     padding: 16px 18px;
     gap: 10px;
-    box-shadow: inset 0 0 0 1px rgba(51, 209, 160, 0.03);
+    box-shadow: none;
     transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-log-item:hover {
-    border-color: rgba(90, 176, 255, 0.28);
+    border-color: #e1e5ee;
     transform: translateY(-1px);
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-log-item.is-selected {
-    border-color: rgba(51, 209, 160, 0.42);
-    box-shadow: inset 0 0 0 1px rgba(51, 209, 160, 0.12), 0 18px 32px rgba(6, 10, 16, 0.24);
+    border-color: #e1e5ee;
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-log-item:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(90, 176, 255, 0.18), inset 0 0 0 1px rgba(51, 209, 160, 0.08);
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-log-request {
-    color: #cde2f7;
+    color: #202537;
     font-size: 14px;
     line-height: 1.5;
 }
@@ -3207,7 +3191,7 @@
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-log-reason {
     font-size: 13px;
-    color: #d4dfeb;
+    color: #202537;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-log-detail {
@@ -3219,9 +3203,9 @@
     gap: 14px;
     padding: 16px 18px;
     border-radius: 16px;
-    border: 1px solid rgba(90, 176, 255, 0.2);
-    background: linear-gradient(180deg, rgba(13, 21, 31, 0.98), rgba(9, 15, 24, 0.98));
-    box-shadow: inset 0 0 0 1px rgba(90, 176, 255, 0.04);
+    border: 1px solid #e1e5ee;
+    background: #ffffff;
+    box-shadow: none;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-detail-head {
@@ -3241,10 +3225,10 @@
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-detail-close {
     appearance: none;
-    border: 1px solid rgba(90, 176, 255, 0.2);
+    border: 1px solid #e1e5ee;
     border-radius: 999px;
-    background: rgba(10, 18, 28, 0.9);
-    color: #d6e8fb;
+    background: #f7f8fc;
+    color: #202537;
     padding: 7px 12px;
     font-size: 11px;
     font-weight: 700;
@@ -3254,7 +3238,7 @@
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-detail-request {
-    color: #eef7ff;
+    color: #202537;
     font-size: 15px;
     line-height: 1.5;
     word-break: break-word;
@@ -3293,8 +3277,8 @@
     gap: 4px;
     padding: 10px 12px;
     border-radius: 12px;
-    border: 1px solid rgba(90, 176, 255, 0.12);
-    background: rgba(8, 14, 22, 0.78);
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
     min-width: 0;
 }
 
@@ -3309,14 +3293,14 @@
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-detail-cell dd {
     margin: 0;
-    color: #e7f2fd;
+    color: #202537;
     font-size: 13px;
     line-height: 1.45;
     word-break: break-word;
 }
 
 .vulntitan-wrapper--firewall .vulntitan-firewall-detail-copy {
-    color: #d7e6f6;
+    color: #202537;
     font-size: 13px;
     line-height: 1.6;
 }
@@ -3327,9 +3311,9 @@
     overflow: auto;
     padding: 12px 14px;
     border-radius: 12px;
-    border: 1px solid rgba(90, 176, 255, 0.12);
-    background: rgba(7, 12, 19, 0.92);
-    color: #dcecff;
+    border: 1px solid #e1e5ee;
+    background: #f7f8fc;
+    color: #202537;
     font-size: 12px;
     line-height: 1.55;
     white-space: pre-wrap;

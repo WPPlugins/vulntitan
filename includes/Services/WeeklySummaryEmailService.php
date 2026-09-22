@@ -195,49 +195,49 @@ class WeeklySummaryEmailService
                 'label' => __('Blocked Events', 'vulntitan'),
                 'value' => $blockedTotal,
                 'note' => __('Firewall, login shield, comment shield, and form shield interventions', 'vulntitan'),
-                'accent' => '#0f9bd7',
+                'accent' => '#3858e9',
             ],
             [
                 'label' => __('Failed Logins', 'vulntitan'),
                 'value' => $loginFailed,
                 'note' => __('Credentials rejected before access', 'vulntitan'),
-                'accent' => '#f59e0b',
+                'accent' => '#946200',
             ],
             [
                 'label' => __('IP Lockouts', 'vulntitan'),
                 'value' => $lockouts,
                 'note' => __('Repeated login abuse contained', 'vulntitan'),
-                'accent' => '#ef4444',
+                'accent' => '#b42332',
             ],
             [
                 'label' => __('Form Spam Blocks', 'vulntitan'),
                 'value' => $formsBlocked,
                 'note' => __('Blocked Contact Form 7 and Fluent Forms submissions', 'vulntitan'),
-                'accent' => '#22c55e',
+                'accent' => '#3858e9',
             ],
             [
                 'label' => __('Comment Spam Blocks', 'vulntitan'),
                 'value' => $commentSpamStopped,
                 'note' => __('Spam comments denied before publication', 'vulntitan'),
-                'accent' => '#8b5cf6',
+                'accent' => '#7051aa',
             ],
             [
                 'label' => __('Comment Queue Holds', 'vulntitan'),
                 'value' => $commentQueueTotal,
                 'note' => __('Comment Shield holds plus WordPress moderation queue entries', 'vulntitan'),
-                'accent' => '#f97316',
+                'accent' => '#995411',
             ],
             [
                 'label' => __('SQLi Blocks', 'vulntitan'),
                 'value' => $sqli,
                 'note' => __('Malicious query payloads denied', 'vulntitan'),
-                'accent' => '#14b8a6',
+                'accent' => '#3858e9',
             ],
             [
                 'label' => __('Unique Attack Sources', 'vulntitan'),
                 'value' => $uniqueAttackers,
                 'note' => __('Distinct blocked IP fingerprints observed', 'vulntitan'),
-                'accent' => '#2563eb',
+                'accent' => '#326ba1',
             ],
         ];
 
@@ -245,88 +245,88 @@ class WeeklySummaryEmailService
             [
                 'label' => __('Form Spam Blocks', 'vulntitan'),
                 'value' => $formsBlocked,
-                'tone' => '#22c55e',
+                'tone' => '#3858e9',
             ],
             [
                 'label' => __('Comment Pending Review', 'vulntitan'),
                 'value' => $commentPendingReview,
-                'tone' => '#f59e0b',
+                'tone' => '#946200',
             ],
             [
                 'label' => __('Command Injection Blocks', 'vulntitan'),
                 'value' => $commandInjection,
-                'tone' => '#f97316',
+                'tone' => '#995411',
             ],
             [
                 'label' => __('Path Traversal Blocks', 'vulntitan'),
                 'value' => (int) ($totals['path_traversal'] ?? 0),
-                'tone' => '#8b5cf6',
+                'tone' => '#7051aa',
             ],
             [
                 'label' => __('Sensitive File Probes', 'vulntitan'),
                 'value' => (int) ($totals['sensitive_file_probe'] ?? 0),
-                'tone' => '#06b6d4',
+                'tone' => '#287785',
             ],
             [
                 'label' => __('Blocked Login Attempts', 'vulntitan'),
                 'value' => (int) ($totals['login_blocked'] ?? 0),
-                'tone' => '#e11d48',
+                'tone' => '#b42332',
             ],
             [
                 'label' => __('Comment Spam Held', 'vulntitan'),
                 'value' => $commentSpamHeld,
-                'tone' => '#0f9bd7',
+                'tone' => '#3858e9',
             ],
             [
                 'label' => __('Comment Rate Limits', 'vulntitan'),
                 'value' => $commentRateLimited,
-                'tone' => '#7c3aed',
+                'tone' => '#7051aa',
             ],
             [
                 'label' => __('Recovered Login Sessions', 'vulntitan'),
                 'value' => (int) ($totals['login_recovered'] ?? 0),
-                'tone' => '#10b981',
+                'tone' => '#3858e9',
             ],
             [
                 'label' => __('Unique Attack Sources', 'vulntitan'),
                 'value' => $uniqueAttackers,
-                'tone' => '#2563eb',
+                'tone' => '#326ba1',
             ],
         ];
 
-        $html = '<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">' . self::renderEmailStyles() . '</head><body class="vt-body" style="margin:0;padding:0;background-color:#edf2f7;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;color:#0f172a;">';
+        $html = '<!doctype html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">' . self::renderEmailStyles() . '</head><body class="vt-body" style="margin:0;padding:0;background-color:#f7f8fc;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;color:#202537;">';
         $html .= '<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">' . esc_html($preheader) . '</div>';
-        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="vt-shell" style="background-color:#edf2f7;margin:0;padding:24px 0;width:100%;"><tr><td align="center">';
+        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="vt-shell" style="background-color:#f7f8fc;margin:0;padding:24px 0;width:100%;"><tr><td align="center">';
         $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="vt-container" style="max-width:720px;width:100%;margin:0 auto;">';
 
         $html .= '<tr><td class="vt-section-pad" style="padding:0 16px 16px 16px;">';
-        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0b1726;border-radius:24px;overflow:hidden;">';
-        $html .= '<tr><td class="vt-card-pad" style="padding:18px 24px;background-color:#09111d;border-bottom:1px solid #14324f;">';
+        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #e1e5ee;border-radius:12px;overflow:hidden;">';
+        $html .= '<tr><td class="vt-card-pad" style="padding:18px 24px;background-color:#ffffff;border-bottom:1px solid #e1e5ee;">';
         $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>';
-        $html .= '<td style="vertical-align:middle;">';
+        $html .= '<td class="vt-brand-left" style="vertical-align:middle;">';
+        $html .= '<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr>';
         if ($logoUrl !== '') {
-            $html .= '<img src="' . esc_url($logoUrl) . '" alt="VulnTitan" width="158" style="display:block;width:158px;max-width:100%;height:auto;border:0;">';
-        } else {
-            $html .= '<span style="display:inline-block;font-size:20px;font-weight:800;letter-spacing:0.02em;color:#f8fafc;">VulnTitan</span>';
+            $html .= '<td style="vertical-align:middle;padding-right:10px;"><img src="' . esc_url($logoUrl) . '" alt="" width="34" style="display:block;width:34px;height:auto;border:0;"></td>';
         }
-        $html .= '</td>';
+        $html .= '<td style="vertical-align:middle;font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#202537;">VulnTitan</td>';
+        $html .= '</tr></table></td>';
         $html .= '<td align="right" class="vt-brand-right" style="vertical-align:middle;padding-left:16px;">';
-        $html .= '<span style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#38bdf8;">Weekly Digest</span>';
+        $html .= '<span style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#3858e9;">Weekly Digest</span>';
         $html .= '</td>';
         $html .= '</tr></table>';
         $html .= '</td></tr>';
-        $html .= '<tr><td class="vt-card-pad" style="padding:30px 24px 28px 24px;background-color:#0b1726;">';
+        $html .= '<tr><td class="vt-card-pad" style="padding:30px 24px 28px 24px;background-color:#ffffff;">';
         $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="vt-stack-table"><tr>';
         $html .= '<td class="vt-hero-left" style="vertical-align:top;padding-right:16px;">';
-        $html .= '<div class="vt-hero-title" style="font-size:28px;line-height:1.2;font-weight:800;color:#f8fafc;margin:0 0 10px 0;">' . esc_html($siteName) . '</div>';
-        $html .= '<div style="font-size:15px;line-height:1.7;color:#cbd5e1;margin:0 0 18px 0;">' . esc_html__('Your firewall and login telemetry summary for the previous 7 complete days.', 'vulntitan') . '</div>';
-        $html .= '<div class="vt-inline-chip" style="display:inline-block;padding:9px 14px;border-radius:999px;background-color:#11263c;color:#7dd3fc;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">' . esc_html($periodLabel) . '</div>';
+        $html .= '<div class="vt-hero-title" style="font-size:28px;line-height:1.2;font-weight:800;color:#202537;margin:0 0 10px 0;">' . esc_html($siteName) . '</div>';
+        $html .= '<div style="font-size:15px;line-height:1.7;color:#646b7c;margin:0 0 18px 0;">' . esc_html__('Your firewall and login telemetry summary for the previous 7 complete days.', 'vulntitan') . '</div>';
+        $html .= '<div class="vt-inline-chip" style="display:inline-block;padding:9px 14px;border-radius:999px;background-color:#eef1ff;color:#3858e9;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">' . esc_html($periodLabel) . '</div>';
         $html .= '</td>';
         $html .= '<td align="right" class="vt-hero-right" style="vertical-align:top;width:220px;">';
-        $html .= '<table role="presentation" cellspacing="0" cellpadding="0" border="0" class="vt-blocked-card" style="width:220px;background-color:#0f2237;border:1px solid #1d4061;border-radius:20px;">';
-        $html .= '<tr><td style="padding:18px 18px 8px 18px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#93c5fd;font-weight:700;">' . esc_html__('Blocked This Week', 'vulntitan') . '</td></tr>';
-        $html .= '<tr><td class="vt-blocked-value" style="padding:0 18px 8px 18px;font-size:38px;line-height:1;font-weight:800;color:#ffffff;">' . esc_html(self::formatNumber($blockedTotal)) . '</td></tr>';
-        $html .= '<tr><td style="padding:0 18px 18px 18px;font-size:13px;line-height:1.7;color:#cbd5e1;">' . esc_html($posture['summary']) . '</td></tr>';
+        $html .= '<table role="presentation" cellspacing="0" cellpadding="0" border="0" class="vt-blocked-card" style="width:220px;background-color:#eef1ff;border:1px solid #d7defc;border-radius:10px;">';
+        $html .= '<tr><td style="padding:18px 18px 8px 18px;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#3858e9;font-weight:700;">' . esc_html__('Blocked This Week', 'vulntitan') . '</td></tr>';
+        $html .= '<tr><td class="vt-blocked-value" style="padding:0 18px 8px 18px;font-size:38px;line-height:1;font-weight:800;color:#3858e9;">' . esc_html(self::formatNumber($blockedTotal)) . '</td></tr>';
+        $html .= '<tr><td style="padding:0 18px 18px 18px;font-size:13px;line-height:1.7;color:#646b7c;">' . esc_html($posture['summary']) . '</td></tr>';
         $html .= '</table>';
         $html .= '</td>';
         $html .= '</tr></table>';
@@ -337,10 +337,10 @@ class WeeklySummaryEmailService
         $html .= '<tr><td class="vt-section-pad" style="padding:0 16px 16px 16px;">' . self::renderMetricGrid($metricCards) . '</td></tr>';
 
         $html .= '<tr><td class="vt-section-pad" style="padding:0 16px 16px 16px;">';
-        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #dbe6f0;border-radius:24px;">';
+        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #e1e5ee;border-radius:12px;">';
         $html .= '<tr><td class="vt-card-pad" style="padding:24px 24px 14px 24px;">';
-        $html .= '<div style="font-size:20px;line-height:1.3;font-weight:800;color:#0f172a;margin:0 0 8px 0;">' . esc_html__('Threat Breakdown', 'vulntitan') . '</div>';
-        $html .= '<div style="font-size:14px;line-height:1.7;color:#475569;">' . esc_html__('A focused view of what the firewall, login shield, comment shield, and form shield handled during the reporting window.', 'vulntitan') . '</div>';
+        $html .= '<div style="font-size:20px;line-height:1.3;font-weight:800;color:#202537;margin:0 0 8px 0;">' . esc_html__('Threat Breakdown', 'vulntitan') . '</div>';
+        $html .= '<div style="font-size:14px;line-height:1.7;color:#535d73;">' . esc_html__('A focused view of what the firewall, login shield, comment shield, and form shield handled during the reporting window.', 'vulntitan') . '</div>';
         $html .= '</td></tr>';
         $html .= '<tr><td class="vt-card-pad" style="padding:0 24px 24px 24px;">' . self::renderThreatBreakdown($threatRows) . '</td></tr>';
         $html .= '</table>';
@@ -356,21 +356,21 @@ class WeeklySummaryEmailService
         $html .= '</td></tr>';
 
         $html .= '<tr><td class="vt-section-pad" style="padding:0 16px 16px 16px;">';
-        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #dbe6f0;border-radius:24px;">';
+        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #e1e5ee;border-radius:12px;">';
         $html .= '<tr><td class="vt-card-pad" style="padding:24px 24px 14px 24px;">';
-        $html .= '<div style="font-size:20px;line-height:1.3;font-weight:800;color:#0f172a;margin:0 0 8px 0;">' . esc_html__('Protection Profile', 'vulntitan') . '</div>';
-        $html .= '<div style="font-size:14px;line-height:1.7;color:#475569;">' . esc_html__('Authentication, WAF, anti-spam, and telemetry controls that shaped the detections shown above.', 'vulntitan') . '</div>';
+        $html .= '<div style="font-size:20px;line-height:1.3;font-weight:800;color:#202537;margin:0 0 8px 0;">' . esc_html__('Protection Profile', 'vulntitan') . '</div>';
+        $html .= '<div style="font-size:14px;line-height:1.7;color:#535d73;">' . esc_html__('Authentication, WAF, anti-spam, and telemetry controls that shaped the detections shown above.', 'vulntitan') . '</div>';
         $html .= '</td></tr>';
         $html .= '<tr><td class="vt-card-pad" style="padding:0 24px 24px 24px;">' . $policySnapshot . '</td></tr>';
         $html .= '</table>';
         $html .= '</td></tr>';
 
         $html .= '<tr><td class="vt-section-pad" style="padding:0 16px 0 16px;">';
-        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#0f172a;border-radius:24px;">';
+        $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eef1ff;border:1px solid #d7defc;border-radius:12px;">';
         $html .= '<tr><td class="vt-card-pad" style="padding:22px 24px;">';
-        $html .= '<div style="font-size:14px;line-height:1.8;color:#cbd5e1;">';
+        $html .= '<div style="font-size:14px;line-height:1.8;color:#646b7c;">';
         $html .= esc_html__('Generated by VulnTitan for your primary site administrator.', 'vulntitan') . ' ';
-        $html .= '<a href="' . esc_url($siteUrl) . '" style="color:#7dd3fc;text-decoration:none;">' . esc_html($siteUrl) . '</a>';
+        $html .= '<a href="' . esc_url($siteUrl) . '" style="color:#3858e9;text-decoration:none;">' . esc_html($siteUrl) . '</a>';
         $html .= '<br>' . esc_html(sprintf(__('Report generated %s', 'vulntitan'), $generatedAt));
         $html .= '</div>';
         $html .= '</td></tr>';
@@ -386,10 +386,10 @@ class WeeklySummaryEmailService
 
     protected static function renderMetricCard(string $label, int $value, string $note, string $accent): string
     {
-        return '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="vt-metric-card" style="background-color:#ffffff;border:1px solid #dbe6f0;border-radius:20px;">'
+        return '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" class="vt-metric-card" style="background-color:#ffffff;border:1px solid #e1e5ee;border-radius:10px;">'
             . '<tr><td style="padding:20px 20px 8px 20px;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:' . esc_attr($accent) . ';">' . esc_html($label) . '</td></tr>'
-            . '<tr><td class="vt-metric-value" style="padding:0 20px 8px 20px;font-size:34px;line-height:1;font-weight:800;color:#0f172a;">' . esc_html(self::formatNumber($value)) . '</td></tr>'
-            . '<tr><td style="padding:0 20px 20px 20px;font-size:14px;line-height:1.7;color:#475569;">' . esc_html($note) . '</td></tr>'
+            . '<tr><td class="vt-metric-value" style="padding:0 20px 8px 20px;font-size:34px;line-height:1;font-weight:800;color:#202537;">' . esc_html(self::formatNumber($value)) . '</td></tr>'
+            . '<tr><td style="padding:0 20px 20px 20px;font-size:14px;line-height:1.7;color:#535d73;">' . esc_html($note) . '</td></tr>'
             . '</table>';
     }
 
@@ -412,7 +412,7 @@ class WeeklySummaryEmailService
                     (string) ($card['label'] ?? ''),
                     (int) ($card['value'] ?? 0),
                     (string) ($card['note'] ?? ''),
-                    (string) ($card['accent'] ?? '#0f9bd7')
+                    (string) ($card['accent'] ?? '#3858e9')
                 );
                 $html .= '</td>';
             }
@@ -435,13 +435,13 @@ class WeeklySummaryEmailService
         $html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">';
 
         foreach ($rows as $index => $row) {
-            $border = $index < count($rows) - 1 ? 'border-bottom:1px solid #e2e8f0;' : '';
+            $border = $index < count($rows) - 1 ? 'border-bottom:1px solid #e1e5ee;' : '';
             $html .= '<tr>';
-            $html .= '<td style="padding:14px 0;' . $border . 'font-size:14px;line-height:1.6;color:#334155;">';
+            $html .= '<td style="padding:14px 0;' . $border . 'font-size:14px;line-height:1.6;color:#3d4660;">';
             $html .= '<span style="display:inline-block;width:10px;height:10px;border-radius:999px;background-color:' . esc_attr((string) $row['tone']) . ';margin-right:10px;"></span>';
             $html .= esc_html((string) $row['label']);
             $html .= '</td>';
-            $html .= '<td align="right" style="padding:14px 0;' . $border . 'font-size:16px;line-height:1.4;font-weight:800;color:#0f172a;">' . esc_html(self::formatNumber((int) $row['value'])) . '</td>';
+            $html .= '<td align="right" style="padding:14px 0;' . $border . 'font-size:16px;line-height:1.4;font-weight:800;color:#202537;">' . esc_html(self::formatNumber((int) $row['value'])) . '</td>';
             $html .= '</tr>';
         }
 
@@ -458,10 +458,10 @@ class WeeklySummaryEmailService
             $maxBlocked = max($maxBlocked, (int) ($counts['blocked'] ?? 0));
         }
 
-        $html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #dbe6f0;border-radius:24px;">';
+        $html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #e1e5ee;border-radius:12px;">';
         $html .= '<tr><td class="vt-card-pad" style="padding:24px 24px 14px 24px;">';
-        $html .= '<div style="font-size:20px;line-height:1.3;font-weight:800;color:#0f172a;margin:0 0 8px 0;">' . esc_html__('7-Day Activity Timeline', 'vulntitan') . '</div>';
-        $html .= '<div style="font-size:14px;line-height:1.7;color:#475569;">' . esc_html__('Blocked traffic, login pressure, form abuse, and comment moderation signals day by day.', 'vulntitan') . '</div>';
+        $html .= '<div style="font-size:20px;line-height:1.3;font-weight:800;color:#202537;margin:0 0 8px 0;">' . esc_html__('7-Day Activity Timeline', 'vulntitan') . '</div>';
+        $html .= '<div style="font-size:14px;line-height:1.7;color:#535d73;">' . esc_html__('Blocked traffic, login pressure, form abuse, and comment moderation signals day by day.', 'vulntitan') . '</div>';
         $html .= '</td></tr>';
         $html .= '<tr><td class="vt-card-pad" style="padding:0 24px 24px 24px;">';
 
@@ -472,24 +472,24 @@ class WeeklySummaryEmailService
             $commentStopped = (int) ($counts['comment_spam_blocked'] ?? 0) + (int) ($counts['comment_rate_limited'] ?? 0);
             $commentQueue = (int) ($counts['comment_spam_held'] ?? 0) + (int) ($counts['comment_pending_review'] ?? 0);
             $percent = ($maxBlocked > 0 && $blocked > 0) ? max(12, (int) round(($blocked / $maxBlocked) * 100)) : 0;
-            $border = $index < count($daily) - 1 ? 'border-bottom:1px solid #e2e8f0;' : '';
+            $border = $index < count($daily) - 1 ? 'border-bottom:1px solid #e1e5ee;' : '';
 
             $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="' . $border . '">';
             $html .= '<tr>';
-            $html .= '<td class="vt-daily-label" style="padding:12px 0;width:110px;font-size:13px;font-weight:700;color:#0f172a;vertical-align:top;">' . esc_html((string) ($day['label'] ?? '')) . '</td>';
+            $html .= '<td class="vt-daily-label" style="padding:12px 0;width:110px;font-size:13px;font-weight:700;color:#202537;vertical-align:top;">' . esc_html((string) ($day['label'] ?? '')) . '</td>';
             $html .= '<td class="vt-daily-data" style="padding:12px 14px 12px 0;vertical-align:top;">';
-            $html .= '<div style="height:8px;border-radius:999px;background-color:#e2e8f0;overflow:hidden;margin:5px 0 10px 0;">';
-            $html .= '<span style="display:block;height:8px;width:' . esc_attr((string) $percent) . '%;background-color:#0f9bd7;border-radius:999px;"></span>';
+            $html .= '<div style="height:8px;border-radius:999px;background-color:#e1e5ee;overflow:hidden;margin:5px 0 10px 0;">';
+            $html .= '<span style="display:block;height:8px;width:' . esc_attr((string) $percent) . '%;background-color:#3858e9;border-radius:999px;"></span>';
             $html .= '</div>';
-            $html .= '<div style="font-size:12px;line-height:1.8;color:#64748b;">';
-            $html .= esc_html__('Blocked', 'vulntitan') . ': <strong style="color:#0f172a;">' . esc_html(self::formatNumber($blocked)) . '</strong> &nbsp; ';
-            $html .= esc_html__('Forms', 'vulntitan') . ': <strong style="color:#0f172a;">' . esc_html(self::formatNumber($formsBlocked)) . '</strong> &nbsp; ';
-            $html .= esc_html__('Comment Stops', 'vulntitan') . ': <strong style="color:#0f172a;">' . esc_html(self::formatNumber($commentStopped)) . '</strong> &nbsp; ';
-            $html .= esc_html__('Queue', 'vulntitan') . ': <strong style="color:#0f172a;">' . esc_html(self::formatNumber($commentQueue)) . '</strong> &nbsp; ';
-            $html .= esc_html__('Failed Logins', 'vulntitan') . ': <strong style="color:#0f172a;">' . esc_html(self::formatNumber((int) ($counts['login_failed'] ?? 0))) . '</strong> &nbsp; ';
-            $html .= esc_html__('SQLi', 'vulntitan') . ': <strong style="color:#0f172a;">' . esc_html(self::formatNumber((int) ($counts['sqli'] ?? 0))) . '</strong> &nbsp; ';
-            $html .= esc_html__('Cmd', 'vulntitan') . ': <strong style="color:#0f172a;">' . esc_html(self::formatNumber((int) ($counts['command_injection'] ?? 0))) . '</strong> &nbsp; ';
-            $html .= esc_html__('Events', 'vulntitan') . ': <strong style="color:#0f172a;">' . esc_html(self::formatNumber((int) ($counts['total_events'] ?? 0))) . '</strong>';
+            $html .= '<div style="font-size:12px;line-height:1.8;color:#646b7c;">';
+            $html .= esc_html__('Blocked', 'vulntitan') . ': <strong style="color:#202537;">' . esc_html(self::formatNumber($blocked)) . '</strong> &nbsp; ';
+            $html .= esc_html__('Forms', 'vulntitan') . ': <strong style="color:#202537;">' . esc_html(self::formatNumber($formsBlocked)) . '</strong> &nbsp; ';
+            $html .= esc_html__('Comment Stops', 'vulntitan') . ': <strong style="color:#202537;">' . esc_html(self::formatNumber($commentStopped)) . '</strong> &nbsp; ';
+            $html .= esc_html__('Queue', 'vulntitan') . ': <strong style="color:#202537;">' . esc_html(self::formatNumber($commentQueue)) . '</strong> &nbsp; ';
+            $html .= esc_html__('Failed Logins', 'vulntitan') . ': <strong style="color:#202537;">' . esc_html(self::formatNumber((int) ($counts['login_failed'] ?? 0))) . '</strong> &nbsp; ';
+            $html .= esc_html__('SQLi', 'vulntitan') . ': <strong style="color:#202537;">' . esc_html(self::formatNumber((int) ($counts['sqli'] ?? 0))) . '</strong> &nbsp; ';
+            $html .= esc_html__('Cmd', 'vulntitan') . ': <strong style="color:#202537;">' . esc_html(self::formatNumber((int) ($counts['command_injection'] ?? 0))) . '</strong> &nbsp; ';
+            $html .= esc_html__('Events', 'vulntitan') . ': <strong style="color:#202537;">' . esc_html(self::formatNumber((int) ($counts['total_events'] ?? 0))) . '</strong>';
             $html .= '</div>';
             $html .= '</td>';
             $html .= '</tr>';
@@ -503,18 +503,18 @@ class WeeklySummaryEmailService
 
     protected static function renderHighlightsPanel(array $highlights, array $topPaths, array $topRules): string
     {
-        $html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #dbe6f0;border-radius:24px;margin-bottom:16px;">';
+        $html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #e1e5ee;border-radius:12px;margin-bottom:16px;">';
         $html .= '<tr><td class="vt-card-pad" style="padding:24px 24px 14px 24px;">';
-        $html .= '<div style="font-size:20px;line-height:1.3;font-weight:800;color:#0f172a;margin:0 0 8px 0;">' . esc_html__('Highlights', 'vulntitan') . '</div>';
-        $html .= '<div style="font-size:14px;line-height:1.7;color:#475569;">' . esc_html__('The most important takeaways from this reporting period.', 'vulntitan') . '</div>';
+        $html .= '<div style="font-size:20px;line-height:1.3;font-weight:800;color:#202537;margin:0 0 8px 0;">' . esc_html__('Highlights', 'vulntitan') . '</div>';
+        $html .= '<div style="font-size:14px;line-height:1.7;color:#535d73;">' . esc_html__('The most important takeaways from this reporting period.', 'vulntitan') . '</div>';
         $html .= '</td></tr>';
         $html .= '<tr><td class="vt-card-pad" style="padding:0 24px 24px 24px;">';
 
         foreach ($highlights as $index => $highlight) {
-            $border = $index < count($highlights) - 1 ? 'border-bottom:1px solid #e2e8f0;' : '';
+            $border = $index < count($highlights) - 1 ? 'border-bottom:1px solid #e1e5ee;' : '';
             $html .= '<div style="padding:12px 0;' . $border . '">';
-            $html .= '<div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#0f9bd7;margin-bottom:6px;">' . esc_html((string) ($highlight['title'] ?? '')) . '</div>';
-            $html .= '<div style="font-size:14px;line-height:1.7;color:#334155;">' . esc_html((string) ($highlight['body'] ?? '')) . '</div>';
+            $html .= '<div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#3858e9;margin-bottom:6px;">' . esc_html((string) ($highlight['title'] ?? '')) . '</div>';
+            $html .= '<div style="font-size:14px;line-height:1.7;color:#3d4660;">' . esc_html((string) ($highlight['body'] ?? '')) . '</div>';
             $html .= '</div>';
         }
 
@@ -563,14 +563,14 @@ class WeeklySummaryEmailService
 
     protected static function renderTopListPanel(string $title, array $rows, callable $formatter, string $emptyText): string
     {
-        $html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #dbe6f0;border-radius:24px;">';
+        $html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#ffffff;border:1px solid #e1e5ee;border-radius:12px;">';
         $html .= '<tr><td class="vt-card-pad" style="padding:24px 24px 14px 24px;">';
-        $html .= '<div style="font-size:18px;line-height:1.3;font-weight:800;color:#0f172a;margin:0 0 8px 0;">' . esc_html($title) . '</div>';
+        $html .= '<div style="font-size:18px;line-height:1.3;font-weight:800;color:#202537;margin:0 0 8px 0;">' . esc_html($title) . '</div>';
         $html .= '</td></tr>';
         $html .= '<tr><td class="vt-card-pad" style="padding:0 24px 24px 24px;">';
 
         if (!$rows) {
-            $html .= '<div style="font-size:14px;line-height:1.7;color:#64748b;">' . esc_html($emptyText) . '</div>';
+            $html .= '<div style="font-size:14px;line-height:1.7;color:#646b7c;">' . esc_html($emptyText) . '</div>';
             $html .= '</td></tr></table>';
 
             return $html;
@@ -578,16 +578,16 @@ class WeeklySummaryEmailService
 
         foreach ($rows as $index => $row) {
             $item = $formatter($row);
-            $border = $index < count($rows) - 1 ? 'border-bottom:1px solid #e2e8f0;' : '';
+            $border = $index < count($rows) - 1 ? 'border-bottom:1px solid #e1e5ee;' : '';
             $html .= '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="' . $border . '">';
             $html .= '<tr>';
             $html .= '<td style="padding:12px 0;vertical-align:top;">';
-            $html .= '<div style="font-size:14px;line-height:1.6;font-weight:700;color:#0f172a;">' . esc_html((string) ($item['label'] ?? '')) . '</div>';
+            $html .= '<div style="font-size:14px;line-height:1.6;font-weight:700;color:#202537;">' . esc_html((string) ($item['label'] ?? '')) . '</div>';
             if (!empty($item['meta'])) {
-                $html .= '<div style="font-size:12px;line-height:1.7;color:#64748b;">' . esc_html((string) $item['meta']) . '</div>';
+                $html .= '<div style="font-size:12px;line-height:1.7;color:#646b7c;">' . esc_html((string) $item['meta']) . '</div>';
             }
             $html .= '</td>';
-            $html .= '<td align="right" style="padding:12px 0;vertical-align:top;font-size:16px;line-height:1.4;font-weight:800;color:#0f172a;">' . esc_html((string) ($item['value'] ?? '0')) . '</td>';
+            $html .= '<td align="right" style="padding:12px 0;vertical-align:top;font-size:16px;line-height:1.4;font-weight:800;color:#202537;">' . esc_html((string) ($item['value'] ?? '0')) . '</td>';
             $html .= '</tr>';
             $html .= '</table>';
         }
@@ -708,10 +708,10 @@ class WeeklySummaryEmailService
 
         $html = '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">';
         foreach ($rows as $index => $row) {
-            $border = $index < count($rows) - 1 ? 'border-bottom:1px solid #e2e8f0;' : '';
+            $border = $index < count($rows) - 1 ? 'border-bottom:1px solid #e1e5ee;' : '';
             $html .= '<tr>';
-            $html .= '<td class="vt-policy-label" style="padding:12px 0;' . $border . 'font-size:14px;line-height:1.7;color:#475569;width:42%;">' . esc_html((string) $row['label']) . '</td>';
-            $html .= '<td class="vt-policy-value" style="padding:12px 0;' . $border . 'font-size:14px;line-height:1.7;font-weight:700;color:#0f172a;">' . esc_html((string) $row['value']) . '</td>';
+            $html .= '<td class="vt-policy-label" style="padding:12px 0;' . $border . 'font-size:14px;line-height:1.7;color:#535d73;width:42%;">' . esc_html((string) $row['label']) . '</td>';
+            $html .= '<td class="vt-policy-value" style="padding:12px 0;' . $border . 'font-size:14px;line-height:1.7;font-weight:700;color:#202537;">' . esc_html((string) $row['value']) . '</td>';
             $html .= '</tr>';
         }
         $html .= '</table>';
@@ -799,13 +799,15 @@ class WeeklySummaryEmailService
     protected static function renderEmailStyles(): string
     {
         return '<style type="text/css">'
-            . 'body{margin:0;padding:0;background-color:#edf2f7;}'
-            . 'table{border-collapse:separate;}'
+            . ':root{color-scheme:light;supported-color-schemes:light;}'
+            . 'body{margin:0;padding:0;background-color:#f7f8fc;}'
+            . 'table{border-collapse:separate;}img{border:0;outline:none;text-decoration:none;}td{overflow-wrap:anywhere;}'
             . '@media only screen and (max-width:620px){'
             . '.vt-shell{padding:16px 0 !important;}'
             . '.vt-container{width:100% !important;}'
             . '.vt-section-pad{padding-left:12px !important;padding-right:12px !important;}'
             . '.vt-card-pad{padding-left:18px !important;padding-right:18px !important;}'
+            . '.vt-brand-left{display:block !important;width:100% !important;}'
             . '.vt-brand-right{display:block !important;width:100% !important;text-align:left !important;padding:12px 0 0 0 !important;}'
             . '.vt-hero-left,.vt-hero-right,.vt-two-col-left,.vt-two-col-right,.vt-metric-cell,.vt-policy-label,.vt-policy-value,.vt-daily-label,.vt-daily-data{display:block !important;width:100% !important;}'
             . '.vt-hero-left{padding-right:0 !important;padding-bottom:16px !important;}'
@@ -814,7 +816,7 @@ class WeeklySummaryEmailService
             . '.vt-two-col-right{padding:0 !important;}'
             . '.vt-metric-row{display:block !important;}'
             . '.vt-metric-cell{padding:0 0 12px 0 !important;}'
-            . '.vt-metric-cell:last-child{padding-bottom:0 !important;}'
+            . '.vt-metric-row:last-child .vt-metric-cell:last-child{padding-bottom:0 !important;}'
             . '.vt-blocked-card{width:100% !important;}'
             . '.vt-hero-title{font-size:24px !important;}'
             . '.vt-blocked-value,.vt-metric-value{font-size:30px !important;}'

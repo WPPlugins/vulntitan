@@ -22,12 +22,12 @@ jQuery(document).ready(function ($) {
         const $progressNote = $('#vulntitan-scan-progress-note');
         const problematicFiles = [];
         const statusColors = {
-            ok: '#10b981',
-            modified: '#f59e0b',
-            missing: '#ef4444',
-            unexpected: '#38bdf8',
-            error: '#a78bfa',
-            unknown: '#94a3b8'
+            ok: '#087b64',
+            modified: '#946200',
+            missing: '#b42332',
+            unexpected: '#3858e9',
+            error: '#7051aa',
+            unknown: '#646b7c'
         };
 
         function getStatusColor(status) {
@@ -93,7 +93,7 @@ jQuery(document).ready(function ($) {
         function renderProblematicFiles() {
             if (!problematicFiles.length) {
                 $problematicSummary.html(
-                    `<div style="font-size:13px;color:#86efac;font-weight:600;">${escapeHtml(VulnTitan.i18n.no_problematic_files || 'No problematic files detected.')}</div>`
+                    `<div style="font-size:13px;color:#087b64;font-weight:600;">${escapeHtml(VulnTitan.i18n.no_problematic_files || 'No problematic files detected.')}</div>`
                 );
                 $problematicList.empty();
                 $problematicContainer.show();
@@ -111,7 +111,7 @@ jQuery(document).ready(function ($) {
             const badges = statusOrder
                 .filter((status) => counts[status])
                 .map((status) => `
-                    <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid #3b2020;border-radius:999px;background:#161017;color:#f3f4f6;font-size:12px;">
+                    <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid #e1e5ee;border-radius:999px;background:#f5f6fb;color:#202537;font-size:12px;">
                         <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${getStatusColor(status)};"></span>
                         ${escapeHtml(status.toUpperCase())}: ${counts[status]}
                     </span>
@@ -120,18 +120,18 @@ jQuery(document).ready(function ($) {
             const rows = problematicFiles.map((item) => {
                 const note = getInternalFileNotice(item.status, item.file_path);
                 const noteHtml = note
-                    ? `<div style="font-size:11px;color:#93c5fd;margin-top:4px;">${escapeHtml(note)}</div>`
+                    ? `<div style="font-size:11px;color:#646b7c;margin-top:4px;">${escapeHtml(note)}</div>`
                     : '';
                 const errorSuffix = item.error
-                    ? ` <span style="color:#f9a8d4;">(${escapeHtml(item.error)})</span>`
+                    ? ` <span style="color:#7051aa;">(${escapeHtml(item.error)})</span>`
                     : '';
 
                 return `
-                    <div style="display:flex;align-items:flex-start;gap:10px;border:1px solid #3b2020;border-radius:6px;background:#161017;padding:8px 10px;">
+                    <div style="display:flex;align-items:flex-start;gap:10px;border:1px solid #e1e5ee;border-radius:6px;background:#f5f6fb;padding:8px 10px;">
                         <span style="display:inline-block;min-width:95px;font-size:11px;font-weight:700;letter-spacing:0.03em;color:${getStatusColor(item.status)};text-transform:uppercase;">
                             ${escapeHtml(item.status)}
                         </span>
-                        <span style="font-size:12px;color:#e5e7eb;word-break:break-all;">
+                        <span style="font-size:12px;color:#202537;word-break:break-all;">
                             ${escapeHtml(item.file_path)}${errorSuffix}
                             ${noteHtml}
                         </span>
@@ -140,7 +140,7 @@ jQuery(document).ready(function ($) {
             }).join('');
 
             $problematicSummary.html(`
-                <div style="font-size:13px;color:#fecaca;font-weight:600;">
+                <div style="font-size:13px;color:#b42332;font-weight:600;">
                     ${problematicFiles.length} ${escapeHtml(VulnTitan.i18n.problematic_files_detected || 'problematic file(s) detected.')}
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
@@ -342,7 +342,7 @@ jQuery(document).ready(function ($) {
                                 const color = getStatusColor(status);
                                 const note = getInternalFileNotice(status, filePath);
                                 const noteHtml = note
-                                    ? `<div style="font-size:12px;color:#93c5fd;margin-top:4px;">${escapeHtml(note)}</div>`
+                                    ? `<div style="font-size:12px;color:#646b7c;margin-top:4px;">${escapeHtml(note)}</div>`
                                     : '';
 
                                 if (status !== 'ok') {
@@ -356,7 +356,7 @@ jQuery(document).ready(function ($) {
                                 $resultsList.append(`
                                     <div class="vuln-scan-result-item" style="padding: 10px 0; border-bottom: 1px solid #20252F;">
                                         <div style="font-weight: bold; color: ${color}; text-transform: uppercase;">${escapeHtml(status)}</div>
-                                        <div style="font-size: 14px; color: #e5e7eb;">
+                                        <div style="font-size: 14px; color: #202537;">
                                             ${escapeHtml(filePath)}
                                             ${noteHtml}
                                         </div>
@@ -412,7 +412,7 @@ jQuery(document).ready(function ($) {
         });
 
         function resetUI() {
-            $btn.prop('disabled', false).removeClass('scanning').text(VulnTitan.i18n.start_scan);
+            $btn.prop('disabled', false).removeClass('scanning').text($btn.attr('data-idle-label') || VulnTitan.i18n.start_scan);
             $btnVul.prop('disabled', false);
             $btnMlw.prop('disabled', false);
             $progressBarContainer.hide();

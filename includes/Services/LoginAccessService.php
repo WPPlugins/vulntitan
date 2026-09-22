@@ -433,12 +433,49 @@ class LoginAccessService
     protected static function renderNotFound(): void
     {
         $charset = function_exists('get_bloginfo') ? (string) get_bloginfo('charset') : 'UTF-8';
-        $siteName = function_exists('get_bloginfo') ? (string) get_bloginfo('name') : 'WordPress';
         $homeUrl = function_exists('home_url') ? (string) home_url('/') : '/';
         $brandUrl = 'https://vulntitan.com';
         $logoUrl = defined('VULNTITAN_PLUGIN_URL')
-            ? (string) VULNTITAN_PLUGIN_URL . '/assets/img/vulntitan-logo-2.png'
+            ? trailingslashit(VULNTITAN_PLUGIN_URL) . 'assets/img/vulntitan-logo-2.png'
             : '';
+
+        $styles = <<<'CSS'
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:32px 20px;background:#f7f8fc;color:#202537;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.vt404{width:100%;max-width:760px;border:1px solid #e1e5ee;border-radius:16px;background:#fff;box-shadow:0 12px 40px rgba(32,37,55,.04);overflow:hidden}
+.vt404-topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:22px 28px;border-bottom:1px solid #e1e5ee}
+.vt404-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.vt404-brand img{display:block;width:36px;height:auto}
+.vt404-brand-kicker{display:block;margin-bottom:3px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#646b7c;font-weight:600}
+.vt404-brand-site{display:block;font-size:20px;line-height:1.1;font-weight:750;letter-spacing:-.03em;color:#202537}
+.vt404-status{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:6px;border:1px solid #d7defc;background:#eef1ff;font-size:12px;font-weight:600;color:#3858e9}
+.vt404-status-dot{width:6px;height:6px;border-radius:50%;background:#3858e9}
+.vt404-body{padding:44px 28px 40px;text-align:center}
+.vt404-symbol{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 22px;border:1px solid #d7defc;border-radius:16px;background:#eef1ff;color:#3858e9}
+.vt404-symbol svg{width:32px;height:32px}
+.vt404-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#3858e9}
+.vt404-code{margin:10px 0 0;font-size:clamp(3rem,9vw,4.25rem);line-height:1.08;font-weight:750;letter-spacing:-.055em;color:#202537}
+.vt404-title{margin:14px 0 12px;font-size:clamp(1.2rem,3vw,1.4rem);line-height:1.3;font-weight:600;letter-spacing:-.02em}
+.vt404-text{margin:0 auto;max-width:28rem;font-size:15px;line-height:1.75;color:#646b7c}
+.vt404-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.vt404-chip{display:inline-flex;align-items:center;padding:6px 10px;border-radius:6px;border:1px solid #e1e5ee;background:#f7f8fc;font-size:11px;font-weight:500;color:#535d73}
+.vt404-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+.vt404-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 17px;border-radius:7px;border:1px solid transparent;text-decoration:none;font-size:13px;font-weight:600;line-height:1.5;transition:background .15s ease,border-color .15s ease}
+.vt404-cta:after{content:"\2192";margin-left:9px;font-size:16px}
+.vt404-cta-primary{background:#3858e9;border-color:#3858e9;color:#fff}
+.vt404-cta-primary:hover{background:#2848d7;border-color:#2848d7}
+.vt404-cta-secondary{background:#fff;border-color:#e1e5ee;color:#3d4660}
+.vt404-cta-secondary:hover{background:#f7f8fc;border-color:#acb9fa}
+.vt404 a:focus-visible{outline:3px solid #3858e9;outline-offset:4px}
+.vt404-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:18px 28px;background:#fafbfe;color:#646b7c;font-size:12px;border-top:1px solid #e1e5ee}
+.vt404-footer-brand{display:flex;flex-wrap:wrap;gap:5px}
+.vt404-footer a{color:#3858e9;text-decoration:none;font-weight:600}
+.vt404-footer a:hover{text-decoration:underline}
+@media(max-width:520px){body{padding:16px 12px}.vt404-topbar,.vt404-footer{padding:18px 20px}.vt404-body{padding:32px 20px}.vt404-actions{display:grid}.vt404-cta{width:100%}.vt404-status{font-size:11px}.vt404-footer{justify-content:center;text-align:center}}
+@media(prefers-reduced-motion:reduce){.vt404-cta{transition:none}}
+CSS;
 
         status_header(404);
         nocache_headers();
@@ -451,43 +488,8 @@ class LoginAccessService
             . '<meta charset="' . esc_attr($charset) . '">'
             . '<meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<title>Protected Access</title>'
-            . '<style>'
-            . 'html{font-size:16px}'
-            . 'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at top,#18345f 0%,#081424 38%,#03070d 100%);color:#e5eef8;font-family:"Avenir Next","Helvetica Neue","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;position:relative;overflow:hidden}'
-            . 'body:before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(143,215,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(143,215,255,.05) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(circle at center,black 30%,transparent 80%);pointer-events:none}'
-            . 'body:after{content:"";position:fixed;width:34rem;height:34rem;right:-9rem;top:-8rem;border-radius:50%;background:radial-gradient(circle,rgba(82,171,255,.18) 0%,rgba(82,171,255,0) 68%);filter:blur(10px);pointer-events:none}'
-            . '.vt404{width:100%;max-width:860px;position:relative;border:1px solid rgba(143,215,255,.16);border-radius:30px;background:linear-gradient(180deg,rgba(8,17,30,.96) 0%,rgba(4,10,18,.92) 100%);box-shadow:0 28px 100px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.04);overflow:hidden}'
-            . '.vt404:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(61,181,255,.09) 0%,transparent 28%,transparent 72%,rgba(88,209,255,.08) 100%);pointer-events:none}'
-            . '.vt404-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-bottom:1px solid rgba(143,215,255,.12);background:linear-gradient(180deg,rgba(13,28,48,.92) 0%,rgba(8,17,30,.4) 100%)}'
-            . '.vt404-brand{display:flex;align-items:center;gap:14px;min-width:0}'
-            . '.vt404-brand img{display:block;width:148px;max-width:42vw;height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.28))}'
-            . '.vt404-brand-copy{min-width:0}'
-            . '.vt404-brand-kicker{display:block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#93cfff;font-weight:700;opacity:.82}'
-            . '.vt404-brand-site{display:block;margin-top:3px;font-size:17px;line-height:1.1;font-weight:700;letter-spacing:.01em;color:#f8fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-            . '.vt404-status{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;border:1px solid rgba(82,171,255,.24);background:rgba(82,171,255,.1);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9fd2ff}'
-            . '.vt404-status-dot{width:8px;height:8px;border-radius:999px;background:#58d1ff;box-shadow:0 0 18px rgba(88,209,255,.8)}'
-            . '.vt404-body{position:relative;z-index:1;padding:28px 30px 18px;text-align:center}'
-            . '.vt404-eyebrow{display:inline-flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#bfdfff}'
-            . '.vt404-code{margin:14px 0 0;font-size:clamp(3.2rem,9vw,5.25rem);line-height:.94;font-weight:700;letter-spacing:-.04em;color:#fff;text-shadow:0 8px 24px rgba(61,181,255,.14);font-family:"Avenir Next","Helvetica Neue","Segoe UI",sans-serif}'
-            . '.vt404-title{margin:12px 0 10px;font-size:clamp(1.35rem,3vw,2.05rem);line-height:1.14;font-weight:600;color:#f8fbff;font-family:"Avenir Next","Helvetica Neue","Segoe UI",sans-serif}'
-            . '.vt404-text{margin:0 auto;max-width:32rem;font-size:.95rem;line-height:1.6;color:#a9bbce}'
-            . '.vt404-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}'
-            . '.vt404-chip{display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;border:1px solid rgba(143,215,255,.14);background:rgba(255,255,255,.03);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9fc0da}'
-            . '.vt404-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:24px}'
-            . '.vt404-cta{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 18px;border-radius:12px;border:1px solid transparent;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:.01em;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease,color .18s ease}'
-            . '.vt404-cta:hover{transform:translateY(-1px)}'
-            . '.vt404-cta:after{content:"\\2192";margin-left:8px;font-size:13px;opacity:.9}'
-            . '.vt404-cta-primary{border-color:rgba(124,216,255,.28);background:linear-gradient(180deg,rgba(93,212,255,.22) 0%,rgba(36,129,196,.18) 100%);color:#f7fcff;box-shadow:0 10px 24px rgba(18,88,140,.24),inset 0 1px 0 rgba(255,255,255,.08)}'
-            . '.vt404-cta-primary:hover{border-color:rgba(124,216,255,.42);box-shadow:0 14px 28px rgba(18,88,140,.3),inset 0 1px 0 rgba(255,255,255,.1)}'
-            . '.vt404-cta-secondary{border-color:rgba(143,215,255,.14);background:rgba(255,255,255,.035);color:#dcecf8;box-shadow:0 8px 18px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.04)}'
-            . '.vt404-cta-secondary:hover{border-color:rgba(143,215,255,.24);background:rgba(255,255,255,.05);box-shadow:0 12px 22px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.05)}'
-            . '.vt404-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:10px 30px 12px;color:#7f96ac;font-size:.86rem;border-top:1px solid rgba(143,215,255,.08)}'
-            . '.vt404-footer>div{display:flex;align-items:center;min-height:40px}'
-            . '.vt404-footer-brand{gap:6px}'
-            . '.vt404-footer a{color:#8fd7ff;text-decoration:none}'
-            . '.vt404-footer a:hover{text-decoration:underline}'
-            . '@media (max-width:760px){body{padding:16px}.vt404-topbar,.vt404-body,.vt404-footer{padding-left:20px;padding-right:20px}.vt404-topbar,.vt404-footer{display:block}.vt404-status{margin-top:16px}.vt404-actions{display:grid}.vt404-cta{width:100%}.vt404-footer{padding-top:14px;padding-bottom:18px}.vt404-footer div+div{margin-top:10px}}'
-            . '</style>'
+            . '<meta name="color-scheme" content="light">'
+            . '<style>' . wp_kses($styles, []) . '</style>'
             . '</head>'
             . '<body>'
             . '<main class="vt404" aria-labelledby="vt404-title">'
@@ -506,6 +508,7 @@ class LoginAccessService
             . '<div class="vt404-status"><span class="vt404-status-dot" aria-hidden="true"></span>Security Shield</div>'
             . '</div>'
             . '<div class="vt404-body">'
+            . '<div class="vt404-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5c0 5 3.3 8.2 7.5 10 4.2-1.8 7.5-5 7.5-10V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.7"/></svg></div>'
             . '<div class="vt404-eyebrow">VulnTitan Access Shield</div>'
             . '<h1 class="vt404-code">Shield</h1>'
             . '<h2 id="vt404-title" class="vt404-title">Protected Access</h2>'

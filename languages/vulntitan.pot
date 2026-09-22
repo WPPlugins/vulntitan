@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: VulnTitan - Malware Scanner, Vulnerability Scanner & Security 2.1.20\n"
+"Project-Id-Version: VulnTitan - Malware Scanner, Vulnerability Scanner & Security 2.1.21\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vulntitan\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-06-04T15:45:06+00:00\n"
+"POT-Creation-Date: 2026-09-22T22:32:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: vulntitan\n"
@@ -39,956 +39,1006 @@ msgstr ""
 msgid "https://vulntitan.com"
 msgstr ""
 
-#: includes/Admin/Admin.php:112
-msgid "Loading firewall data..."
-msgstr ""
-
-#: includes/Admin/Admin.php:113
-msgid "Failed to load firewall data."
-msgstr ""
-
-#: includes/Admin/Admin.php:114
-msgid "Firewall settings saved."
-msgstr ""
-
 #: includes/Admin/Admin.php:115
-msgid "Failed to save firewall settings."
+#: includes/Admin/Pages/Settings.php:579
+msgid "Loading your settings…"
 msgstr ""
 
 #: includes/Admin/Admin.php:116
-msgid "All firewall logs deleted."
+msgid "Settings have not loaded. Use Reload settings to try again."
 msgstr ""
 
 #: includes/Admin/Admin.php:117
-msgid "Expired firewall logs deleted."
+msgid "Working…"
 msgstr ""
 
 #: includes/Admin/Admin.php:118
-msgid "Failed to clear firewall logs."
+msgid "You have unsaved changes"
 msgstr ""
 
 #: includes/Admin/Admin.php:119
-msgid "Failed to delete expired firewall logs."
+msgid "All changes saved"
 msgstr ""
 
 #: includes/Admin/Admin.php:120
-msgid "Permanently delete all firewall logs? This cannot be undone."
+#: includes/Admin/Pages/Settings.php:580
+msgid "Discard changes"
 msgstr ""
 
 #: includes/Admin/Admin.php:121
-msgid "Delete firewall logs older than the current retention period?"
+msgid "Reload settings"
 msgstr ""
 
 #: includes/Admin/Admin.php:122
-msgid "Deleting expired firewall logs..."
+msgid "Save or discard your settings changes before reviewing requests."
 msgstr ""
 
-#: includes/Admin/Admin.php:123
-msgid "Events (24h)"
-msgstr ""
-
+#. translators: %s: number of matching settings sections.
 #: includes/Admin/Admin.php:124
-msgid "Blocked (24h)"
+#, php-format
+msgid "%s matching sections. Clear search to return to your settings."
 msgstr ""
 
 #: includes/Admin/Admin.php:125
-msgid "Forms Blocked (24h)"
+msgid "No matching settings. Try “login”, “email”, “Cloudflare”, or “CAPTCHA”."
 msgstr ""
 
 #: includes/Admin/Admin.php:126
-msgid "Login Failed (24h)"
+msgid "Discard all unsaved settings changes?"
 msgstr ""
 
 #: includes/Admin/Admin.php:127
-msgid "Lockouts (24h)"
+msgid "Loading firewall data..."
 msgstr ""
 
 #: includes/Admin/Admin.php:128
-msgid "Spam Blocked (24h)"
+msgid "Failed to load firewall data."
 msgstr ""
 
 #: includes/Admin/Admin.php:129
-msgid "Spam Held (24h)"
+msgid "Settings saved."
 msgstr ""
 
 #: includes/Admin/Admin.php:130
-msgid "MU loader active"
+msgid "Could not save settings. Your changes are still here."
 msgstr ""
 
 #: includes/Admin/Admin.php:131
-msgid "MU loader inactive"
+msgid "All firewall logs deleted."
 msgstr ""
 
 #: includes/Admin/Admin.php:132
-#: includes/Admin/Pages/LiveFeed.php:71
-msgid "No firewall events recorded yet."
+msgid "Expired firewall logs deleted."
 msgstr ""
 
 #: includes/Admin/Admin.php:133
-msgid "No events match the current filters."
+msgid "Failed to clear firewall logs."
 msgstr ""
 
 #: includes/Admin/Admin.php:134
-msgid "Custom login URL is disabled. Leave the slug blank to keep the default WordPress login endpoints."
+msgid "Failed to delete expired firewall logs."
 msgstr ""
 
 #: includes/Admin/Admin.php:135
-msgid "Unknown event"
+msgid "Permanently delete all firewall logs? This cannot be undone."
 msgstr ""
 
 #: includes/Admin/Admin.php:136
-msgid "Login failed"
+msgid "Delete firewall logs older than the current retention period?"
 msgstr ""
 
 #: includes/Admin/Admin.php:137
-msgid "Login blocked"
+msgid "Deleting expired firewall logs..."
 msgstr ""
 
 #: includes/Admin/Admin.php:138
-msgid "IP lockout"
+msgid "Events (24h)"
 msgstr ""
 
 #: includes/Admin/Admin.php:139
-msgid "Login recovered"
+msgid "Blocked (24h)"
 msgstr ""
 
 #: includes/Admin/Admin.php:140
-msgid "Request blocked"
+msgid "Forms Blocked (24h)"
 msgstr ""
 
 #: includes/Admin/Admin.php:141
-msgid "Form blocked"
+msgid "Login Failed (24h)"
 msgstr ""
 
 #: includes/Admin/Admin.php:142
-msgid "Comment spam blocked"
+msgid "Lockouts (24h)"
 msgstr ""
 
 #: includes/Admin/Admin.php:143
-msgid "Comment held for review"
+msgid "Spam Blocked (24h)"
 msgstr ""
 
 #: includes/Admin/Admin.php:144
-msgid "Comment entered pending review"
+msgid "Spam Held (24h)"
 msgstr ""
 
 #: includes/Admin/Admin.php:145
-msgid "Comment rate limited"
+msgid "MU loader active"
 msgstr ""
 
 #: includes/Admin/Admin.php:146
-#: includes/Admin/Pages/LiveFeed.php:42
-msgid "Live"
+msgid "MU loader inactive"
 msgstr ""
 
 #: includes/Admin/Admin.php:147
-msgid "Paused"
+#: includes/Admin/Pages/LiveFeed.php:51
+msgid "No firewall events recorded yet."
 msgstr ""
 
 #: includes/Admin/Admin.php:148
-msgid "Updating"
+msgid "No events match the current filters."
 msgstr ""
 
 #: includes/Admin/Admin.php:149
-#: includes/Admin/Pages/LiveFeed.php:43
-msgid "Pause"
+msgid "Custom login URL is disabled. Leave the slug blank to keep the default WordPress login endpoints."
 msgstr ""
 
 #: includes/Admin/Admin.php:150
-msgid "Resume"
+msgid "Unknown event"
 msgstr ""
 
 #: includes/Admin/Admin.php:151
-#: includes/Admin/Pages/LiveFeed.php:39
-msgid "Auto-refresh every 5 seconds"
+msgid "Login failed"
 msgstr ""
 
 #: includes/Admin/Admin.php:152
-msgid "Live updates are paused"
+msgid "Login blocked"
 msgstr ""
 
 #: includes/Admin/Admin.php:153
-msgid "Refresh failed. Showing last successful snapshot."
+msgid "IP lockout"
 msgstr ""
 
 #: includes/Admin/Admin.php:154
-msgid "Updated"
+msgid "Login recovered"
 msgstr ""
 
 #: includes/Admin/Admin.php:155
-msgid "Showing"
+msgid "Request blocked"
 msgstr ""
 
 #: includes/Admin/Admin.php:156
-msgid "of"
+msgid "Form blocked"
 msgstr ""
 
 #: includes/Admin/Admin.php:157
-msgid "events"
+msgid "Comment spam blocked"
 msgstr ""
 
 #: includes/Admin/Admin.php:158
-#: includes/Admin/Pages/LiveFeed.php:76
-msgid "Load more"
+msgid "Comment held for review"
 msgstr ""
 
 #: includes/Admin/Admin.php:159
-msgid "Unblock IP"
+msgid "Comment entered pending review"
 msgstr ""
 
 #: includes/Admin/Admin.php:160
-msgid "Add to allowlist"
+msgid "Comment rate limited"
 msgstr ""
 
 #: includes/Admin/Admin.php:161
-msgid "Unblock this IP?"
+#: includes/Admin/Pages/LiveFeed.php:22
+msgid "Live"
 msgstr ""
 
 #: includes/Admin/Admin.php:162
-msgid "Add this IP to the lockout allowlist?"
+msgid "Paused"
 msgstr ""
 
 #: includes/Admin/Admin.php:163
-msgid "IP unblocked."
+msgid "Updating"
 msgstr ""
 
 #: includes/Admin/Admin.php:164
-msgid "IP added to lockout allowlist."
+#: includes/Admin/Pages/LiveFeed.php:23
+msgid "Pause"
 msgstr ""
 
 #: includes/Admin/Admin.php:165
-msgid "Working..."
+msgid "Resume"
 msgstr ""
 
 #: includes/Admin/Admin.php:166
-msgid "Action failed."
+#: includes/Admin/Pages/LiveFeed.php:19
+msgid "Auto-refresh every 5 seconds"
 msgstr ""
 
 #: includes/Admin/Admin.php:167
+msgid "Live updates are paused"
+msgstr ""
+
+#: includes/Admin/Admin.php:168
+msgid "Refresh failed. Showing last successful snapshot."
+msgstr ""
+
+#: includes/Admin/Admin.php:169
+msgid "Updated"
+msgstr ""
+
+#: includes/Admin/Admin.php:170
+msgid "Showing"
+msgstr ""
+
+#: includes/Admin/Admin.php:171
+msgid "of"
+msgstr ""
+
+#: includes/Admin/Admin.php:172
+msgid "events"
+msgstr ""
+
+#: includes/Admin/Admin.php:173
+#: includes/Admin/Pages/LiveFeed.php:56
+msgid "Load more"
+msgstr ""
+
+#: includes/Admin/Admin.php:174
+msgid "Unblock IP"
+msgstr ""
+
+#: includes/Admin/Admin.php:175
+msgid "Add to allowlist"
+msgstr ""
+
+#: includes/Admin/Admin.php:176
+msgid "Unblock this IP?"
+msgstr ""
+
+#: includes/Admin/Admin.php:177
+msgid "Add this IP to the lockout allowlist?"
+msgstr ""
+
+#: includes/Admin/Admin.php:178
+msgid "IP unblocked."
+msgstr ""
+
+#: includes/Admin/Admin.php:179
+msgid "IP added to lockout allowlist."
+msgstr ""
+
+#: includes/Admin/Admin.php:180
+msgid "Working..."
+msgstr ""
+
+#: includes/Admin/Admin.php:181
+msgid "Action failed."
+msgstr ""
+
+#: includes/Admin/Admin.php:182
 #: includes/Admin/Ajax.php:533
 #: includes/Admin/Ajax.php:554
 msgid "Invalid IP address."
 msgstr ""
 
-#: includes/Admin/Admin.php:168
+#: includes/Admin/Admin.php:183
 msgid "Close details"
 msgstr ""
 
-#: includes/Admin/Admin.php:169
-msgid "Reason"
-msgstr ""
-
-#: includes/Admin/Admin.php:170
-msgid "Request"
-msgstr ""
-
-#: includes/Admin/Admin.php:171
-msgid "Actor"
-msgstr ""
-
-#: includes/Admin/Admin.php:172
-msgid "Detection"
-msgstr ""
-
-#: includes/Admin/Admin.php:173
-msgid "Flags"
-msgstr ""
-
-#: includes/Admin/Admin.php:174
-msgid "Details"
-msgstr ""
-
-#: includes/Admin/Admin.php:175
-msgid "Context"
-msgstr ""
-
-#: includes/Admin/Admin.php:176
-msgid "n/a"
-msgstr ""
-
-#: includes/Admin/Admin.php:177
-#: includes/Admin/Admin.php:396
-msgid "Yes"
-msgstr ""
-
-#: includes/Admin/Admin.php:178
-#: includes/Admin/Admin.php:397
-msgid "No"
-msgstr ""
-
-#: includes/Admin/Admin.php:179
-msgid "Action"
-msgstr ""
-
-#: includes/Admin/Admin.php:180
-msgid "Route"
-msgstr ""
-
-#: includes/Admin/Admin.php:181
-msgid "Whitelist pattern"
-msgstr ""
-
-#: includes/Admin/Admin.php:182
-msgid "Approve"
-msgstr ""
-
-#: includes/Admin/Admin.php:183
-#: includes/Admin/Admin.php:199
-msgid "Dismiss"
-msgstr ""
-
 #: includes/Admin/Admin.php:184
-msgid "Approve this request and whitelist its pattern?"
+msgid "View details"
 msgstr ""
 
 #: includes/Admin/Admin.php:185
-msgid "Dismiss this approval request?"
+msgid "Hide details"
 msgstr ""
 
 #: includes/Admin/Admin.php:186
-msgid "Whitelist updated."
+msgid "Reason"
 msgstr ""
 
 #: includes/Admin/Admin.php:187
-msgid "Approval dismissed."
+msgid "Request"
 msgstr ""
 
 #: includes/Admin/Admin.php:188
-msgid "No safe auto-approval pattern available."
+msgid "Actor"
 msgstr ""
 
 #: includes/Admin/Admin.php:189
+msgid "Detection"
+msgstr ""
+
+#: includes/Admin/Admin.php:190
+msgid "Flags"
+msgstr ""
+
+#: includes/Admin/Admin.php:191
+msgid "Details"
+msgstr ""
+
+#: includes/Admin/Admin.php:192
+msgid "Context"
+msgstr ""
+
+#: includes/Admin/Admin.php:193
+msgid "n/a"
+msgstr ""
+
+#: includes/Admin/Admin.php:194
+#: includes/Admin/Admin.php:413
+msgid "Yes"
+msgstr ""
+
+#: includes/Admin/Admin.php:195
+#: includes/Admin/Admin.php:414
+msgid "No"
+msgstr ""
+
+#: includes/Admin/Admin.php:196
+msgid "Action"
+msgstr ""
+
+#: includes/Admin/Admin.php:197
+msgid "Route"
+msgstr ""
+
+#: includes/Admin/Admin.php:198
+msgid "Whitelist pattern"
+msgstr ""
+
+#: includes/Admin/Admin.php:199
+msgid "Approve"
+msgstr ""
+
+#: includes/Admin/Admin.php:200
+#: includes/Admin/Admin.php:216
+msgid "Dismiss"
+msgstr ""
+
+#: includes/Admin/Admin.php:201
+msgid "Approve this request and whitelist its pattern?"
+msgstr ""
+
+#: includes/Admin/Admin.php:202
+msgid "Dismiss this approval request?"
+msgstr ""
+
+#: includes/Admin/Admin.php:203
+msgid "Whitelist updated."
+msgstr ""
+
+#: includes/Admin/Admin.php:204
+msgid "Approval dismissed."
+msgstr ""
+
+#: includes/Admin/Admin.php:205
+msgid "No safe auto-approval pattern available."
+msgstr ""
+
+#: includes/Admin/Admin.php:206
 #: includes/Admin/Ajax.php:465
 #: includes/Admin/Ajax.php:508
 msgid "Invalid approval request."
 msgstr ""
 
-#: includes/Admin/Admin.php:190
+#: includes/Admin/Admin.php:207
 msgid "Loading learning suggestions..."
 msgstr ""
 
-#: includes/Admin/Admin.php:191
+#: includes/Admin/Admin.php:208
 msgid "Learning suggestions updated."
 msgstr ""
 
-#: includes/Admin/Admin.php:192
+#: includes/Admin/Admin.php:209
 msgid "Failed to load learning suggestions."
 msgstr ""
 
-#: includes/Admin/Admin.php:193
+#: includes/Admin/Admin.php:210
 msgid "No learning suggestions yet."
 msgstr ""
 
-#: includes/Admin/Admin.php:194
-#: includes/Admin/Pages/Firewall.php:518
+#: includes/Admin/Admin.php:211
+#: includes/Admin/Pages/Settings.php:131
 msgid "Learning suggestions are disabled."
 msgstr ""
 
-#: includes/Admin/Admin.php:195
+#: includes/Admin/Admin.php:212
 msgid "Learning suggestion"
 msgstr ""
 
-#: includes/Admin/Admin.php:196
+#: includes/Admin/Admin.php:213
 msgid "Hits"
 msgstr ""
 
-#: includes/Admin/Admin.php:197
+#: includes/Admin/Admin.php:214
 msgid "Last seen"
 msgstr ""
 
-#: includes/Admin/Admin.php:198
+#: includes/Admin/Admin.php:215
 msgid "Allow"
 msgstr ""
 
-#: includes/Admin/Admin.php:200
+#: includes/Admin/Admin.php:217
 msgid "Learning suggestion dismissed."
 msgstr ""
 
-#: includes/Admin/Admin.php:201
+#: includes/Admin/Admin.php:218
 msgid "Allow this suggested pattern and add it to the WAF whitelist?"
 msgstr ""
 
-#: includes/Admin/Admin.php:202
+#: includes/Admin/Admin.php:219
 msgid "Dismiss this learning suggestion?"
 msgstr ""
 
-#: includes/Admin/Admin.php:203
-#: includes/Admin/Pages/Firewall.php:508
+#: includes/Admin/Admin.php:220
+#: includes/Admin/Pages/Settings.php:121
 msgid "Refresh suggestions"
 msgstr ""
 
-#: includes/Admin/Admin.php:349
+#: includes/Admin/Admin.php:366
 msgid "Base"
 msgstr ""
 
-#: includes/Admin/Admin.php:350
+#: includes/Admin/Admin.php:367
 msgid "Scanning"
 msgstr ""
 
-#: includes/Admin/Admin.php:351
+#: includes/Admin/Admin.php:368
 msgid "Scanning files for malware"
 msgstr ""
 
-#: includes/Admin/Admin.php:352
-#: includes/Admin/Pages/Dashboard.php:69
-#: includes/Admin/Pages/Dashboard.php:92
-#: includes/Admin/Pages/Dashboard.php:115
+#: includes/Admin/Admin.php:369
 msgid "Start Scan"
 msgstr ""
 
-#: includes/Admin/Admin.php:353
+#: includes/Admin/Admin.php:370
 msgid "Scan Now"
 msgstr ""
 
-#: includes/Admin/Admin.php:354
+#: includes/Admin/Admin.php:371
 msgid "Preparing..."
 msgstr ""
 
-#: includes/Admin/Admin.php:355
+#: includes/Admin/Admin.php:372
 msgid "Scan finished."
 msgstr ""
 
-#: includes/Admin/Admin.php:356
-#: includes/Admin/Admin.php:452
+#: includes/Admin/Admin.php:373
+#: includes/Admin/Admin.php:469
 msgid "issue(s) found"
 msgstr ""
 
-#: includes/Admin/Admin.php:357
+#: includes/Admin/Admin.php:374
 msgid "No scan targets found."
 msgstr ""
 
-#: includes/Admin/Admin.php:358
+#: includes/Admin/Admin.php:375
 msgid "Scan stopped due to error."
 msgstr ""
 
-#: includes/Admin/Admin.php:359
+#: includes/Admin/Admin.php:376
 msgid "Scan initialization failed."
 msgstr ""
 
-#: includes/Admin/Admin.php:360
+#: includes/Admin/Admin.php:377
 msgid "No matching files to scan."
 msgstr ""
 
-#: includes/Admin/Admin.php:361
+#: includes/Admin/Admin.php:378
 msgid "Completed."
 msgstr ""
 
-#: includes/Admin/Admin.php:362
+#: includes/Admin/Admin.php:379
 msgid "unknown"
 msgstr ""
 
-#: includes/Admin/Admin.php:363
+#: includes/Admin/Admin.php:380
 msgid "Error"
 msgstr ""
 
-#: includes/Admin/Admin.php:364
+#: includes/Admin/Admin.php:381
 #: includes/Api/Client.php:136
 #: includes/Api/Client.php:175
 msgid "No vulnerabilities found."
 msgstr ""
 
-#: includes/Admin/Admin.php:365
+#: includes/Admin/Admin.php:382
 msgid "Read More"
 msgstr ""
 
-#: includes/Admin/Admin.php:366
-#: includes/Admin/Admin.php:389
+#: includes/Admin/Admin.php:383
+#: includes/Admin/Admin.php:406
 msgid "Severity"
 msgstr ""
 
-#: includes/Admin/Admin.php:367
+#: includes/Admin/Admin.php:384
 msgid "CVE"
 msgstr ""
 
-#: includes/Admin/Admin.php:368
+#: includes/Admin/Admin.php:385
 msgid "No problematic files detected."
 msgstr ""
 
-#: includes/Admin/Admin.php:369
+#: includes/Admin/Admin.php:386
 msgid "problematic file(s) detected."
 msgstr ""
 
-#: includes/Admin/Admin.php:370
+#: includes/Admin/Admin.php:387
 msgid "This is a temporary VulnTitan queue file generated during scanning. It is usually removed automatically and should not be manually deleted while scan tasks are active."
 msgstr ""
 
-#: includes/Admin/Admin.php:371
+#: includes/Admin/Admin.php:388
 msgid "This file is inside VulnTitan internal storage. Review carefully before taking action."
 msgstr ""
 
-#: includes/Admin/Admin.php:372
+#: includes/Admin/Admin.php:389
 msgid "Core files are modified. Replace them with clean WordPress core files for the same WordPress version."
 msgstr ""
 
-#: includes/Admin/Admin.php:373
+#: includes/Admin/Admin.php:390
 msgid "Plugin/theme files are modified. If changes are not intentional, reinstall affected plugins/themes from trusted sources."
 msgstr ""
 
-#: includes/Admin/Admin.php:374
+#: includes/Admin/Admin.php:391
 msgid "Some expected files are missing. Restore from a trusted package or backup."
 msgstr ""
 
-#: includes/Admin/Admin.php:375
+#: includes/Admin/Admin.php:392
 msgid "Unexpected files were detected. Verify file ownership and purpose before deletion."
 msgstr ""
 
-#: includes/Admin/Admin.php:376
+#: includes/Admin/Admin.php:393
 msgid "Some files could not be analyzed. Check file permissions and server access, then rerun the scan."
 msgstr ""
 
-#: includes/Admin/Admin.php:377
+#: includes/Admin/Admin.php:394
 msgid "After fixes, rerun Integrity scan and regenerate baseline only when results are expected."
 msgstr ""
 
-#: includes/Admin/Admin.php:378
+#: includes/Admin/Admin.php:395
 msgid "Vulnerability Overview"
 msgstr ""
 
-#: includes/Admin/Admin.php:379
+#: includes/Admin/Admin.php:396
 msgid "Live intelligence snapshot across plugins, themes, and WordPress core."
 msgstr ""
 
-#: includes/Admin/Admin.php:380
+#: includes/Admin/Admin.php:397
 msgid "Live Intelligence"
 msgstr ""
 
-#: includes/Admin/Admin.php:381
+#: includes/Admin/Admin.php:398
 msgid "Scanned Targets"
 msgstr ""
 
-#: includes/Admin/Admin.php:382
+#: includes/Admin/Admin.php:399
 msgid "Vulnerable Targets"
 msgstr ""
 
-#: includes/Admin/Admin.php:383
+#: includes/Admin/Admin.php:400
 msgid "Total Findings"
 msgstr ""
 
-#: includes/Admin/Admin.php:384
+#: includes/Admin/Admin.php:401
 msgid "Errors"
 msgstr ""
 
-#: includes/Admin/Admin.php:385
+#: includes/Admin/Admin.php:402
 msgid "Last scan"
 msgstr ""
 
-#: includes/Admin/Admin.php:386
-#: includes/Admin/Admin.php:462
+#: includes/Admin/Admin.php:403
+#: includes/Admin/Admin.php:479
 msgid "Data age"
 msgstr ""
 
-#: includes/Admin/Admin.php:387
+#: includes/Admin/Admin.php:404
 msgid "live"
 msgstr ""
 
-#: includes/Admin/Admin.php:388
+#: includes/Admin/Admin.php:405
 msgid "Filters"
 msgstr ""
 
-#: includes/Admin/Admin.php:390
-#: includes/Admin/Admin.php:456
+#: includes/Admin/Admin.php:407
+#: includes/Admin/Admin.php:473
 msgid "Component"
 msgstr ""
 
-#: includes/Admin/Admin.php:391
+#: includes/Admin/Admin.php:408
 msgid "Status"
 msgstr ""
 
-#: includes/Admin/Admin.php:392
+#: includes/Admin/Admin.php:409
 msgid "Has fix"
 msgstr ""
 
-#: includes/Admin/Admin.php:393
-#: includes/Admin/Pages/LiveFeed.php:49
+#: includes/Admin/Admin.php:410
+#: includes/Admin/Pages/LiveFeed.php:29
 msgid "All"
 msgstr ""
 
-#: includes/Admin/Admin.php:394
-#: includes/Admin/Pages/TemplateParts.php:38
+#: includes/Admin/Admin.php:411
 #: includes/Services/LoginSecurityService.php:347
 msgid "Active"
 msgstr ""
 
-#: includes/Admin/Admin.php:395
+#: includes/Admin/Admin.php:412
 msgid "Inactive"
 msgstr ""
 
-#: includes/Admin/Admin.php:398
+#: includes/Admin/Admin.php:415
 msgid "Sort"
 msgstr ""
 
-#: includes/Admin/Admin.php:399
+#: includes/Admin/Admin.php:416
 msgid "Severity (high to low)"
 msgstr ""
 
-#: includes/Admin/Admin.php:400
+#: includes/Admin/Admin.php:417
 msgid "Name (A-Z)"
 msgstr ""
 
-#: includes/Admin/Admin.php:401
+#: includes/Admin/Admin.php:418
 msgid "Findings (high to low)"
 msgstr ""
 
-#: includes/Admin/Admin.php:402
+#: includes/Admin/Admin.php:419
 msgid "Update now"
 msgstr ""
 
-#: includes/Admin/Admin.php:403
-#: includes/Admin/Admin.php:431
+#: includes/Admin/Admin.php:420
+#: includes/Admin/Admin.php:448
 msgid "Deactivate"
 msgstr ""
 
-#: includes/Admin/Admin.php:404
+#: includes/Admin/Admin.php:421
 msgid "Open plugin page"
 msgstr ""
 
-#: includes/Admin/Admin.php:405
+#: includes/Admin/Admin.php:422
 msgid "Accept risk"
 msgstr ""
 
-#: includes/Admin/Admin.php:406
+#: includes/Admin/Admin.php:423
 msgid "Ignore"
 msgstr ""
 
-#: includes/Admin/Admin.php:407
+#: includes/Admin/Admin.php:424
 msgid "Clear decision"
 msgstr ""
 
-#: includes/Admin/Admin.php:408
+#: includes/Admin/Admin.php:425
 msgid "Expires"
 msgstr ""
 
-#: includes/Admin/Admin.php:409
+#: includes/Admin/Admin.php:426
 msgid "Risk score"
 msgstr ""
 
-#: includes/Admin/Admin.php:410
+#: includes/Admin/Admin.php:427
 msgid "Risk accepted"
 msgstr ""
 
-#: includes/Admin/Admin.php:411
+#: includes/Admin/Admin.php:428
 msgid "Ignored"
 msgstr ""
 
-#: includes/Admin/Admin.php:412
+#: includes/Admin/Admin.php:429
 msgid "Audit log"
 msgstr ""
 
-#: includes/Admin/Admin.php:413
+#: includes/Admin/Admin.php:430
 msgid "No risk decisions logged yet."
 msgstr ""
 
-#: includes/Admin/Admin.php:414
+#: includes/Admin/Admin.php:431
 msgid "Add a short note for the audit log (optional):"
 msgstr ""
 
-#: includes/Admin/Admin.php:415
+#: includes/Admin/Admin.php:432
 msgid "Fixed version"
 msgstr ""
 
-#: includes/Admin/Admin.php:416
+#: includes/Admin/Admin.php:433
 msgid "Affected versions"
 msgstr ""
 
-#: includes/Admin/Admin.php:417
+#: includes/Admin/Admin.php:434
 msgid "CVSS score"
 msgstr ""
 
-#: includes/Admin/Admin.php:418
+#: includes/Admin/Admin.php:435
 msgid "CVSS vector"
 msgstr ""
 
-#: includes/Admin/Admin.php:419
+#: includes/Admin/Admin.php:436
 msgid "Published"
 msgstr ""
 
-#: includes/Admin/Admin.php:420
+#: includes/Admin/Admin.php:437
 msgid "Exploit status"
 msgstr ""
 
-#: includes/Admin/Admin.php:421
+#: includes/Admin/Admin.php:438
 msgid "Known exploit"
 msgstr ""
 
-#: includes/Admin/Admin.php:422
-#: includes/Admin/Admin.php:461
+#: includes/Admin/Admin.php:439
+#: includes/Admin/Admin.php:478
 msgid "Unknown"
 msgstr ""
 
-#: includes/Admin/Admin.php:423
+#: includes/Admin/Admin.php:440
 msgid "No exploit"
 msgstr ""
 
-#: includes/Admin/Admin.php:424
+#: includes/Admin/Admin.php:441
 msgid "Expires in"
 msgstr ""
 
-#: includes/Admin/Admin.php:425
+#: includes/Admin/Admin.php:442
 msgid "7 days"
 msgstr ""
 
-#: includes/Admin/Admin.php:426
+#: includes/Admin/Admin.php:443
 msgid "30 days"
 msgstr ""
 
-#: includes/Admin/Admin.php:427
+#: includes/Admin/Admin.php:444
 msgid "90 days"
 msgstr ""
 
-#: includes/Admin/Admin.php:428
+#: includes/Admin/Admin.php:445
 msgid "1 year"
 msgstr ""
 
-#: includes/Admin/Admin.php:429
+#: includes/Admin/Admin.php:446
 msgid "Loading..."
 msgstr ""
 
-#: includes/Admin/Admin.php:430
+#: includes/Admin/Admin.php:447
 msgid "Update"
 msgstr ""
 
-#: includes/Admin/Admin.php:432
+#: includes/Admin/Admin.php:449
 msgid "Starting update..."
 msgstr ""
 
-#: includes/Admin/Admin.php:433
+#: includes/Admin/Admin.php:450
 msgid "Update completed."
 msgstr ""
 
-#: includes/Admin/Admin.php:434
+#: includes/Admin/Admin.php:451
 msgid "Update failed."
 msgstr ""
 
-#: includes/Admin/Admin.php:435
+#: includes/Admin/Admin.php:452
 msgid "Deactivating plugin..."
 msgstr ""
 
-#: includes/Admin/Admin.php:436
+#: includes/Admin/Admin.php:453
 msgid "Plugin deactivated."
 msgstr ""
 
-#: includes/Admin/Admin.php:437
+#: includes/Admin/Admin.php:454
 msgid "Deactivate failed."
 msgstr ""
 
-#: includes/Admin/Admin.php:438
+#: includes/Admin/Admin.php:455
 msgid "Open the Updates page to apply the WordPress core update."
 msgstr ""
 
-#: includes/Admin/Admin.php:439
-#: includes/Admin/Pages/Dashboard.php:130
+#: includes/Admin/Admin.php:456
+#: includes/Admin/Pages/Dashboard.php:59
 msgid "Stop scan"
 msgstr ""
 
-#: includes/Admin/Admin.php:440
-#: includes/Admin/Pages/Dashboard.php:133
+#: includes/Admin/Admin.php:457
+#: includes/Admin/Pages/Dashboard.php:62
 msgid "Retry failed"
 msgstr ""
 
-#: includes/Admin/Admin.php:441
+#: includes/Admin/Admin.php:458
 msgid "Scan stopped by user."
 msgstr ""
 
-#: includes/Admin/Admin.php:442
+#: includes/Admin/Admin.php:459
 msgid "Vulnerable Components"
 msgstr ""
 
-#: includes/Admin/Admin.php:443
+#: includes/Admin/Admin.php:460
 msgid "Components with one or more known issues discovered during this scan."
 msgstr ""
 
-#: includes/Admin/Admin.php:444
+#: includes/Admin/Admin.php:461
 msgid "No vulnerable components detected so far."
 msgstr ""
 
-#: includes/Admin/Admin.php:445
+#: includes/Admin/Admin.php:462
 msgid "Component Findings"
 msgstr ""
 
-#: includes/Admin/Admin.php:446
+#: includes/Admin/Admin.php:463
 msgid "Each scanned target is summarized here as live results arrive."
 msgstr ""
 
-#: includes/Admin/Admin.php:447
+#: includes/Admin/Admin.php:464
 msgid "No vulnerabilities found for this component."
 msgstr ""
 
-#: includes/Admin/Admin.php:448
+#: includes/Admin/Admin.php:465
 msgid "No vulnerabilities found for"
 msgstr ""
 
-#: includes/Admin/Admin.php:449
+#: includes/Admin/Admin.php:466
 msgid "No vulnerabilities found for WordPress core."
 msgstr ""
 
-#: includes/Admin/Admin.php:450
+#: includes/Admin/Admin.php:467
 msgid "WordPress Core"
 msgstr ""
 
-#: includes/Admin/Admin.php:451
+#: includes/Admin/Admin.php:468
 msgid "Scanning live intelligence..."
 msgstr ""
 
-#: includes/Admin/Admin.php:453
+#: includes/Admin/Admin.php:470
 msgid "Plugin"
 msgstr ""
 
-#: includes/Admin/Admin.php:454
+#: includes/Admin/Admin.php:471
 msgid "Theme"
 msgstr ""
 
-#: includes/Admin/Admin.php:455
+#: includes/Admin/Admin.php:472
 msgid "Core"
 msgstr ""
 
-#: includes/Admin/Admin.php:457
+#: includes/Admin/Admin.php:474
 msgid "Critical"
 msgstr ""
 
-#: includes/Admin/Admin.php:458
+#: includes/Admin/Admin.php:475
 msgid "High"
 msgstr ""
 
-#: includes/Admin/Admin.php:459
+#: includes/Admin/Admin.php:476
 msgid "Medium"
 msgstr ""
 
-#: includes/Admin/Admin.php:460
+#: includes/Admin/Admin.php:477
 msgid "Low"
 msgstr ""
 
-#: includes/Admin/Admin.php:463
+#: includes/Admin/Admin.php:480
 msgid "just now"
 msgstr ""
 
-#: includes/Admin/Admin.php:464
+#: includes/Admin/Admin.php:481
 msgid "Malware Overview"
 msgstr ""
 
-#: includes/Admin/Admin.php:465
+#: includes/Admin/Admin.php:482
 msgid "Total Files"
 msgstr ""
 
-#: includes/Admin/Admin.php:466
+#: includes/Admin/Admin.php:483
 msgid "Processed"
 msgstr ""
 
-#: includes/Admin/Admin.php:467
+#: includes/Admin/Admin.php:484
 msgid "Clean"
 msgstr ""
 
-#: includes/Admin/Admin.php:468
+#: includes/Admin/Admin.php:485
 msgid "Infected"
 msgstr ""
 
-#: includes/Admin/Admin.php:469
+#: includes/Admin/Admin.php:486
 msgid "Problematic Files"
 msgstr ""
 
-#: includes/Admin/Admin.php:470
+#: includes/Admin/Admin.php:487
 msgid "No problematic files detected in malware scan."
 msgstr ""
 
-#: includes/Admin/Admin.php:471
+#: includes/Admin/Admin.php:488
 msgid "problematic file(s) detected by malware scan."
 msgstr ""
 
-#: includes/Admin/Admin.php:472
+#: includes/Admin/Admin.php:489
 msgid "clean"
 msgstr ""
 
-#: includes/Admin/Admin.php:473
+#: includes/Admin/Admin.php:490
 msgid "infected"
 msgstr ""
 
-#: includes/Admin/Admin.php:474
+#: includes/Admin/Admin.php:491
 msgid "skipped"
 msgstr ""
 
-#: includes/Admin/Admin.php:475
+#: includes/Admin/Admin.php:492
 msgid "error"
 msgstr ""
 
-#: includes/Admin/Admin.php:476
+#: includes/Admin/Admin.php:493
 msgid "Open code preview"
 msgstr ""
 
-#: includes/Admin/Admin.php:477
+#: includes/Admin/Admin.php:494
 msgid "Line"
 msgstr ""
 
-#: includes/Admin/Admin.php:478
+#: includes/Admin/Admin.php:495
 msgid "Apply Fix"
 msgstr ""
 
-#: includes/Admin/Admin.php:479
+#: includes/Admin/Admin.php:496
 msgid "Fixing..."
 msgstr ""
 
-#: includes/Admin/Admin.php:480
+#: includes/Admin/Admin.php:497
 msgid "Fixed"
 msgstr ""
 
-#: includes/Admin/Admin.php:481
+#: includes/Admin/Admin.php:498
 msgid "Apply safe fix for this suspicious line? A backup will be created."
 msgstr ""
 
-#: includes/Admin/Admin.php:482
+#: includes/Admin/Admin.php:499
 msgid "This finding has no exact line, so auto-fix is not available."
 msgstr ""
 
-#: includes/Admin/Admin.php:483
+#: includes/Admin/Admin.php:500
 msgid "Auto-fix is disabled for low-risk findings."
 msgstr ""
 
-#: includes/Admin/Admin.php:484
+#: includes/Admin/Admin.php:501
 msgid "Fix applied."
 msgstr ""
 
-#: includes/Admin/Admin.php:485
+#: includes/Admin/Admin.php:502
 msgid "Auto-fix failed."
 msgstr ""
 
-#: includes/Admin/Admin.php:486
+#: includes/Admin/Admin.php:503
 msgid "Backup"
 msgstr ""
 
-#: includes/Admin/Admin.php:499
-#: includes/Admin/Admin.php:500
+#: includes/Admin/Admin.php:516
+#: includes/Admin/Admin.php:517
 msgid "VulnTitan"
 msgstr ""
 
-#: includes/Admin/Admin.php:510
-#: includes/Admin/Admin.php:511
-#: includes/Admin/Pages/TemplateParts.php:26
+#: includes/Admin/Admin.php:527
+#: includes/Admin/Admin.php:528
 msgid "Dashboard"
 msgstr ""
 
-#: includes/Admin/Admin.php:518
-#: includes/Admin/Admin.php:519
-#: includes/Admin/Pages/TemplateParts.php:30
+#: includes/Admin/Admin.php:537
+#: includes/Admin/Admin.php:538
+#: includes/Admin/Pages/LiveFeed.php:10
+#: includes/Admin/Pages/Settings.php:36
+#: includes/Admin/Pages/Settings.php:57
+#: includes/Admin/Pages/TemplateParts.php:40
 msgid "Firewall"
 msgstr ""
 
-#: includes/Admin/Admin.php:527
-#: includes/Admin/Pages/LiveFeed.php:18
-#: includes/Admin/Pages/LiveFeed.php:38
-msgid "Live Security Feed"
+#: includes/Admin/Admin.php:547
+#: includes/Admin/Admin.php:548
+#: includes/Admin/Pages/Settings.php:24
+#: includes/Admin/Pages/TemplateParts.php:41
+msgid "Settings"
 msgstr ""
 
-#: includes/Admin/Admin.php:528
-#: includes/Admin/Pages/TemplateParts.php:34
-msgid "Live Feed"
-msgstr ""
-
-#: includes/Admin/Admin.php:552
+#: includes/Admin/Admin.php:581
 #, php-format
 msgid "VulnTitan has %s pending approval that needs your review."
 msgid_plural "VulnTitan has %s pending approvals that need your review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Admin/Admin.php:564
+#: includes/Admin/Admin.php:593
 msgid "Review approvals"
 msgstr ""
 
@@ -1138,321 +1188,246 @@ msgid "Unable to read scan queue."
 msgstr ""
 
 #: includes/Admin/Pages/Dashboard.php:16
-msgid "Security Command Center"
+msgid "Request firewall"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:16
+msgid "Filters malicious requests"
 msgstr ""
 
 #: includes/Admin/Pages/Dashboard.php:17
-msgid "Elite Threat Scanner"
+#: includes/Admin/Pages/Settings.php:38
+#: includes/Admin/Pages/Settings.php:137
+msgid "Login protection"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:17
+msgid "Limits failed sign-in attempts"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:18
+#: includes/Admin/Pages/Settings.php:40
+#: includes/Admin/Pages/Settings.php:198
+msgid "Two-factor authentication"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:18
+msgid "Adds an authenticator challenge"
 msgstr ""
 
 #: includes/Admin/Pages/Dashboard.php:19
-msgid "Run precision scans across your WordPress stack with real-time intelligence, forensic previews, and safe remediation workflows."
+msgid "Comment & form protection"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:22
-msgid "Realtime Intelligence"
+#: includes/Admin/Pages/Dashboard.php:19
+msgid "Checks incoming submissions"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:23
-msgid "Safe Fix Engine"
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:24
-msgid "Integrity Baselines"
+#: includes/Admin/Pages/Dashboard.php:27
+msgid "A CLEAR VIEW OF YOUR SECURITY"
 msgstr ""
 
 #: includes/Admin/Pages/Dashboard.php:28
-msgid "Scanner Status"
+msgid "Security overview"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:29
+msgid "Monitor your protection. Find issues. Keep your WordPress site safe."
 msgstr ""
 
 #: includes/Admin/Pages/Dashboard.php:30
-msgid "Ready"
+msgid "Manage settings"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:31
-msgid "Engine: VulnTitan"
+#: includes/Admin/Pages/Dashboard.php:34
+msgid "Run a security scan"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:34
+msgid "Choose what to check. Review the results before taking action."
 msgstr ""
 
 #: includes/Admin/Pages/Dashboard.php:35
-msgid "Detection Layers"
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:36
-msgid "Malware, Vulnerabilities, Integrity"
+msgid "3 scanners"
 msgstr ""
 
 #: includes/Admin/Pages/Dashboard.php:39
-msgid "Coverage"
+msgid "Vulnerability scan"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:39
+msgid "Check WordPress, plugins and themes for known security vulnerabilities."
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:39
+msgid "Scan for vulnerabilities"
 msgstr ""
 
 #: includes/Admin/Pages/Dashboard.php:40
-msgid "Core, Plugins, Themes"
+msgid "Malware scan"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:43
-msgid "Workflow"
+#: includes/Admin/Pages/Dashboard.php:40
+msgid "Find malicious code, backdoors and suspicious patterns in your files."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:44
-msgid "Scan -> Review -> Resolve"
+#: includes/Admin/Pages/Dashboard.php:40
+msgid "Scan for malware"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:57
-msgid "Vulnerability"
+#: includes/Admin/Pages/Dashboard.php:41
+msgid "File integrity scan"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:58
-msgid "Realtime threat intelligence"
+#: includes/Admin/Pages/Dashboard.php:41
+msgid "Compare files against official checksums and trusted baselines."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:60
-msgid "Coverage: Full Stack"
+#: includes/Admin/Pages/Dashboard.php:41
+msgid "Check file integrity"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:64
-msgid "Detects known vulnerabilities in installed plugins, themes, and core by comparing against live intelligence feeds."
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:80
-msgid "Malware"
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:81
-msgid "Behavioral + signature analysis"
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:83
-msgid "Signal: High"
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:87
-msgid "Scans your WordPress files for malicious patterns, obfuscated payloads, and backdoor behaviors."
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:103
-msgid "Integrity"
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:104
-msgid "Baseline verification"
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:106
-msgid "Zero Trust"
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:110
-msgid "Verifies core, plugin, and theme files against trusted baselines and official checksums."
-msgstr ""
-
-#: includes/Admin/Pages/Dashboard.php:123
+#: includes/Admin/Pages/Dashboard.php:52
 msgid "Scan Progress"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:140
+#: includes/Admin/Pages/Dashboard.php:69
 msgid "Integrity Status Legend"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:142
+#: includes/Admin/Pages/Dashboard.php:71
 msgid "Quick guide: each status color explains what the scanner found for that file."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:147
+#: includes/Admin/Pages/Dashboard.php:76
 msgid "File hash matches expected baseline/checksum."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:151
+#: includes/Admin/Pages/Dashboard.php:80
 msgid "File exists, but hash differs from expected value."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:155
+#: includes/Admin/Pages/Dashboard.php:84
 msgid "File is expected but not present on disk."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:159
+#: includes/Admin/Pages/Dashboard.php:88
 msgid "File was found, but no expected hash exists in baseline/checksum."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:164
+#: includes/Admin/Pages/Dashboard.php:93
 msgid "Scanner could not process this file due to a runtime/read issue."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:178
+#: includes/Admin/Pages/Dashboard.php:107
 msgid "Problematic Malware Files"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:181
+#: includes/Admin/Pages/Dashboard.php:110
 msgid "Review infected files and inspect suspicious code preview before taking action."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:188
+#: includes/Admin/Pages/Dashboard.php:117
 msgid "Scan Output"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:194
+#: includes/Admin/Pages/Dashboard.php:123
 msgid "Problematic Integrity Files"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:197
+#: includes/Admin/Pages/Dashboard.php:126
 msgid "Files listed below require review because they differ from expected integrity state."
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:205
+#: includes/Admin/Pages/Dashboard.php:134
 msgid "Recommended Next Steps"
 msgstr ""
 
-#: includes/Admin/Pages/Dashboard.php:208
+#: includes/Admin/Pages/Dashboard.php:137
 msgid "Follow these actions before deleting or replacing files."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:23
-msgid "Firewall Command Center"
+#: includes/Admin/Pages/Dashboard.php:146
+msgid "FIREWALL ACTIVE"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:24
-msgid "Adaptive WAF and Login Shield"
+#: includes/Admin/Pages/Dashboard.php:146
+msgid "FIREWALL NEEDS ATTENTION"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:25
-msgid "Harden access with intelligent lockout policies, payload inspection, and real-time traffic telemetry. Firewall runtime is deployed as an MU loader."
+#: includes/Admin/Pages/Dashboard.php:147
+msgid "Protection is on. Stay one step ahead."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:27
-msgid "Threat Containment"
+#: includes/Admin/Pages/Dashboard.php:147
+msgid "Let’s get your protection ready."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:28
-msgid "WAF Payload Guard"
+#: includes/Admin/Pages/Dashboard.php:148
+msgid "Your firewall handles incoming threats. Run a scan to check what is already on your site."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:29
-msgid "Identity Lockouts"
+#: includes/Admin/Pages/Dashboard.php:150
+msgid "PROTECTION LAYERS"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:33
-#: includes/Admin/Pages/LiveFeed.php:27
-msgid "Live Overview"
+#: includes/Admin/Pages/Dashboard.php:150
+msgid "Review your setup"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:43
-msgid "Firewall Settings"
+#: includes/Admin/Pages/Dashboard.php:152
+msgid "Security activity in the last 24 hours"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:44
-msgid "Policy and runtime controls"
+#: includes/Admin/Pages/Dashboard.php:153
+msgid "Threats blocked"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:50
-msgid "Firewall settings navigation"
+#: includes/Admin/Pages/Dashboard.php:153
+msgid "Requests stopped by your protection"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:51
-msgid "Settings sections"
+#: includes/Admin/Pages/Dashboard.php:153
+msgid "Failed logins"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:52
-msgid "Firewall setting groups"
+#: includes/Admin/Pages/Dashboard.php:153
+msgid "Unsuccessful sign-in attempts"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:63
-msgid "Access & Proxy"
+#: includes/Admin/Pages/Dashboard.php:153
+msgid "Spam blocked"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:64
-msgid "Firewall runtime, login URL, proxy trust."
+#: includes/Admin/Pages/Dashboard.php:153
+msgid "Comments and form submissions"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:79
-msgid "Login & Identity"
+#: includes/Admin/Pages/Dashboard.php:153
+msgid "Pending approvals"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:80
-msgid "2FA, CAPTCHA, XML-RPC, passwords."
+#: includes/Admin/Pages/Dashboard.php:153
+msgid "Requests waiting for your review"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:95
-msgid "Request Firewall"
+#: includes/Admin/Pages/Dashboard.php:154
+msgid "to review"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:96
-msgid "Payload rules and safe path exceptions."
+#: includes/Admin/Pages/Dashboard.php:154
+msgid "last 24 hours"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:111
-msgid "Approvals"
+#: includes/Admin/Pages/Dashboard.php:158
+msgid "Your protection"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:112
-msgid "Review blocked requests before allowing them."
+#: includes/Admin/Pages/Dashboard.php:158
+msgid "Manage"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:128
-msgid "Lockouts & Reports"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:129
-msgid "Failed login limits, retention, weekly digest."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:144
-#: includes/Admin/Pages/Firewall.php:635
-msgid "Spam Protection"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:145
-msgid "Comments, forms, providers, shared heuristics."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:161
-msgid "Access Shield"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:162
-msgid "Control the live firewall runtime and hide the default WordPress login endpoints behind a custom entry path."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:175
-msgid "Core Protection"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:176
-msgid "Master switches for the firewall runtime and login shield."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:180
-msgid "Enable Firewall"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:185
-msgid "Enable Login Protection"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:190
-msgid "Hidden Login Route"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:191
-msgid "Replace the public login path with a private slug known only to administrators."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:194
-msgid "Custom Login Slug"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:196
-msgid "Leave blank to keep the default WordPress login URLs. When set, logged-out visitors hitting wp-login.php or wp-admin will receive a 404 instead of the login screen."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:197
-msgid "Use a unique slug that is not already used by an existing page."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:199
-msgid "Active login URL:"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:200
-#: includes/Admin/Pages/Firewall.php:328
+#: includes/Admin/Pages/Dashboard.php:160
 #: includes/Services/WeeklySummaryEmailService.php:607
 #: includes/Services/WeeklySummaryEmailService.php:611
 #: includes/Services/WeeklySummaryEmailService.php:631
@@ -1460,66 +1435,404 @@ msgstr ""
 #: includes/Services/WeeklySummaryEmailService.php:650
 #: includes/Services/WeeklySummaryEmailService.php:662
 #: includes/Services/WeeklySummaryEmailService.php:694
-#: includes/Services/WeeklySummaryEmailService.php:833
-#: includes/Services/WeeklySummaryEmailService.php:851
-#: includes/Services/WeeklySummaryEmailService.php:911
-#: includes/Services/WeeklySummaryEmailService.php:947
+msgid "Enabled"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:160
+#: includes/Services/LoginSecurityService.php:355
+msgid "Not enabled"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:163
+msgid "Security activity"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:163
+msgid "Last 24 hours"
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:165
+msgid "A quiet day so far"
+msgstr ""
+
+#. translators: %s: number of security events recorded in the last 24 hours.
+#: includes/Admin/Pages/Dashboard.php:169
+#, php-format
+msgid "%s event recorded"
+msgid_plural "%s events recorded"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Admin/Pages/Dashboard.php:173
+msgid "No security events recorded in the last 24 hours. Firewall will show new activity as it happens."
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:173
+msgid "Open Firewall to inspect requests, login attempts, and actions taken by your protection."
+msgstr ""
+
+#: includes/Admin/Pages/Dashboard.php:173
+msgid "Open Firewall"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:10
+msgid "YOUR SITE, IN REAL TIME"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:10
+msgid "See what is happening, understand each event, and take action."
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:10
+msgid "Log settings"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:18
+msgid "Firewall activity"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:24
+msgid "Clear Logs"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:27
+msgid "Firewall activity controls"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:28
+msgid "Activity filters"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:30
+#: includes/Services/WeeklySummaryEmailService.php:485
+msgid "Blocked"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:31
+#: includes/Admin/Pages/Settings.php:378
+#: includes/Services/WeeklySummaryEmailService.php:486
+msgid "Forms"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:32
+msgid "Login"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:33
+msgid "Spam"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:34
+msgid "WAF"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:37
+msgid "Search firewall activity"
+msgstr ""
+
+#: includes/Admin/Pages/LiveFeed.php:42
+msgid "Search IP, path, username, or rule"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:23
+msgid "YOUR SECURITY, YOUR WAY"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:25
+msgid "Everything you need to protect your site, all in one place."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:27
+msgid "Search settings"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:27
+msgid "Find a setting…"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:32
+msgid "Settings navigation"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:33
+msgid "PROTECTION SETTINGS"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:34
+msgid "Settings groups"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:36
+msgid "Request filtering & exceptions"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:38
+msgid "Login URL, passwords & lockouts"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:40
+msgid "Account verification & devices"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:42
+#: includes/Admin/Pages/Settings.php:258
+msgid "CAPTCHA"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:42
+msgid "Human verification for forms"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:44
+#: includes/Admin/Pages/Settings.php:356
+msgid "Spam protection"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:44
+msgid "Comments & contact forms"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:46
+#: includes/Admin/Pages/Settings.php:454
+msgid "Network & API"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:46
+msgid "Cloudflare, proxies & XML-RPC"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:48
+#: includes/Admin/Pages/Settings.php:523
+msgid "Notifications & logs"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:48
+msgid "Email summaries & retention"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:50
+#: includes/Admin/Pages/Settings.php:567
+msgid "Approvals"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:50
+msgid "Review blocked requests"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:52
+msgid "Changes apply only after you save. You can move between sections without losing your edits."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:57
+msgid "Protect incoming requests"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:57
+msgid "Manage your firewall, block malicious requests, and fine-tune trusted exceptions."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:60
+msgid "Core Protection"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:61
+msgid "Check incoming requests handled by WordPress for common attack patterns."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:65
+msgid "Enable Firewall"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:67
+msgid "Blocks suspicious file paths and attempts to reach sensitive files such as .env or wp-config.php. Keep enabled for the SQL and command rules below, login lockouts, and your XML-RPC policy to work."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:71
+msgid "Payload Protection"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:72
+msgid "Inspect URLs and selected submitted fields for attempts to attack your database or run commands on your server."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:76
+msgid "Enable SQL Injection Rule Set"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:78
+msgid "Looks for SQL injection patterns: attempts to send database instructions through a URL or form field to access your site’s data. Matching requests are blocked and recorded in Firewall."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:82
+msgid "Enable Command Injection Rule Set"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:84
+msgid "Looks for attempts to run operating-system commands through request data, such as downloading a script or deleting files. Matching requests are blocked and recorded in Firewall."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:85
+msgid "Both rule sets require Enable Firewall. Recommended: keep both enabled."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:89
+msgid "Trusted Exceptions"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:90
+msgid "Whitelist routes that should bypass payload rules, without weakening traversal or sensitive-file protection."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:93
+msgid "WAF Whitelist (Path patterns)"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:95
+msgid "One pattern per line. Use * wildcard only when needed. Whitelist applies to SQLi/Command rules, not traversal/sensitive-file blocks."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:100
+#: includes/Services/WeeklySummaryEmailService.php:653
+msgid "Learning Mode"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:101
+msgid "Generate smart allowlist suggestions from repeated admin-triggered WAF blocks. This never auto-whitelists—everything requires approval."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:105
+msgid "Enable learning suggestions"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:110
+msgid "Minimum hits to suggest"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:115
+msgid "Lookback window (days)"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:120
+msgid "Suggestions"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:122
+msgid "Learning only analyzes WAF blocks triggered by logged-in administrators."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:128
+msgid "Learning Suggestions"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:129
+msgid "Review suggested whitelist patterns derived from repeated WAF blocks. Approving adds a pattern to the WAF whitelist."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:137
+msgid "Keep unwanted visitors out"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:137
+msgid "Choose how people reach your login page and limit repeated sign-in attempts."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:139
+msgid "Brute-force protection"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:139
+msgid "Limit repeated failed login attempts using the policy below."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:143
+msgid "Enable Login Protection"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:146
+msgid "Hidden Login Route"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:147
+msgid "Replace the public login path with a private slug known only to administrators."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:150
+msgid "Custom Login Slug"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:152
+msgid "Leave blank to keep the default WordPress login URLs. When set, logged-out visitors hitting wp-login.php or wp-admin will receive a 404 instead of the login screen."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:153
+msgid "Use a unique slug that is not already used by an existing page."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:155
+msgid "Active login URL:"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:156
+#: includes/Admin/Pages/Settings.php:280
+#: includes/Services/WeeklySummaryEmailService.php:607
+#: includes/Services/WeeklySummaryEmailService.php:611
+#: includes/Services/WeeklySummaryEmailService.php:631
+#: includes/Services/WeeklySummaryEmailService.php:646
+#: includes/Services/WeeklySummaryEmailService.php:650
+#: includes/Services/WeeklySummaryEmailService.php:662
+#: includes/Services/WeeklySummaryEmailService.php:694
+#: includes/Services/WeeklySummaryEmailService.php:835
+#: includes/Services/WeeklySummaryEmailService.php:853
+#: includes/Services/WeeklySummaryEmailService.php:913
+#: includes/Services/WeeklySummaryEmailService.php:949
 msgid "Disabled"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:206
-msgid "Cloudflare or proxy"
+#: includes/Admin/Pages/Settings.php:162
+msgid "Login Lockout Policy"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:207
-msgid "Use this only if your site runs through Cloudflare or another proxy. It helps VulnTitan block the real visitor, not the server in front of your site."
+#: includes/Admin/Pages/Settings.php:163
+msgid "Tighten brute force resilience with adaptive limits and trusted IP exceptions."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:211
-msgid "My site uses Cloudflare"
+#: includes/Admin/Pages/Settings.php:167
+msgid "Max failed attempts"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:215
-msgid "Proxy traffic detected"
+#: includes/Admin/Pages/Settings.php:172
+msgid "Lockout duration (minutes)"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:216
-msgid "VulnTitan sees that this request came through a proxy. If this is Cloudflare, keep \"My site uses Cloudflare\" turned on. If it is another service, add its proxy IP below."
+#: includes/Admin/Pages/Settings.php:180
+msgid "Login Lockout IP Allowlist"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:219
-msgid "Detected proxy address:"
+#: includes/Admin/Pages/Settings.php:182
+msgid "Allowlisted IPs bypass login lockouts only. One IPv4 or IPv6 address per line."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:226
-msgid "Cloudflare not visible on this request"
+#: includes/Admin/Pages/Settings.php:188
+msgid "Password Policy"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:227
-msgid "This admin page is not showing Cloudflare information right now. If public visitors really go through Cloudflare, you can keep this on. If not, turn it off."
+#: includes/Admin/Pages/Settings.php:189
+msgid "Reject weak passwords during profile updates, password resets, and compatible registration flows."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:231
-msgid "Other proxy IPs"
+#: includes/Admin/Pages/Settings.php:193
+msgid "Block weak passwords"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:233
-msgid "Leave this empty unless your host or CDN gave you proxy IP addresses to trust."
+#: includes/Admin/Pages/Settings.php:198
+msgid "Add another layer to sign-in"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:234
-msgid "If you only use Cloudflare, turn on the Cloudflare option above and leave this field empty."
+#: includes/Admin/Pages/Settings.php:198
+msgid "Require an authenticator code for selected user roles and manage trusted devices."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:248
-msgid "Identity Security"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:249
-msgid "Add multi-step login verification, challenge-based bot resistance, XML-RPC controls, and stronger credential hygiene."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:253
+#: includes/Admin/Pages/Settings.php:201
 #: includes/Services/LoginSecurityService.php:141
 #: includes/Services/LoginSecurityService.php:152
 #: includes/Services/LoginSecurityService.php:164
@@ -1530,537 +1843,449 @@ msgstr ""
 msgid "Two-Factor Authentication"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:254
+#: includes/Admin/Pages/Settings.php:202
+msgid "Set up 2FA on my profile"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:203
 msgid "Require a TOTP authenticator code for users in selected roles. Enrollment is completed from each user profile."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:258
+#: includes/Admin/Pages/Settings.php:207
 msgid "2FA Rollout"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:259
+#: includes/Admin/Pages/Settings.php:208
 msgid "Recommended administrator rollout"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:262
+#: includes/Admin/Pages/Settings.php:211
 msgid "Enable global 2FA enforcement here first."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:263
+#: includes/Admin/Pages/Settings.php:212
 msgid "Select the roles that must use 2FA, then have each of those users enroll from their WordPress profile."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:264
+#: includes/Admin/Pages/Settings.php:213
 msgid "Confirm recovery codes are stored offline before enforcing sign-in changes team-wide."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:265
+#: includes/Admin/Pages/Settings.php:214
 msgid "Use trusted devices only on managed machines."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:280
+#: includes/Admin/Pages/Settings.php:229
 msgid "Enable TOTP 2FA enforcement"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:282
+#: includes/Admin/Pages/Settings.php:231
 msgid "Users in the selected roles must complete setup before using the admin dashboard."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:286
+#: includes/Admin/Pages/Settings.php:235
 msgid "Roles that must enable 2FA"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:295
+#: includes/Admin/Pages/Settings.php:244
 msgid "Select one or more roles that must enroll in 2FA. Hold Command/Ctrl to select multiple roles."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:301
+#: includes/Admin/Pages/Settings.php:250
 msgid "Trusted device duration (days)"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:303
+#: includes/Admin/Pages/Settings.php:252
 msgid "Set to 0 to require 2FA on every sign-in. Administrators and editors can enroll from their WordPress profile page."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:309
+#: includes/Admin/Pages/Settings.php:258
+msgid "Make sure it is a real person"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:258
+msgid "Connect a CAPTCHA provider and choose which forms need a challenge."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:261
 msgid "CAPTCHA Challenge Layer"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:310
+#: includes/Admin/Pages/Settings.php:262
 msgid "Deploy Cloudflare Turnstile or hCaptcha to WordPress and WooCommerce login/register screens, WordPress lost-password, and optional comment submission screens."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:314
+#: includes/Admin/Pages/Settings.php:266
 msgid "CAPTCHA Setup"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:315
+#: includes/Admin/Pages/Settings.php:267
 msgid "Recommended challenge rollout"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:318
+#: includes/Admin/Pages/Settings.php:270
 msgid "Choose Cloudflare Turnstile or hCaptcha and save both the site key and secret key."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:319
+#: includes/Admin/Pages/Settings.php:271
 msgid "Start with login and lost-password protection, then expand to registration, WooCommerce account forms, or comments if your site uses them."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:320
+#: includes/Admin/Pages/Settings.php:272
 msgid "Test every protected form once before considering the rollout complete."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:326
+#: includes/Admin/Pages/Settings.php:278
 msgid "Provider"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:329
-#: includes/Services/WeeklySummaryEmailService.php:969
+#: includes/Admin/Pages/Settings.php:281
+#: includes/Services/WeeklySummaryEmailService.php:971
 msgid "Cloudflare Turnstile"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:330
-#: includes/Services/WeeklySummaryEmailService.php:971
+#: includes/Admin/Pages/Settings.php:282
+#: includes/Services/WeeklySummaryEmailService.php:973
 msgid "hCaptcha"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:332
+#: includes/Admin/Pages/Settings.php:284
 msgid "Challenge forms only activate when a provider and both API keys are saved."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:336
+#: includes/Admin/Pages/Settings.php:288
 msgid "Site Key"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:338
+#: includes/Admin/Pages/Settings.php:290
 msgid "Public key rendered in the widget shown to visitors."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:342
+#: includes/Admin/Pages/Settings.php:294
 msgid "Secret Key"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:344
+#: includes/Admin/Pages/Settings.php:296
 msgid "Private server-side credential used to verify challenge responses."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:351
+#: includes/Admin/Pages/Settings.php:303
 msgid "Protect login form"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:356
+#: includes/Admin/Pages/Settings.php:308
 msgid "Protect registration form"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:368
+#: includes/Admin/Pages/Settings.php:320
 msgid "Protect WooCommerce login form"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:371
-#: includes/Admin/Pages/Firewall.php:387
+#: includes/Admin/Pages/Settings.php:323
+#: includes/Admin/Pages/Settings.php:339
 msgid "Not active. Install and activate WooCommerce to enable this form."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:384
+#: includes/Admin/Pages/Settings.php:336
 msgid "Protect WooCommerce registration form"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:393
+#: includes/Admin/Pages/Settings.php:345
 msgid "Protect lost password form"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:398
+#: includes/Admin/Pages/Settings.php:350
 msgid "Protect comment form"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:404
-#: includes/Services/WeeklySummaryEmailService.php:626
-msgid "XML-RPC Policy"
+#: includes/Admin/Pages/Settings.php:356
+msgid "Keep conversations spam-free"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:405
-msgid "Allow, disable, or rate-limit XML-RPC traffic, with optional IP allowlisting for trusted integrations."
+#: includes/Admin/Pages/Settings.php:356
+msgid "Protect comments and supported forms, then tune the shared spam checks."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:409
-msgid "Policy"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:411
-msgid "Allow XML-RPC"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:412
-msgid "Disable XML-RPC"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:413
-msgid "Rate-limit XML-RPC"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:415
-msgid "Disable XML-RPC unless you actively rely on the WordPress mobile app, Jetpack, or another remote publishing integration."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:419
-#: includes/Admin/Pages/Firewall.php:720
-msgid "Rate limit attempts"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:424
-#: includes/Admin/Pages/Firewall.php:727
-msgid "Rate limit window (minutes)"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:430
-msgid "XML-RPC IP Allowlist"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:432
-msgid "One IPv4 or IPv6 address per line. Allowlisted IPs bypass XML-RPC disable and rate-limit rules."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:437
-msgid "Password Policy"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:438
-msgid "Reject weak passwords during profile updates, password resets, and compatible registration flows."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:442
-msgid "Block weak passwords"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:456
-msgid "WAF Rules"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:457
-msgid "Tune payload inspection so risky requests are blocked early while known-safe paths stay operational."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:461
-msgid "Payload Protection"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:462
-msgid "Inspect request parameters for common SQL injection and command injection payloads."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:466
-msgid "Enable SQL Injection Rule Set"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:471
-msgid "Enable Command Injection Rule Set"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:476
-msgid "Trusted Exceptions"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:477
-msgid "Whitelist routes that should bypass payload rules, without weakening traversal or sensitive-file protection."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:480
-msgid "WAF Whitelist (Path patterns)"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:482
-msgid "One pattern per line. Use * wildcard only when needed. Whitelist applies to SQLi/Command rules, not traversal/sensitive-file blocks."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:487
-#: includes/Services/WeeklySummaryEmailService.php:653
-msgid "Learning Mode"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:488
-msgid "Generate smart allowlist suggestions from repeated admin-triggered WAF blocks. This never auto-whitelists—everything requires approval."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:492
-msgid "Enable learning suggestions"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:497
-msgid "Minimum hits to suggest"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:502
-msgid "Lookback window (days)"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:507
-msgid "Suggestions"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:509
-msgid "Learning only analyzes WAF blocks triggered by logged-in administrators."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:515
-msgid "Learning Suggestions"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:516
-msgid "Review suggested whitelist patterns derived from repeated WAF blocks. Approving adds a pattern to the WAF whitelist."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:533
-msgid "Approval Queue"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:534
-msgid "Review blocked WAF events that may belong to trusted plugins. Approving adds a targeted WAF whitelist pattern."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:539
-msgid "No pending approvals right now."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:554
-msgid "Lockouts & Logs"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:555
-msgid "Set aggressive but safe thresholds for failed logins and determine how long firewall intelligence stays available in the log store."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:559
-msgid "Login Lockout Policy"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:560
-msgid "Tighten brute force resilience with adaptive limits and trusted IP exceptions."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:564
-msgid "Max failed attempts"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:569
-msgid "Lockout duration (minutes)"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:577
-msgid "Login Lockout IP Allowlist"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:579
-msgid "Allowlisted IPs bypass login lockouts only. One IPv4 or IPv6 address per line."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:585
-msgid "Firewall Log Retention"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:586
-msgid "Control how long firewall activity stays in the database and delete old or all log entries when needed."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:590
-msgid "Automatic retention (days)"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:592
-msgid "Saved value is enforced by the daily VulnTitan cleanup task. Use 1-365 days."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:596
-msgid "Manual cleanup"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:598
-msgid "Delete expired logs now"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:599
-msgid "Delete all firewall logs"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:601
-msgid "Expired cleanup uses the number of days currently shown above. Deleting all logs is permanent."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:607
-msgid "Executive Weekly Digest"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:608
-msgid "Send a polished HTML security summary to the main administrator with the previous 7 complete days of blocked events, login abuse, and WAF detections."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:612
-msgid "Enable Weekly Security Email"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:617
-msgid "Recipient Email"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:619
-msgid "Defaults to the primary WordPress administrator email when left blank or invalid."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:620
-msgid "Digest is scheduled weekly and reports on the previous 7 complete days."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:636
-msgid "Manage anti-spam coverage across comments and form providers without coupling every new integration to a comment-only feature set."
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:640
+#: includes/Admin/Pages/Settings.php:359
 msgid "Comments"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:641
+#: includes/Admin/Pages/Settings.php:360
 msgid "Protect native WordPress comments with anti-spam heuristics and decide whether suspicious submissions should be held or blocked."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:645
+#: includes/Admin/Pages/Settings.php:364
 msgid "Enable Comment Shield"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:649
+#: includes/Admin/Pages/Settings.php:368
 #: includes/Services/WeeklySummaryEmailService.php:665
 msgid "Suspicious Comment Action"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:651
+#: includes/Admin/Pages/Settings.php:370
 #: includes/Services/WeeklySummaryEmailService.php:668
 msgid "Hold for moderation"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:652
+#: includes/Admin/Pages/Settings.php:371
 #: includes/Services/WeeklySummaryEmailService.php:667
 msgid "Block immediately"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:654
+#: includes/Admin/Pages/Settings.php:373
 msgid "Objective bot signals like honeypot fills and repeated rate-limit abuse are always blocked. This setting controls how softer heuristics behave for comments; Contact Form 7 matches are blocked and logged in WAF because there is no moderation queue."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:659
-#: includes/Admin/Pages/LiveFeed.php:51
-#: includes/Services/WeeklySummaryEmailService.php:486
-msgid "Forms"
-msgstr ""
-
-#: includes/Admin/Pages/Firewall.php:660
+#: includes/Admin/Pages/Settings.php:379
 msgid "Turn on shared form protection once, then enable supported providers individually as you add integrations over time."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:664
+#: includes/Admin/Pages/Settings.php:383
 msgid "Enable Form Shield"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:677
+#: includes/Admin/Pages/Settings.php:396
 msgid "Protect Contact Form 7"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:680
+#: includes/Admin/Pages/Settings.php:399
 msgid "Not installed. Install and activate Contact Form 7 to enable this provider."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:693
+#: includes/Admin/Pages/Settings.php:412
 msgid "Protect Fluent Forms"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:696
+#: includes/Admin/Pages/Settings.php:415
 msgid "Not installed. Install and activate Fluent Forms to enable this provider."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:701
+#: includes/Admin/Pages/Settings.php:420
 msgid "Enabled form providers are blocked and logged in WAF because form flows do not have a moderation queue."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:705
+#: includes/Admin/Pages/Settings.php:424
 msgid "Shared Heuristics"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:706
+#: includes/Admin/Pages/Settings.php:425
 msgid "Tune the shared heuristics used by comments and enabled form providers, so future integrations can reuse the same core anti-spam engine."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:710
+#: includes/Admin/Pages/Settings.php:429
 msgid "Minimum submit time (seconds)"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:715
+#: includes/Admin/Pages/Settings.php:434
 msgid "Link limit"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:729
+#: includes/Admin/Pages/Settings.php:439
+#: includes/Admin/Pages/Settings.php:505
+msgid "Rate limit attempts"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:446
+#: includes/Admin/Pages/Settings.php:510
+msgid "Rate limit window (minutes)"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:448
 msgid "The same time window is also used for duplicate-content detection from the same visitor fingerprint."
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:740
-msgid "Save Settings"
+#: includes/Admin/Pages/Settings.php:454
+msgid "Configure your network"
 msgstr ""
 
-#: includes/Admin/Pages/Firewall.php:741
-msgid "Refresh"
+#: includes/Admin/Pages/Settings.php:454
+msgid "Set trusted proxies and control access to the WordPress XML-RPC API."
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:17
-msgid "Security Telemetry"
+#: includes/Admin/Pages/Settings.php:457
+msgid "Cloudflare or proxy"
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:19
-msgid "Monitor real-time firewall, login, comment, and form activity with instant context for every event."
+#: includes/Admin/Pages/Settings.php:458
+msgid "Use this only if your site runs through Cloudflare or another proxy. It helps VulnTitan block the real visitor, not the server in front of your site."
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:21
-msgid "Live Activity"
+#: includes/Admin/Pages/Settings.php:462
+msgid "My site uses Cloudflare"
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:22
-msgid "Instant Context"
+#: includes/Admin/Pages/Settings.php:466
+msgid "Proxy traffic detected"
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:23
-msgid "Rapid Response"
+#: includes/Admin/Pages/Settings.php:467
+msgid "VulnTitan sees that this request came through a proxy. If this is Cloudflare, keep \"My site uses Cloudflare\" turned on. If it is another service, add its proxy IP below."
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:44
-msgid "Clear Logs"
+#: includes/Admin/Pages/Settings.php:470
+msgid "Detected proxy address:"
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:47
-msgid "Live security feed controls"
+#: includes/Admin/Pages/Settings.php:477
+msgid "Cloudflare not visible on this request"
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:48
-msgid "Feed filters"
+#: includes/Admin/Pages/Settings.php:478
+msgid "This admin page is not showing Cloudflare information right now. If public visitors really go through Cloudflare, you can keep this on. If not, turn it off."
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:50
-#: includes/Services/WeeklySummaryEmailService.php:485
-msgid "Blocked"
+#: includes/Admin/Pages/Settings.php:482
+msgid "Other proxy IPs"
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:52
-msgid "Login"
+#: includes/Admin/Pages/Settings.php:484
+msgid "Leave this empty unless your host or CDN gave you proxy IP addresses to trust."
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:53
-msgid "Spam"
+#: includes/Admin/Pages/Settings.php:485
+msgid "If you only use Cloudflare, turn on the Cloudflare option above and leave this field empty."
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:54
-msgid "WAF"
+#: includes/Admin/Pages/Settings.php:490
+#: includes/Services/WeeklySummaryEmailService.php:626
+msgid "XML-RPC Policy"
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:57
-msgid "Search live security feed"
+#: includes/Admin/Pages/Settings.php:491
+msgid "Allow, disable, or rate-limit XML-RPC traffic, with optional IP allowlisting for trusted integrations."
 msgstr ""
 
-#: includes/Admin/Pages/LiveFeed.php:62
-msgid "Search IP, path, username, or rule"
+#: includes/Admin/Pages/Settings.php:495
+msgid "Policy"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:497
+msgid "Allow XML-RPC"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:498
+msgid "Disable XML-RPC"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:499
+msgid "Rate-limit XML-RPC"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:501
+msgid "Disable XML-RPC unless you actively rely on the WordPress mobile app, Jetpack, or another remote publishing integration."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:516
+msgid "XML-RPC IP Allowlist"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:518
+msgid "One IPv4 or IPv6 address per line. Allowlisted IPs bypass XML-RPC disable and rate-limit rules."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:523
+msgid "Stay informed, on your terms"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:523
+msgid "Choose where to send security summaries and how long to keep event logs."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:526
+msgid "Executive Weekly Digest"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:527
+msgid "Send a polished HTML security summary to the main administrator with the previous 7 complete days of blocked events, login abuse, and WAF detections."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:531
+msgid "Enable Weekly Security Email"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:536
+msgid "Recipient Email"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:538
+msgid "Defaults to the primary WordPress administrator email when left blank or invalid."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:539
+msgid "Digest is scheduled weekly and reports on the previous 7 complete days."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:545
+msgid "Firewall Log Retention"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:546
+msgid "Control how long firewall activity stays in the database and delete old or all log entries when needed."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:550
+msgid "Automatic retention (days)"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:552
+msgid "Saved value is enforced by the daily VulnTitan cleanup task. Use 1-365 days."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:556
+msgid "Manual cleanup"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:558
+msgid "Delete expired logs now"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:559
+msgid "Delete all firewall logs"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:561
+msgid "Expired cleanup uses the number of days currently shown above. Deleting all logs is permanent."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:567
+msgid "Review trusted requests"
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:567
+msgid "Review blocked requests before adding a targeted firewall exception."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:571
+msgid "No pending approvals right now."
+msgstr ""
+
+#: includes/Admin/Pages/Settings.php:581
+msgid "Save changes"
+msgstr ""
+
+#: includes/Admin/Pages/TemplateParts.php:38
+msgid "Overview"
+msgstr ""
+
+#: includes/Admin/Pages/TemplateParts.php:39
+msgid "Scanners"
+msgstr ""
+
+#: includes/Admin/Pages/TemplateParts.php:45
+msgid "VulnTitan overview"
+msgstr ""
+
+#: includes/Admin/Pages/TemplateParts.php:49
+msgid "VulnTitan navigation"
+msgstr ""
+
+#: includes/Admin/Pages/TemplateParts.php:61
+msgid "VulnTitan · WordPress security, made simple."
+msgstr ""
+
+#: includes/Admin/Pages/TemplateParts.php:61
+msgid "Help & support"
 msgstr ""
 
 #. Translators: %s is the error message returned by the WordPress HTTP API.
@@ -2311,10 +2536,6 @@ msgstr ""
 
 #: includes/Services/LoginSecurityService.php:353
 msgid "This account is enrolled, but global 2FA enforcement is currently disabled in VulnTitan Firewall settings."
-msgstr ""
-
-#: includes/Services/LoginSecurityService.php:355
-msgid "Not enabled"
 msgstr ""
 
 #: includes/Services/LoginSecurityService.php:357
@@ -2750,16 +2971,6 @@ msgstr ""
 msgid "Firewall Runtime"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:607
-#: includes/Services/WeeklySummaryEmailService.php:611
-#: includes/Services/WeeklySummaryEmailService.php:631
-#: includes/Services/WeeklySummaryEmailService.php:646
-#: includes/Services/WeeklySummaryEmailService.php:650
-#: includes/Services/WeeklySummaryEmailService.php:662
-#: includes/Services/WeeklySummaryEmailService.php:694
-msgid "Enabled"
-msgstr ""
-
 #: includes/Services/WeeklySummaryEmailService.php:610
 msgid "Login Shield"
 msgstr ""
@@ -2901,117 +3112,117 @@ msgstr ""
 msgid "No form spam or suspicious comment activity required intervention during this reporting period."
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:837
+#: includes/Services/WeeklySummaryEmailService.php:839
 msgid "selected roles"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:841
+#: includes/Services/WeeklySummaryEmailService.php:843
 #, php-format
 msgid "Enabled for %1$s with %2$s-day trusted devices"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:856
+#: includes/Services/WeeklySummaryEmailService.php:858
 msgid "login"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:859
+#: includes/Services/WeeklySummaryEmailService.php:861
 msgid "registration"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:862
+#: includes/Services/WeeklySummaryEmailService.php:864
 msgid "WooCommerce login"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:865
+#: includes/Services/WeeklySummaryEmailService.php:867
 msgid "WooCommerce registration"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:868
+#: includes/Services/WeeklySummaryEmailService.php:870
 msgid "password reset"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:871
+#: includes/Services/WeeklySummaryEmailService.php:873
 msgid "comments"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:877
+#: includes/Services/WeeklySummaryEmailService.php:879
 #, php-format
 msgid "%s configured but not assigned to a protected flow"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:883
+#: includes/Services/WeeklySummaryEmailService.php:885
 #, php-format
 msgid "%1$s on %2$s"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:895
+#: includes/Services/WeeklySummaryEmailService.php:897
 #, php-format
 msgid "Rate limited at %1$s attempts / %2$s minutes"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:902
+#: includes/Services/WeeklySummaryEmailService.php:904
 msgid "Blocked except allowlist"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:905
+#: includes/Services/WeeklySummaryEmailService.php:907
 msgid "Allowed"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:915
+#: includes/Services/WeeklySummaryEmailService.php:917
 #, php-format
 msgid "Enabled at %1$s hits within %2$s days"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:927
+#: includes/Services/WeeklySummaryEmailService.php:929
 msgid "Cloudflare headers trusted"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:932
+#: includes/Services/WeeklySummaryEmailService.php:934
 #, php-format
 msgid "%s trusted proxy IPs"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:938
+#: includes/Services/WeeklySummaryEmailService.php:940
 msgid "Direct REMOTE_ADDR only"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:952
+#: includes/Services/WeeklySummaryEmailService.php:954
 msgid "Contact Form 7"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:955
+#: includes/Services/WeeklySummaryEmailService.php:957
 msgid "Fluent Forms"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:959
+#: includes/Services/WeeklySummaryEmailService.php:961
 msgid "Form Shield enabled with no active provider selected"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:997
-#: includes/Services/WeeklySummaryEmailService.php:1002
+#: includes/Services/WeeklySummaryEmailService.php:999
+#: includes/Services/WeeklySummaryEmailService.php:1004
 msgid "and"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:1013
+#: includes/Services/WeeklySummaryEmailService.php:1015
 msgid "Elevated"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:1014
+#: includes/Services/WeeklySummaryEmailService.php:1016
 msgid "Elevated pressure: sustained hostile traffic required repeated firewall intervention."
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:1020
+#: includes/Services/WeeklySummaryEmailService.php:1022
 msgid "Guarded"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:1021
+#: includes/Services/WeeklySummaryEmailService.php:1023
 msgid "Guarded posture: the site absorbed active probing and login abuse without exposure."
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:1026
+#: includes/Services/WeeklySummaryEmailService.php:1028
 msgid "Stable"
 msgstr ""
 
-#: includes/Services/WeeklySummaryEmailService.php:1027
+#: includes/Services/WeeklySummaryEmailService.php:1029
 msgid "Stable posture: no meaningful attack pressure was recorded in the previous week."
 msgstr ""

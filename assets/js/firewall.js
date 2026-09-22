@@ -95,6 +95,67 @@ jQuery(document).ready(function ($) {
         refreshTimerId: null,
         proxyStatus: {}
     };
+    const $settingsForm = $('#vulntitan-settings-form');
+    const $settingsSaveState = $('#vulntitan-settings-save-state');
+    const $settingsSearch = $('#vulntitan-settings-search');
+    const $searchStatus = $('#vulntitan-settings-search-status');
+    let settingsLoaded = false;
+    let savedFingerprint = '';
+    let activeSettingsTab = 'waf';
+
+    function settingsFingerprint() {
+        return JSON.stringify($settingsForm.find('.vulntitan-firewall-tab-panels input, .vulntitan-firewall-tab-panels select, .vulntitan-firewall-tab-panels textarea').map(function () {
+            return { id: this.id, value: this.type === 'checkbox' ? this.checked : $(this).val() };
+        }).get());
+    }
+
+    function hasUnsavedSettings() {
+        return $settingsForm.length && settingsLoaded && savedFingerprint !== settingsFingerprint();
+    }
+
+    function updateSettingsStatus() {
+        if (!$settingsForm.length) return;
+        const dirty = hasUnsavedSettings();
+        $settingsSaveState.toggleClass('is-dirty', !!dirty).text(
+            !settingsLoaded ? (state.hardBusy ? (i18n.settings_loading || 'Loading your settings…') : (i18n.settings_not_loaded || 'Settings have not loaded. Use Reload settings to try again.')) :
+            state.hardBusy ? (i18n.settings_working || 'Working…') :
+            dirty ? (i18n.settings_unsaved || 'You have unsaved changes') :
+            (i18n.settings_saved || 'All changes saved')
+        );
+        $firewallSaveSettings.prop('disabled', !settingsLoaded || state.hardBusy || !dirty);
+        $firewallRefresh.text(settingsLoaded ? (i18n.settings_discard || 'Discard changes') : (i18n.settings_reload || 'Reload settings'));
+    }
+
+    function guardUnsavedSettings() {
+        if (!hasUnsavedSettings()) return false;
+        setFeedback('warning', i18n.settings_save_first || 'Save or discard your settings changes before reviewing requests.');
+        return true;
+    }
+
+    function searchSettings() {
+        const term = String($settingsSearch.val() || '').trim().toLocaleLowerCase();
+        $settingsForm.toggleClass('vt-is-searching', !!term);
+        if (!term) {
+            $firewallTabPanels.find('.vulntitan-firewall-section').prop('hidden', false);
+            $searchStatus.prop('hidden', true);
+            activateTab(activeSettingsTab);
+            return;
+        }
+        let matches = 0;
+        $firewallTabPanels.each(function () {
+            let panelMatches = 0;
+            $(this).find('.vulntitan-firewall-section').each(function () {
+                const matched = $(this).text().toLocaleLowerCase().includes(term);
+                $(this).prop('hidden', !matched);
+                if (matched) { matches++; panelMatches++; }
+            });
+            $(this).toggleClass('is-active', panelMatches > 0).prop('hidden', !panelMatches);
+        });
+        $searchStatus.prop('hidden', false).text(matches ?
+            (i18n.settings_matches || '%s matching sections. Clear search to return to your settings.').replace('%s', matches) :
+            (i18n.settings_no_matches || 'No matching settings. Try “login”, “email”, “Cloudflare”, or “CAPTCHA”.'));
+    }
+
     let latestMuLoaderStatus = null;
     let feedbackTimer = null;
     let feedbackHideTimer = null;
@@ -439,7 +500,9 @@ jQuery(document).ready(function ($) {
 
     function getLocationTabId() {
         const hash = window.location.hash ? String(window.location.hash).replace('#', '') : '';
-        const normalized = hash.replace(/^tab-/, '').trim();
+        const rawTab = hash.replace(/^tab-/, '').trim();
+        const aliases = { access: 'network', lockouts: 'login' };
+        const normalized = aliases[rawTab] || rawTab;
         if (!normalized) {
             return '';
         }
@@ -471,6 +534,7 @@ jQuery(document).ready(function ($) {
             return;
         }
 
+        activeSettingsTab = normalizedTab;
         $firewallTabs.each(function () {
             const $tab = $(this);
             const isActive = String($tab.data('firewallTab')) === normalizedTab;
@@ -585,6 +649,7 @@ jQuery(document).ready(function ($) {
         $firewallWeeklySummaryEmailRecipient.val(String(data.weekly_summary_email_recipient || ''));
         refreshIdentityControlState();
         updateProxyWarnings();
+        if ($settingsForm.length) { settingsLoaded = true; savedFingerprint = settingsFingerprint(); updateSettingsStatus(); }
     }
 
     function matchesFeedFilter(row) {
@@ -729,7 +794,7 @@ jQuery(document).ready(function ($) {
 
     function renderLogDetail(log) {
         if (!log) {
-            $firewallLogDetail.prop('hidden', true).empty();
+            $firewallLogDetail.prop('hidden', true).removeAttr('aria-labelledby').empty().insertBefore($firewallLogsList);
             return;
         }
 
@@ -802,10 +867,36 @@ jQuery(document).ready(function ($) {
             </div>
         `;
 
-        $firewallLogDetail.html(detailHtml).prop('hidden', false);
+        const $toggle = getLogToggle(String(log.id || ''));
+        $firewallLogDetail.html(detailHtml)
+            .attr('aria-labelledby', $toggle.attr('id'))
+            .prop('hidden', false)
+            .insertAfter($toggle);
+    }
+
+    function getLogToggle(id) {
+        return $firewallLogsList.find('[data-firewall-log-id]').filter(function () {
+            return String($(this).attr('data-firewall-log-id')) === id;
+        });
+    }
+
+    function focusLogToggle(id) {
+        const button = getLogToggle(id).get(0);
+        if (button) {
+            button.focus({ preventScroll: true });
+        }
     }
 
     function renderFeed() {
+        const activeElement = document.activeElement;
+        const focusedLogId = $firewallLogsList.find('[data-firewall-log-id]').filter(activeElement).attr('data-firewall-log-id');
+        const focusedDetailAction = $firewallLogDetail.has(activeElement).length
+            ? ['data-firewall-detail-close', 'data-firewall-unblock-ip', 'data-firewall-allowlist-ip'].find(function (attribute) {
+                return activeElement.hasAttribute(attribute);
+            })
+            : null;
+        // Keep the shared detail panel and its delegated actions when refreshing the list.
+        $firewallLogDetail.detach();
         const filteredLogs = getVisibleLogs();
         const totalLogs = state.allLogs.length;
         const filteredTotal = filteredLogs.length;
@@ -850,23 +941,32 @@ jQuery(document).ready(function ($) {
             const source = row.event_source || '';
             const ruleId = row.rule_id || '';
             const isSelected = String(row.id || '') === state.selectedLogId;
+            const toggleLabel = isSelected
+                ? (i18n.firewall_feed_hide_details || 'Hide details')
+                : (i18n.firewall_feed_view_details || 'View details');
 
             return `
-                <button type="button" class="vulntitan-firewall-log-item ${isSelected ? 'is-selected' : ''}" data-firewall-log-id="${escapeHtml(String(row.id || ''))}">
-                    <div class="vulntitan-firewall-log-head">
+                <button type="button" id="vulntitan-firewall-log-${escapeHtml(String(row.id || ''))}" class="vulntitan-firewall-log-item ${isSelected ? 'is-selected' : ''}" data-firewall-log-id="${escapeHtml(String(row.id || ''))}" aria-expanded="${isSelected ? 'true' : 'false'}" aria-controls="vulntitan-firewall-log-detail">
+                    <span class="vulntitan-firewall-log-summary">
+                    <span class="vulntitan-firewall-log-head">
                         <span class="vulntitan-firewall-log-badge ${eventClass}">
                             ${escapeHtml(eventLabel)}
                         </span>
                         <time class="vulntitan-firewall-log-time">${escapeHtml(createdAt)}</time>
-                    </div>
-                    <div class="vulntitan-firewall-log-request">${escapeHtml(requestLine || '/')}</div>
-                    <div class="vulntitan-firewall-log-meta">
+                    </span>
+                    <span class="vulntitan-firewall-log-request">${escapeHtml(requestLine || '/')}</span>
+                    <span class="vulntitan-firewall-log-meta">
                         <span class="vulntitan-firewall-log-meta-item">IP: ${escapeHtml(ipAddress)}</span>
                         ${username ? `<span class="vulntitan-firewall-log-meta-item">User: ${escapeHtml(username)}</span>` : ''}
                         ${source ? `<span class="vulntitan-firewall-log-meta-item">Source: ${escapeHtml(source)}</span>` : ''}
                         ${ruleId ? `<span class="vulntitan-firewall-log-meta-item">Rule: ${escapeHtml(ruleId)}</span>` : ''}
-                    </div>
-                    ${reason ? `<div class="vulntitan-firewall-log-reason">${escapeHtml(reason)}</div>` : ''}
+                    </span>
+                    ${reason ? `<span class="vulntitan-firewall-log-reason">${escapeHtml(reason)}</span>` : ''}
+                    </span>
+                    <span class="vulntitan-firewall-log-toggle">
+                        <span>${escapeHtml(toggleLabel)}</span>
+                        <svg class="vulntitan-firewall-log-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg>
+                    </span>
                 </button>
             `;
         }).join(''));
@@ -878,6 +978,15 @@ jQuery(document).ready(function ($) {
             renderLogDetail(selectedLog);
         } else {
             renderLogDetail(null);
+        }
+
+        if (focusedLogId) {
+            focusLogToggle(focusedLogId);
+        } else if (focusedDetailAction) {
+            const detailButton = $firewallLogDetail.find('[' + focusedDetailAction + ']').get(0);
+            if (detailButton) {
+                detailButton.focus({ preventScroll: true });
+            }
         }
 
         const canLoadMore = filteredTotal > visibleLogs.length;
@@ -959,6 +1068,7 @@ jQuery(document).ready(function ($) {
         $firewallWeeklySummaryEmailEnabled.prop('disabled', !!isBusy);
         $firewallWeeklySummaryEmailRecipient.prop('disabled', !!isBusy);
         refreshIdentityControlState();
+        updateSettingsStatus();
     }
 
     function loadFirewallData(options) {
@@ -1245,6 +1355,19 @@ jQuery(document).ready(function ($) {
     }
 
     function saveSettings() {
+        if ($settingsForm.length && !settingsLoaded) return;
+        const invalidField = $settingsForm.find('input, select, textarea').toArray().find(function (field) {
+            return !field.disabled && !field.checkValidity();
+        });
+        if (invalidField) {
+            $settingsSearch.val('');
+            searchSettings();
+            const tabId = $(invalidField).closest('[data-firewall-tab-panel]').data('firewallTabPanel');
+            activateTab(tabId);
+            updateTabHash(tabId);
+            invalidField.reportValidity();
+            return;
+        }
         if (state.requestInFlight) {
             return;
         }
@@ -1253,7 +1376,7 @@ jQuery(document).ready(function ($) {
         setBusyState(true);
         state.requestInFlight = true;
         updateFeedChrome();
-        setFeedback('info', i18n.firewall_saving || 'Saving firewall settings...');
+        setFeedback('info', i18n.firewall_saving || 'Saving settings…');
 
         $.post(VulnTitan.ajaxUrl, {
             action: 'vulntitan_firewall_save_settings',
@@ -1335,7 +1458,7 @@ jQuery(document).ready(function ($) {
                 return;
             }
 
-            setFeedback('success', i18n.firewall_settings_saved || 'Firewall settings saved.');
+            setFeedback('success', i18n.firewall_settings_saved || 'Settings saved.');
         }).fail(function () {
             setFeedback('error', i18n.firewall_save_failed || 'Failed to save firewall settings.');
         }).always(function () {
@@ -1604,6 +1727,7 @@ jQuery(document).ready(function ($) {
     }
 
     $firewallRefresh.off('click').on('click', function () {
+        if (hasUnsavedSettings() && !window.confirm(i18n.settings_confirm_discard || 'Discard all unsaved settings changes?')) return;
         loadFirewallData({
             showLoadingNotice: true,
             hardBusy: true,
@@ -1612,8 +1736,19 @@ jQuery(document).ready(function ($) {
         });
     });
 
-    $firewallSaveSettings.off('click').on('click', function () {
+    $firewallSaveSettings.off('click').on('click', function (event) {
+        event.preventDefault();
         saveSettings();
+    });
+    $settingsForm.on('submit', function (event) { event.preventDefault(); saveSettings(); });
+    $settingsForm.on('input change', 'input, select, textarea', updateSettingsStatus);
+    $settingsSearch.on('input', searchSettings);
+    window.addEventListener('beforeunload', function (event) {
+        if (hasUnsavedSettings()) { event.preventDefault(); event.returnValue = ''; }
+    });
+    $(window).on('hashchange', function () {
+        const tabId = getLocationTabId();
+        if (tabId) { $settingsSearch.val(''); searchSettings(); activateTab(tabId); }
     });
 
     $firewallClearLogs.off('click').on('click', function () {
@@ -1645,11 +1780,14 @@ jQuery(document).ready(function ($) {
 
         state.selectedLogId = state.selectedLogId === selectedId ? '' : selectedId;
         renderFeed();
+        focusLogToggle(selectedId);
     });
 
     $firewallLogDetail.off('click', '[data-firewall-detail-close]').on('click', '[data-firewall-detail-close]', function () {
+        const selectedId = state.selectedLogId;
         state.selectedLogId = '';
         renderFeed();
+        focusLogToggle(selectedId);
     });
 
     $firewallLogDetail.off('click', '[data-firewall-unblock-ip]').on('click', '[data-firewall-unblock-ip]', function () {
@@ -1677,6 +1815,7 @@ jQuery(document).ready(function ($) {
     });
 
     $firewallApprovalsList.off('click', '[data-firewall-approval-allow]').on('click', '[data-firewall-approval-allow]', function () {
+        if (guardUnsavedSettings()) return;
         const $button = $(this);
         const logId = String($button.data('firewallApprovalAllow') || '');
         sendApprovalAction(
@@ -1723,6 +1862,7 @@ jQuery(document).ready(function ($) {
     });
 
     $firewallLearningList.off('click', '[data-firewall-learning-allow]').on('click', '[data-firewall-learning-allow]', function () {
+        if (guardUnsavedSettings()) return;
         const $button = $(this);
         const pattern = String($button.data('firewallLearningAllow') || '');
         sendLearningAction(
@@ -1756,6 +1896,8 @@ jQuery(document).ready(function ($) {
     });
 
     $firewallTabs.off('click').on('click', function () {
+        $settingsSearch.val('');
+        searchSettings();
         const tabId = $(this).data('firewallTab');
         activateTab(tabId);
         updateTabHash(tabId);
@@ -1806,6 +1948,8 @@ jQuery(document).ready(function ($) {
             nextIndex = currentIndex === $firewallTabs.length - 1 ? 0 : currentIndex + 1;
         }
 
+        $settingsSearch.val('');
+        searchSettings();
         const $nextTab = $firewallTabs.eq(nextIndex);
         const nextTabId = $nextTab.data('firewallTab');
         activateTab(nextTabId);
@@ -1830,6 +1974,7 @@ jQuery(document).ready(function ($) {
     startRefreshTimer();
     loadFirewallData({
         silentError: false,
+        hardBusy: !!$settingsForm.length,
         syncSettings: true
     });
 });

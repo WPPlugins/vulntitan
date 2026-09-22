@@ -3,7 +3,7 @@
 namespace VulnTitan\Admin;
 
 use VulnTitan\Admin\Pages\Dashboard;
-use VulnTitan\Admin\Pages\Firewall;
+use VulnTitan\Admin\Pages\Settings;
 use VulnTitan\Admin\Pages\LiveFeed;
 use VulnTitan\Services\FirewallService;
 
@@ -25,6 +25,7 @@ class Admin
     {
         if (is_admin()) {
             add_action('admin_menu', [$this, 'addAdminMenu']);
+            add_action('admin_menu', [$this, 'redirectLegacyFirewall'], 1);
             add_action('admin_notices', [$this, 'renderApprovalsNotice']);
         }
 
@@ -41,7 +42,7 @@ class Admin
         $jsSuffix  = $isDev ? '' : '.min';
 
         $isDashboardPage = $hook === 'toplevel_page_vulntitan';
-        $isFirewallPage = $hook === 'vulntitan_page_vulntitan-firewall';
+        $isFirewallPage = in_array($hook, ['vulntitan_page_vulntitan-firewall', 'vulntitan_page_vulntitan-settings'], true);
         $isLiveFeedPage = $hook === 'vulntitan_page_vulntitan-live-feed';
 
         if (!$isDashboardPage && !$isFirewallPage && !$isLiveFeedPage) {
@@ -62,6 +63,8 @@ class Admin
             $this->assetVersion("assets/css/admin{$cssSuffix}.css")
         );
 
+        wp_enqueue_style('vulntitan-light', VULNTITAN_PLUGIN_URL . '/assets/css/admin-light.css', ['vulntitan-admin'], $this->assetVersion('assets/css/admin-light.css'));
+        wp_enqueue_script('vulntitan-admin-ui', VULNTITAN_PLUGIN_URL . '/assets/js/admin-ui.js', ['jquery'], $this->assetVersion('assets/js/admin-ui.js'), true);
         wp_enqueue_script('updates');
 
         wp_register_script(
@@ -109,10 +112,22 @@ class Admin
                 'ajaxUrl' => admin_url('admin-ajax.php'),
                 'nonce'   => wp_create_nonce('vulntitan_ajax_scan'),
                 'i18n' => [
+                    'settings_loading' => __('Loading your settings…', 'vulntitan'),
+                    'settings_not_loaded' => __('Settings have not loaded. Use Reload settings to try again.', 'vulntitan'),
+                    'settings_working' => __('Working…', 'vulntitan'),
+                    'settings_unsaved' => __('You have unsaved changes', 'vulntitan'),
+                    'settings_saved' => __('All changes saved', 'vulntitan'),
+                    'settings_discard' => __('Discard changes', 'vulntitan'),
+                    'settings_reload' => __('Reload settings', 'vulntitan'),
+                    'settings_save_first' => __('Save or discard your settings changes before reviewing requests.', 'vulntitan'),
+                    // translators: %s: number of matching settings sections.
+                    'settings_matches' => __('%s matching sections. Clear search to return to your settings.', 'vulntitan'),
+                    'settings_no_matches' => __('No matching settings. Try “login”, “email”, “Cloudflare”, or “CAPTCHA”.', 'vulntitan'),
+                    'settings_confirm_discard' => __('Discard all unsaved settings changes?', 'vulntitan'),
                     'firewall_loading' => esc_html__('Loading firewall data...', 'vulntitan'),
                     'firewall_load_failed' => esc_html__('Failed to load firewall data.', 'vulntitan'),
-                    'firewall_settings_saved' => esc_html__('Firewall settings saved.', 'vulntitan'),
-                    'firewall_save_failed' => esc_html__('Failed to save firewall settings.', 'vulntitan'),
+                    'firewall_settings_saved' => esc_html__('Settings saved.', 'vulntitan'),
+                    'firewall_save_failed' => esc_html__('Could not save settings. Your changes are still here.', 'vulntitan'),
                     'firewall_logs_cleared' => esc_html__('All firewall logs deleted.', 'vulntitan'),
                     'firewall_logs_pruned' => esc_html__('Expired firewall logs deleted.', 'vulntitan'),
                     'firewall_clear_failed' => esc_html__('Failed to clear firewall logs.', 'vulntitan'),
@@ -166,6 +181,8 @@ class Admin
                     'firewall_action_failed' => esc_html__('Action failed.', 'vulntitan'),
                     'firewall_ip_invalid' => esc_html__('Invalid IP address.', 'vulntitan'),
                     'firewall_feed_close_details' => esc_html__('Close details', 'vulntitan'),
+                    'firewall_feed_view_details' => esc_html__('View details', 'vulntitan'),
+                    'firewall_feed_hide_details' => esc_html__('Hide details', 'vulntitan'),
                     'firewall_feed_reason' => esc_html__('Reason', 'vulntitan'),
                     'firewall_feed_request' => esc_html__('Request', 'vulntitan'),
                     'firewall_feed_actor' => esc_html__('Actor', 'vulntitan'),
@@ -513,24 +530,36 @@ class Admin
             'vulntitan',
         );
 
-        add_submenu_page(
-            'vulntitan',
-            esc_html__('Firewall', 'vulntitan'),
-            esc_html__('Firewall', 'vulntitan'),
-            'manage_options',
-            'vulntitan-firewall',
-            [Firewall::class, 'render'],
-        );
+
 
         add_submenu_page(
             'vulntitan',
-            esc_html__('Live Security Feed', 'vulntitan'),
-            esc_html__('Live Feed', 'vulntitan'),
+            esc_html__('Firewall', 'vulntitan'),
+            esc_html__('Firewall', 'vulntitan'),
             'manage_options',
             'vulntitan-live-feed',
             [LiveFeed::class, 'render'],
         );
 
+
+        add_submenu_page(
+            'vulntitan',
+            esc_html__('Settings', 'vulntitan'),
+            esc_html__('Settings', 'vulntitan'),
+            'manage_options',
+            'vulntitan-settings',
+            [Settings::class, 'render'],
+        );
+    }
+
+    public function redirectLegacyFirewall(): void
+    {
+        // WordPress preserves the URL fragment on this read-only navigation redirect.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This only maps an old admin URL; no form data is saved and no state is changed.
+        if (isset($_GET['page']) && is_string($_GET['page']) && sanitize_key(wp_unslash($_GET['page'])) === 'vulntitan-firewall' && current_user_can('manage_options')) {
+            wp_safe_redirect(admin_url('admin.php?page=vulntitan-settings'));
+            exit;
+        }
     }
 
     public function renderApprovalsNotice(): void
@@ -557,7 +586,7 @@ class Admin
             ),
             number_format_i18n($approvalCount)
         );
-        $reviewUrl = admin_url('admin.php?page=vulntitan-firewall#approvals');
+        $reviewUrl = admin_url('admin.php?page=vulntitan-settings#approvals');
 
         echo '<div class="notice notice-warning"><p>' . esc_html($message) . ' ';
         echo '<a href="' . esc_url($reviewUrl) . '" class="button button-primary">';
@@ -577,6 +606,7 @@ class Admin
             'toplevel_page_vulntitan',
             'vulntitan_page_vulntitan-firewall',
             'vulntitan_page_vulntitan-live-feed',
+            'vulntitan_page_vulntitan-settings',
         ], true);
     }
 }

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.21] - 2026-09-23
+### Changed
+- Redesigned the admin dashboard with a light indigo theme and prominent access to malware, vulnerability, and file integrity scanners.
+- Organized all existing controls into eight Settings groups, with clearer explanations for firewall, SQL injection, and command injection protection.
+- Renamed Live Feed to Firewall and added visible, keyboard-accessible controls for expanding event details.
+- Refreshed the weekly email digest and protected login Access Shield with the new indigo design.
+- Preserved saved settings and existing security behavior, including redirects from the previous Firewall settings URL.
+- Updated plugin directory banners, all screenshots, setup guidance, and the translations template.
+
+### Compatibility
+- Retained PHP 7.4 support; runtime checks passed on PHP 7.4, 8.1, 8.2, 8.3, 8.4, and 8.5 with WordPress 7.1.2.
+- Verified active-plugin upgrades from 2.1.20 on PHP 7.4 and 8.5 with saved settings preserved.
+
 ## [2.1.20] - 2026-06-04
 ### Added
 - Added visible firewall log retention controls, including manual deletion for expired logs and all firewall logs.
