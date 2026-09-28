@@ -1,0 +1,44 @@
+.vulntitan-deactivation:not([open]) { display: none; }
+.vulntitan-deactivation {
+    box-sizing: border-box;
+    width: min(600px, calc(100% - 32px));
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid #c3c4c7;
+    border-radius: 12px;
+    background: #fff;
+    color: #1d2327;
+    box-shadow: 0 16px 64px #0003;
+    overflow: hidden;
+    font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.vulntitan-deactivation form { display: flex; flex-direction: column; max-height: calc(100vh - 42px); max-height: calc(100dvh - 42px); margin: 0; }
+.vulntitan-deactivation__content { min-height: 0; padding: 26px; overflow-y: auto; }
+.vulntitan-deactivation::backdrop { background: #10182899; }
+.vulntitan-deactivation__heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.vulntitan-deactivation__brand { margin: 0 0 4px; color: #3858e9; font-weight: 700; }
+.vulntitan-deactivation h2 { margin: 0; font-size: 22px; line-height: 1.3; }
+.vulntitan-deactivation__close { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #50575e; font: 28px/1 sans-serif; cursor: pointer; flex-shrink: 0; }
+.vulntitan-deactivation__close:hover { background: #f0f0f1; }
+.vulntitan-deactivation fieldset { margin: 20px 0; padding: 0; border: 0; }
+.vulntitan-deactivation legend { margin-bottom: 8px; font-weight: 600; }
+.vulntitan-deactivation__reason { display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 7px 4px; cursor: pointer; }
+.vulntitan-deactivation__reason:hover { background: #f7f8fc; }
+.vulntitan-deactivation__reason input[type="radio"] { margin: 2px 0 0; flex-shrink: 0; }
+.vulntitan-deactivation__details { display: block; margin-bottom: 6px; font-weight: 600; }
+.vulntitan-deactivation textarea { box-sizing: border-box; width: 100%; resize: vertical; }
+.vulntitan-deactivation .description { margin: 5px 0 16px; font-size: 12px; }
+.vulntitan-deactivation__privacy { padding: 12px 14px; border-radius: 6px; background: #f0f3ff; font-size: 12px; overflow-wrap: anywhere; }
+.vulntitan-deactivation__privacy p { margin: 0 0 8px; font-size: inherit; }
+.vulntitan-deactivation__versions { font-weight: 600; }
+.vulntitan-deactivation__actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 26px; border-top: 1px solid #dcdcde; background: #fff; flex-shrink: 0; }
+.vulntitan-deactivation .button-primary { background: #3858e9; border-color: #3858e9; }
+.vulntitan-deactivation .button-primary:hover { background: #2848d7; border-color: #2848d7; }
+.vulntitan-deactivation :focus-visible { outline: 2px solid #3858e9; outline-offset: 3px; }
+@media (max-width: 480px) {
+    .vulntitan-deactivation__content { padding: 18px; }
+    .vulntitan-deactivation__actions { padding: 12px 18px; }
+    .vulntitan-deactivation__actions .button { width: 100%; text-align: center; white-space: normal; padding-block: 6px; }
+}

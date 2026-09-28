@@ -3,7 +3,7 @@ Tags: malware scanner, malware removal, vulnerability scanner
 Donate link: https://www.paypal.com/ncp/payment/TPGXWZTJX7TDE
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.21
+Stable tag: 2.1.22
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,16 @@ The external service is provided and operated by VulnTitan.com.
 - Terms of Service: https://vulntitan.com/terms
 - Privacy Policy: https://vulntitan.com/privacy
 
+= Optional deactivation feedback =
+
+When you deactivate VulnTitan from its individual Deactivate link on the Plugins screen, an optional survey lets you share why you are leaving. Select **Send feedback & deactivate** to explicitly agree to email your selected reason, optional comment, and VulnTitan, WordPress, and PHP versions to **deactivated@vulntitan.com** for product improvement. The survey shows these details before sending.
+
+Feedback uses your site's configured WordPress mail service (`wp_mail`). The message body does not automatically include your site URL, administrator email, IP address, installed plugin list, or scan results. The mail service's sender address and routing headers may identify your site; this is not an anonymous email service. Avoid entering personal information or secrets in the optional comment.
+
+**Skip & deactivate** sends no feedback. Closing the survey cancels deactivation. Bulk, WP-CLI, and other programmatic deactivations do not send survey feedback. Email failures do not prevent deactivation. A short local cooldown prevents repeat submissions; no background usage tracking is added.
+
+Privacy Policy: https://vulntitan.com/privacy
+
 == Screenshots ==
 
 1. Security overview with three clearly visible scanners, protection status, and recent activity.
@@ -181,6 +191,11 @@ If you use Cloudflare, enable "My site uses Cloudflare" in **VulnTitan > Setting
 Yes. VulnTitan currently supports spam protection for Contact Form 7 and Fluent Forms, alongside native WordPress comment anti-spam controls.
 
 == Changelog ==
+
+= v2.1.22 - 28 Sep, 2026 =
+* Added an optional deactivation survey with eight reasons and an optional comment, emailed to deactivated@vulntitan.com only after explicit submission.
+* Show the recipient, included version information, and mail privacy details before sending; skipping sends no feedback.
+* Preserve native WordPress deactivation, including when feedback delivery fails, with administrator capability checks, nonce validation, and duplicate-submission protection.
 
 = v2.1.21 - 23 Sep, 2026 =
 * Redesigned the admin dashboard with a light indigo theme and prominent access to all three scanners.

@@ -31,6 +31,7 @@ class Admin
 
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
 
+        (new DeactivationSurvey())->register();
         (new Ajax())->register();
     }
 

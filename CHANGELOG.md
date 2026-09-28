@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.22] - 2026-09-28
+### Added
+- Optional survey on the individual WordPress Plugins-screen Deactivate link, with eight reasons and an optional comment.
+- Explicitly submitted feedback goes to deactivated@vulntitan.com through wp_mail and includes only the selected reason, comment, and VulnTitan, WordPress, and PHP versions in the body.
+- Clear recipient, data and mail-header disclosure, a skip action that sends nothing, keyboard-accessible dialog, capability and nonce checks, and a short submission cooldown.
+
+### Reliability
+- Native WordPress deactivation continues after mail errors or a five-second client timeout. Bulk, WP-CLI, unsupported-browser, and programmatic deactivations keep their original flow and do not submit feedback.
+
 ## [2.1.21] - 2026-09-23
 ### Changed
 - Redesigned the admin dashboard with a light indigo theme and prominent access to malware, vulnerability, and file integrity scanners.
