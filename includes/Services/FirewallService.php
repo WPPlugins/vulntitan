@@ -2,6 +2,12 @@
 
 namespace VulnTitan\Services;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+require_once __DIR__ . '/FirewallIpService.php';
+
 class FirewallService
 {
     protected const OPTION_SETTINGS = 'vulntitan_firewall_settings';
@@ -13,9 +19,8 @@ class FirewallService
     protected const SCHEMA_VERSION = 2;
     protected const BLOCKED_EVENT_TYPES = ['request_blocked', 'login_blocked', 'login_lockout'];
 
-    protected static bool $tableChecked = false;
-    protected static bool $tableReady = false;
-    protected static ?array $settingsCache = null;
+    protected static array $tableReady = [];
+    protected static array $settingsCache = [];
 
     public static function getDefaultSettings(): array
     {
@@ -73,8 +78,9 @@ class FirewallService
 
     public static function getSettings(): array
     {
-        if (self::$settingsCache !== null) {
-            return self::$settingsCache;
+        $siteId = get_current_blog_id();
+        if (isset(self::$settingsCache[$siteId])) {
+            return self::$settingsCache[$siteId];
         }
 
         $defaults = self::getDefaultSettings();
@@ -116,9 +122,9 @@ class FirewallService
             $stored['submission_rate_limit_window_minutes'] = $stored['comment_rate_limit_window_minutes'] ?? $defaults['submission_rate_limit_window_minutes'];
         }
 
-        self::$settingsCache = self::sanitizeSettings(array_merge($defaults, $stored));
+        self::$settingsCache[$siteId] = self::sanitizeSettings(array_merge($defaults, $stored));
 
-        return self::$settingsCache;
+        return self::$settingsCache[$siteId];
     }
 
     public static function saveSettings(array $input): array
@@ -127,7 +133,7 @@ class FirewallService
         $normalized = self::sanitizeSettings(array_merge($current, $input));
 
         update_option(self::OPTION_SETTINGS, $normalized, false);
-        self::$settingsCache = $normalized;
+        self::$settingsCache[get_current_blog_id()] = $normalized;
 
         return $normalized;
     }
@@ -226,8 +232,12 @@ class FirewallService
 
         delete_transient('vulntitan_fw_failed_' . md5($ipAddress));
         delete_transient('vulntitan_fw_lock_' . md5($ipAddress));
-
-        return true;
+        $lock = get_transient('vulntitan_fw_lock_' . md5($ipAddress));
+        $cleared = !is_array($lock) || (int) ($lock['until'] ?? 0) <= time();
+        if ($cleared) {
+            FirewallIpService::resolve($ipAddress, 'login', 0, 'cleared');
+        }
+        return $cleared;
     }
 
     public static function isWeeklySummaryEmailEnabled(): bool
@@ -283,27 +293,26 @@ class FirewallService
 
     public static function ensureTable(): bool
     {
-        if (self::$tableChecked) {
-            return self::$tableReady;
+        $table = self::getTableName();
+        if (array_key_exists($table, self::$tableReady)) {
+            return self::$tableReady[$table];
         }
-
-        self::$tableChecked = true;
         $tableExists = self::tableExists();
         $storedSchemaVersion = (int) get_option(self::OPTION_SCHEMA_VERSION, 0);
         $hasRequiredColumns = $tableExists && self::hasRequiredSchemaColumns();
         $needsSchemaSync = !$tableExists || !$hasRequiredColumns || $storedSchemaVersion < self::SCHEMA_VERSION;
 
         if ($needsSchemaSync) {
-            self::$tableReady = self::createTable();
+            self::$tableReady[$table] = self::createTable();
         } else {
-            self::$tableReady = true;
+            self::$tableReady[$table] = true;
         }
 
-        if (self::$tableReady && $storedSchemaVersion !== self::SCHEMA_VERSION) {
+        if (self::$tableReady[$table] && $storedSchemaVersion !== self::SCHEMA_VERSION) {
             update_option(self::OPTION_SCHEMA_VERSION, self::SCHEMA_VERSION, false);
         }
 
-        return self::$tableReady;
+        return self::$tableReady[$table];
     }
 
     public static function createTable(): bool
@@ -367,14 +376,14 @@ class FirewallService
 
         dbDelta($sql);
 
-        self::$tableReady = self::tableExists() && self::hasRequiredSchemaColumns();
-        self::$tableChecked = true;
+        $table = $tableName;
+        self::$tableReady[$table] = self::tableExists() && self::hasRequiredSchemaColumns();
 
-        if (self::$tableReady) {
+        if (self::$tableReady[$table]) {
             update_option(self::OPTION_SCHEMA_VERSION, self::SCHEMA_VERSION, false);
         }
 
-        return self::$tableReady;
+        return self::$tableReady[$table];
     }
 
     public static function logEvent(string $eventType, array $data = []): void
@@ -578,7 +587,13 @@ class FirewallService
             return [];
         }
 
+        $ipStates = [];
         foreach ($rows as &$row) {
+            $stateKey = $row['ip_address'] . '|' . $row['user_id'];
+            if (!isset($ipStates[$stateKey])) {
+                $ipStates[$stateKey] = FirewallIpService::getState((string) $row['ip_address'], (int) $row['user_id']);
+            }
+            $row['ip_state'] = $ipStates[$stateKey];
             $row['details'] = self::decodeDetails((string)($row['details'] ?? ''));
             $row['context'] = self::decodeDetails((string)($row['context_json'] ?? ''));
             unset($row['context_json']);

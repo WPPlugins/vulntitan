@@ -248,6 +248,7 @@ class Runtime
             $lockoutMinutes * MINUTE_IN_SECONDS
         );
         delete_transient($failedKey);
+        \VulnTitan\Services\FirewallIpService::record($ipAddress, 'login', 0, $lockUntil, 'IP locked due to repeated failed logins.');
 
         FirewallService::logEvent('login_lockout', [
             'ip_address' => $ipAddress,
@@ -280,6 +281,7 @@ class Runtime
 
         delete_transient($failedKey);
         delete_transient($lockKey);
+        \VulnTitan\Services\FirewallIpService::resolve($ipAddress, 'login', 0, 'login_success');
 
         if ($failedAttempts > 0 || !empty($hadLock)) {
             FirewallService::logEvent('login_recovered', [

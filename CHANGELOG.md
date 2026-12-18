@@ -1,11 +1,22 @@
-# Changelog
-
 All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.1.23] - 2026-10-02
+### Changed
+- Split Firewall into Activity logs (default) and IP management tabs, with keyboard navigation and preserved filters, searches and request details. IP confirmations remain available from either tab, and action focus returns to the visible section.
+- Unified all new Firewall controls, IP statuses, empty states and notifications with the admin theme. Added themed IP confirmations with keyboard focus handling, cancellation and a matching fallback for browsers without native dialog support.
+- Added SQL and command injection activity shortcuts, filters for every block type, and individual detection-rule filters including secondary matches. Filters combine with search and retain their selection during live refreshes.
+- Corrected activity categories so XML-RPC and hidden-login blocks are separate from WAF detections, with two-factor and form events included in their corresponding categories.
+- Added Firewall IP management with block reasons and expiry, scoped IP whitelists, whitelist removal, and recently resolved lockouts.
+- Fixed stale IP actions in request details by displaying current state separately from historical request results and refreshing both lists and details after changes.
+- Corrected 2FA lockout clearing to target the corresponding user/IP block and attempt counter.
+- Indexed lockouts independently of event logs and migrated existing active lockouts on upgrade.
+- Kept login, XML-RPC and WAF exceptions explicit; added consistent site-timezone timestamps and accessible responsive controls.
+- Kept firewall schema and settings caches separate for each multisite site when switching blogs.
 
 ## [2.1.22] - 2026-09-28
 ### Added
@@ -146,6 +157,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.1.8] - 2026-03-16
 ### Fixed
 - Restored PHP 7.4 compatibility by replacing PHP 8-only syntax in login security, CAPTCHA, integrity, and vulnerability scan flows.
+
+## [2.1.7] - 2026-03-16
+### Changed
+- Added an approvals workflow for WAF-blocked admin-ajax and REST requests, including targeted whitelist patterns and approve/dismiss actions.
+- Added admin alerts and a menu badge for pending approvals, with direct links to the Approvals tab.
+- Moved the Clear Logs action into the Live Security Feed toolbar.
 
 ## [2.1.6] - 2026-03-15
 ### Added

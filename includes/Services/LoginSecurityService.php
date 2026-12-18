@@ -707,6 +707,7 @@ class LoginSecurityService
         $blockedUntil = time() + self::BLOCK_TTL;
         set_transient(self::getTwoFactorBlockKey($user->ID, $ipAddress), $blockedUntil, self::BLOCK_TTL);
         delete_transient($attemptKey);
+        FirewallIpService::record($ipAddress, 'two_factor', (int) $user->ID, $blockedUntil, 'Too many invalid two-factor verification attempts.');
 
         FirewallService::logEvent('login_blocked', [
             'ip_address' => $ipAddress,
@@ -728,10 +729,21 @@ class LoginSecurityService
         ];
     }
 
+    public static function getIpLockoutUntil(int $userId, string $ipAddress): int
+    {
+        return (int) get_transient(self::getTwoFactorBlockKey($userId, $ipAddress));
+    }
+
+    public static function clearIpLockout(int $userId, string $ipAddress): void
+    {
+        self::clearTwoFactorRateLimitState($userId, $ipAddress);
+    }
+
     protected static function clearTwoFactorRateLimitState(int $userId, string $ipAddress): void
     {
         delete_transient(self::getTwoFactorAttemptKey($userId, $ipAddress));
         delete_transient(self::getTwoFactorBlockKey($userId, $ipAddress));
+        FirewallIpService::resolve($ipAddress, 'two_factor', $userId, 'cleared');
     }
 
     protected static function getTwoFactorAttemptKey(int $userId, string $ipAddress): string

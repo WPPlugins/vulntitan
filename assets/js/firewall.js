@@ -6,6 +6,8 @@ jQuery(document).ready(function ($) {
         return;
     }
 
+    const $firewallViewTabs = $firewallRoot.find('[data-firewall-view]');
+    const $firewallViewPanels = $firewallRoot.find('[data-firewall-view-panel]');
     const $firewallOverview = $('#vulntitan-firewall-overview');
     const $firewallFeedback = $('#vulntitan-firewall-feedback');
     const $firewallLogsList = $('#vulntitan-firewall-logs-list');
@@ -16,6 +18,9 @@ jQuery(document).ready(function ($) {
     const $firewallFeedStatus = $('#vulntitan-firewall-feed-status');
     const $firewallFeedToggle = $('#vulntitan-firewall-feed-toggle');
     const $firewallFeedSearch = $('#vulntitan-firewall-feed-search');
+    const $firewallBlockType = $('#vulntitan-firewall-block-type');
+    const $firewallRuleFilter = $('#vulntitan-firewall-rule-filter');
+    const $firewallFilterReset = $('#vulntitan-firewall-filter-reset');
     const $firewallFeedSummary = $('#vulntitan-firewall-feed-summary');
     const $firewallFeedFilters = $firewallRoot.find('[data-firewall-feed-filter]');
     const $firewallEnabled = $('#vulntitan-firewall-enabled');
@@ -82,6 +87,8 @@ jQuery(document).ready(function ($) {
         requestInFlight: false,
         feedPaused: false,
         activeFilter: 'all',
+        blockType: 'all',
+        activeRule: 'all',
         searchTerm: '',
         allLogs: [],
         approvals: [],
@@ -93,7 +100,14 @@ jQuery(document).ready(function ($) {
         lastUpdatedAt: null,
         lastRefreshFailed: false,
         refreshTimerId: null,
-        proxyStatus: {}
+        proxyStatus: {},
+        ipManagement: null,
+        ipSection: 'blocked',
+        ipSearch: '',
+        ipLimit: 20,
+        ipActionInFlight: false,
+        ipConfirmationInFlight: false,
+        ipVersion: 0
     };
     const $settingsForm = $('#vulntitan-settings-form');
     const $settingsSaveState = $('#vulntitan-settings-save-state');
@@ -256,28 +270,47 @@ jQuery(document).ready(function ($) {
         }
     }
 
+    function isBlockedRow(row) {
+        if (!row) return false;
+        const type = String(row.event_type || '').toLowerCase();
+        return isTruthy(row.blocked) || row.event_action === 'block' || [
+            'request_blocked', 'login_blocked', 'login_lockout', 'comment_spam_blocked', 'comment_rate_limited'
+        ].includes(type);
+    }
+
     function isFormBlockedRow(row) {
-        if (!row) {
-            return false;
-        }
+        if (!row || !isBlockedRow(row)) return false;
+        return ['contact_form_7', 'fluent_forms'].includes(String(row.event_source || '').toLowerCase())
+            || ['contact_form_spam', 'form_spam'].includes(String(row.rule_group || '').toLowerCase());
+    }
 
-        const eventType = String(row.event_type || '').toLowerCase();
-        const source = String(row.event_source || '').toLowerCase();
-
-        return eventType === 'request_blocked' && (
-            source === 'contact_form_7' ||
-            source === 'fluent_forms'
-        );
+    function getBlockType(row) {
+        if (!isBlockedRow(row)) return '';
+        const type = String(row.event_type || '').toLowerCase();
+        const group = String(row.rule_group || '').toLowerCase();
+        const rule = String(row.rule_id || '').toLowerCase();
+        if (group === 'waf_sqli' || rule.startsWith('sqli_')) return 'sql';
+        if (group === 'waf_command_injection' || rule.startsWith('cmd_')) return 'command';
+        if (rule === 'path_traversal') return 'traversal';
+        if (rule === 'sensitive_file_probe') return 'sensitive_files';
+        if (group === 'two_factor' || rule === 'totp_rate_limited') return 'two_factor';
+        if (group === 'login_access') return 'login_access';
+        if (group === 'xmlrpc_policy' || rule.startsWith('xmlrpc_')) return rule === 'xmlrpc_rate_limit' ? 'xmlrpc_rate_limit' : 'xmlrpc_policy';
+        if (isFormBlockedRow(row)) return 'forms';
+        if (type === 'comment_rate_limited') return 'comment_rate_limit';
+        if (group === 'comment_spam' || type === 'comment_spam_blocked') return 'comment_spam';
+        if (type === 'login_lockout' || type === 'login_blocked') return 'login_lockout';
+        if (group === 'waf' || group.startsWith('waf_')) return 'other_waf';
+        return 'other';
     }
 
     function isWafBlockedRow(row) {
-        if (!row) {
-            return false;
-        }
+        return ['sql', 'command', 'traversal', 'sensitive_files', 'other_waf'].includes(getBlockType(row));
+    }
 
-        const eventType = String(row.event_type || '').toLowerCase();
-
-        return eventType === 'request_blocked' && !isFormBlockedRow(row);
+    function getRowRuleIds(row) {
+        const matched = row.details && Array.isArray(row.details.matched_rule_ids) ? row.details.matched_rule_ids : [];
+        return [...new Set([row.rule_id, ...matched].filter(id => typeof id === 'string' && id.trim()).map(id => id.trim().toLowerCase()))];
     }
 
     function getEventLabel(logOrEventType) {
@@ -296,6 +329,12 @@ jQuery(document).ready(function ($) {
                 return i18n.firewall_event_login_blocked || 'Login blocked';
             case 'login_lockout':
                 return i18n.firewall_event_login_lockout || 'IP lockout';
+            case 'ip_unblocked':
+                return ipText('event_unblocked', 'IP unblocked');
+            case 'ip_whitelisted':
+                return ipText('event_whitelisted', 'IP whitelisted');
+            case 'ip_whitelist_removed':
+                return ipText('event_whitelist_removed', 'IP whitelist removed');
             case 'login_recovered':
                 return i18n.firewall_event_login_recovered || 'Login recovered';
             case 'request_blocked':
@@ -325,6 +364,8 @@ jQuery(document).ready(function ($) {
             case 'comment_pending_review':
             case 'login_failed':
                 return 'is-warning';
+            case 'ip_unblocked':
+            case 'ip_whitelisted':
             case 'login_recovered':
                 return 'is-success';
             default:
@@ -652,23 +693,73 @@ jQuery(document).ready(function ($) {
         if ($settingsForm.length) { settingsLoaded = true; savedFingerprint = settingsFingerprint(); updateSettingsStatus(); }
     }
 
-    function matchesFeedFilter(row) {
-        const eventType = String(row.event_type || '').toLowerCase();
-
+    function matchesFeedCategory(row) {
+        const type = String(row.event_type || '').toLowerCase();
+        const group = String(row.rule_group || '').toLowerCase();
         switch (state.activeFilter) {
-            case 'blocked':
-                return isTruthy(row.blocked) || eventType === 'request_blocked' || eventType === 'login_blocked' || eventType === 'login_lockout';
-            case 'forms':
-                return isFormBlockedRow(row);
-            case 'login':
-                return eventType.indexOf('login_') === 0;
-            case 'spam':
-                return eventType.indexOf('comment_') === 0;
-            case 'waf':
-                return isWafBlockedRow(row);
-            default:
-                return true;
+            case 'blocked': return isBlockedRow(row);
+            case 'forms': return isFormBlockedRow(row);
+            case 'login': return type.startsWith('login_') || ['two_factor', 'login_access'].includes(group);
+            case 'spam': return type.startsWith('comment_') || isFormBlockedRow(row);
+            case 'waf': return isWafBlockedRow(row);
+            case 'sql': return getBlockType(row) === 'sql';
+            case 'command': return getBlockType(row) === 'command';
+            default: return true;
         }
+    }
+
+    function matchesFeedFilter(row) {
+        if (!matchesFeedCategory(row)) return false;
+        if (state.blockType !== 'all' && getBlockType(row) !== state.blockType) return false;
+        if (state.activeRule === 'all') return true;
+        if (!isBlockedRow(row)) return false;
+        const rules = getRowRuleIds(row);
+        return state.activeRule === 'no_rule' ? !rules.length : rules.includes(state.activeRule.replace(/^rule:/, ''));
+    }
+
+    function getDetectionRuleOptions() {
+        const rules = new Set();
+        let withoutRule = false;
+        state.allLogs.forEach(function (row) {
+            if (!isBlockedRow(row) || !matchesFeedCategory(row) || (state.blockType !== 'all' && getBlockType(row) !== state.blockType)) return;
+            const ids = getRowRuleIds(row);
+            if (!ids.length) withoutRule = true;
+            ids.forEach(id => rules.add(id));
+        });
+        // Keep a selected rule after it leaves the recent snapshot: show an empty result instead of silently widening the filter.
+        if (state.activeRule.startsWith('rule:')) rules.add(state.activeRule.slice(5));
+        const options = [...rules].sort().map(id => ({ value: 'rule:' + id, label: id }));
+        if (withoutRule || state.activeRule === 'no_rule') options.push({ value: 'no_rule', label: i18n.firewall_filter_no_rule || 'No recorded rule' });
+        return options;
+    }
+
+    function renderDetectionFilters() {
+        if (!$firewallRuleFilter.length) return;
+        const html = `<option value="all">${escapeHtml(i18n.firewall_filter_all_rules || 'All detection rules')}</option>`
+            + getDetectionRuleOptions().map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>`).join('');
+        if ($firewallRuleFilter.html() !== html) $firewallRuleFilter.html(html);
+        $firewallRuleFilter.val(state.activeRule);
+        $firewallBlockType.val(state.blockType);
+        $firewallFilterReset.prop('disabled', state.hardBusy || (state.activeFilter === 'all' && state.blockType === 'all' && state.activeRule === 'all' && !state.searchTerm));
+    }
+
+    function selectFirewallView(view, focus) {
+        const selectedView = view === 'ip' ? 'ip' : 'logs';
+        $firewallViewTabs.each(function () {
+            const active = $(this).attr('data-firewall-view') === selectedView;
+            $(this).toggleClass('is-active', active).attr('aria-selected', String(active)).attr('tabindex', active ? '0' : '-1');
+            if (active && focus) this.focus();
+        });
+        $firewallViewPanels.each(function () {
+            $(this).prop('hidden', $(this).attr('data-firewall-view-panel') !== selectedView);
+        });
+    }
+
+    function selectFeedCategory(category) {
+        state.activeFilter = category;
+        state.blockType = 'all';
+        state.activeRule = 'all';
+        resetVisibleLogLimit();
     }
 
     function matchesFeedSearch(row) {
@@ -765,31 +856,99 @@ jQuery(document).ready(function ($) {
         return `<pre class="vulntitan-firewall-detail-pre">${escapeHtml(serialized)}</pre>`;
     }
 
-    function isLockoutEventType(eventType) {
-        const normalized = String(eventType || '');
-        return normalized === 'login_lockout' || normalized === 'login_blocked';
+    function ipText(key, fallback) {
+        return i18n['firewall_ip_' + key] || fallback;
+    }
+
+    function ipScopeLabel(scope, userId) {
+        return scope === 'two_factor' ? ipText('two_factor', 'Two-factor lockout') + ' · ' + ipText('user', 'User') + ' #' + Number(userId || 0)
+            : scope === 'xmlrpc' ? ipText('xmlrpc', 'XML-RPC policy') : ipText('login', 'Login lockouts');
+    }
+
+    function ipDate(value) {
+        const date = new Date(value);
+        return value && !Number.isNaN(date.getTime()) ? date.toLocaleString() : '';
+    }
+
+    function ipButton(action, ip, scope, userId, label) {
+        return `<button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary" data-ip-action="${escapeHtml(action)}" data-ip="${escapeHtml(ip)}" data-scope="${escapeHtml(scope)}" data-user-id="${Number(userId || 0)}" ${state.ipActionInFlight ? 'disabled' : ''}>${escapeHtml(label)}</button>`;
     }
 
     function buildLockoutActions(log) {
-        if (!log || !isLockoutEventType(log.event_type)) {
-            return '';
-        }
-
-        const ipAddress = String(log.ip_address || '').trim();
-        if (!ipAddress) {
-            return '';
-        }
-
-        return `
-            <div class="vulntitan-firewall-detail-actions">
-                <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-danger" data-firewall-unblock-ip="${escapeHtml(ipAddress)}">
-                    ${escapeHtml(i18n.firewall_lockout_unblock || 'Unblock IP')}
-                </button>
-                <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary" data-firewall-allowlist-ip="${escapeHtml(ipAddress)}">
-                    ${escapeHtml(i18n.firewall_lockout_allowlist || 'Add to allowlist')}
-                </button>
+        const current = log && log.ip_state;
+        if (!current || !current.valid) return '';
+        const ip = String(log.ip_address);
+        const twoFactor = log.rule_group === 'two_factor' || (log.details && log.details.scope === 'two_factor');
+        const locked = twoFactor ? current.two_factor_locked : current.login_locked;
+        const scope = twoFactor ? 'two_factor' : 'login';
+        const until = twoFactor ? current.two_factor_until_local : current.login_until_local;
+        const status = locked
+            ? (scope === 'login' && !current.login_enforced ? ipText('paused', 'Stored lockout; login protection is paused or whitelisted') : ipText('locked', 'Currently blocked'))
+            : ipText('unlocked', 'No active lockout');
+        const whitelist = current.login_whitelisted ? ipText('whitelisted', 'Whitelisted for login lockouts') : '';
+        const buttons = (locked ? ipButton('unblock', ip, scope, log.user_id, twoFactor ? ipText('clear_2fa', 'Clear 2FA lockout') : (i18n.firewall_lockout_unblock || 'Unblock IP')) : '')
+            + (!twoFactor && !current.login_whitelisted ? ipButton('allowlist', ip, 'login', 0, ipText('whitelist_login', 'Whitelist for login')) : '');
+        return buildDetailSection(ipText('current', 'Current IP status'), `
+            <div class="vt-ip-current ${locked ? 'is-locked' : 'is-clear'}" role="status">
+                <strong>${escapeHtml(ipScopeLabel(scope, log.user_id))}: ${escapeHtml(status)}</strong>
+                ${until ? `<span>${escapeHtml(ipText('expires', 'Expires'))}: ${escapeHtml(until)}</span>` : ''}
+                ${whitelist ? `<span>${escapeHtml(whitelist)}</span>` : ''}
+                ${current.xmlrpc_whitelisted ? `<span>${escapeHtml(ipText('xmlrpc_whitelisted', 'Whitelisted for XML-RPC policy'))}</span>` : ''}
             </div>
-        `;
+            <p class="vt-ip-description">${escapeHtml(ipText('event_history', 'The event records a past request. Whitelisting for login does not bypass WAF rules, spam checks, or two-factor verification.'))}</p>
+            <div class="vulntitan-firewall-detail-actions">${buttons}</div>`);
+    }
+
+    function renderIpManagement() {
+        const data = state.ipManagement;
+        const $list = $('#vt-ip-list');
+        if (!$list.length || !data) return;
+        const activeIpButton = $list.has(document.activeElement).length ? document.activeElement : null;
+        const descriptions = {
+            blocked: ipText('blocked_help', 'Active login and two-factor lockouts, including their reason and expiry. A blocked WAF request does not create a lasting IP ban.'),
+            whitelisted: ipText('whitelist_help', 'Each whitelist applies only to its named protection. Login whitelisting clears login lockouts; WAF, spam checks and two-factor verification stay active.'),
+            resolved: ipText('resolved_help', 'The latest 50 resolved lockouts within your log retention period. An IP can be blocked again after it is unblocked.')
+        };
+        $('#vt-ip-description').text(descriptions[state.ipSection] + ' ' + ipText('timezone', 'Site timezone') + ': ' + (data.timezone || 'UTC') + '.');
+        $firewallRoot.find('[data-ip-section]').each(function () {
+            const selected = $(this).attr('data-ip-section') === state.ipSection;
+            $(this).toggleClass('is-active', selected).attr('aria-pressed', String(selected));
+        });
+        ['blocked', 'whitelisted', 'resolved'].forEach(function (key) {
+            $firewallRoot.find('[data-ip-count="' + key + '"]').text((data[key] || []).length);
+        });
+        const rows = (data[state.ipSection] || []).filter(function (row) {
+            return [row.ip_address, row.reason, ipScopeLabel(row.scope, row.user_id)].join(' ').toLowerCase().includes(state.ipSearch);
+        });
+        const html = rows.slice(0, state.ipLimit).map(function (row) {
+            const ip = String(row.ip_address || '');
+            let detail = '', actions = '';
+            if (state.ipSection === 'blocked') {
+                detail = `<strong>${escapeHtml(row.reason)}</strong><span>${escapeHtml(ipText('expires', 'Expires'))}: ${escapeHtml(row.until_local || ipDate(row.until))}</span>`;
+                if (!row.enforced) detail += `<span>${escapeHtml(ipText('paused', 'Stored lockout; login protection is paused or whitelisted'))}</span>`;
+                actions = ipButton('unblock', ip, row.scope, row.user_id, row.scope === 'two_factor' ? ipText('clear_2fa', 'Clear 2FA lockout') : (i18n.firewall_lockout_unblock || 'Unblock IP'));
+                const already = (data.whitelisted || []).some(item => item.ip_address === ip && item.scope === 'login');
+                if (row.scope === 'login' && !already) actions += ipButton('allowlist', ip, 'login', 0, ipText('whitelist_login', 'Whitelist for login'));
+            } else if (state.ipSection === 'whitelisted') {
+                detail = `<span>${escapeHtml(ipText('whitelist_active', 'Whitelist active'))}</span>`;
+                actions = ipButton('remove_allowlist', ip, row.scope, 0, ipText('remove', 'Remove from whitelist'));
+            } else {
+                const labels = { unblocked: ipText('unblocked', 'Unblocked by administrator'), whitelisted: ipText('whitelisted', 'Whitelisted for login lockouts'), expired: ipText('expired', 'Lockout expired'), login_success: ipText('recovered', 'Cleared after successful login'), cleared: ipText('cleared', 'Lockout cleared') };
+                detail = `<strong>${escapeHtml(labels[row.resolution] || labels.cleared)}</strong><span>${escapeHtml(row.resolved_local || ipDate(row.resolved))}</span><span>${escapeHtml(row.reason)}</span>`;
+            }
+            return `<article class="vt-ip-row"><div class="vt-ip-identity"><code>${escapeHtml(ip)}</code><span>${escapeHtml(ipScopeLabel(row.scope, row.user_id))}</span></div><div class="vt-ip-info">${detail}</div><div class="vt-ip-actions">${actions}</div></article>`;
+        }).join('');
+        $list.html(html || `<p class="vt-ip-empty">${escapeHtml(state.ipSearch ? ipText('no_match', 'No matching IP addresses.') : ipText('empty_' + state.ipSection, 'No entries in this section.'))}</p>`);
+        if (!data.available) $list.prepend(`<p class="vt-ip-alert" role="alert">${escapeHtml(ipText('unavailable', 'The lockout registry is unavailable. Refresh to retry.'))}</p>`);
+        if (activeIpButton && activeIpButton.hasAttribute('data-ip-action')) {
+            const replacement = $list.find('[data-ip-action]').filter(function () {
+                return ['data-ip-action', 'data-ip', 'data-scope', 'data-user-id'].every(attribute => this.getAttribute(attribute) === activeIpButton.getAttribute(attribute));
+            }).get(0) || $firewallRoot.find('[data-ip-section].is-active').get(0);
+            if (replacement) replacement.focus({ preventScroll: true });
+        }
+        $('#vt-ip-more').prop('hidden', rows.length <= state.ipLimit);
+        $('#vt-ip-whitelist-form').prop('hidden', state.ipSection !== 'whitelisted').find('button').prop('disabled', state.ipActionInFlight);
+        $('#vt-ip-path-list').html((data.path_exceptions || []).map(path => `<code>${escapeHtml(path)}</code>`).join('') || `<p>${escapeHtml(ipText('no_paths', 'No WAF path exceptions configured.'))}</p>`);
     }
 
     function renderLogDetail(log) {
@@ -807,7 +966,7 @@ jQuery(document).ready(function ($) {
                         </span>
                         <time class="vulntitan-firewall-log-time">${escapeHtml(log.created_at_local || log.created_at || '')}</time>
                     </div>
-                    <button type="button" class="vulntitan-firewall-detail-close" data-firewall-detail-close>
+                    <button type="button" class="vulntitan-fw-btn vulntitan-fw-btn-secondary vulntitan-firewall-detail-close" data-firewall-detail-close>
                         ${escapeHtml(i18n.firewall_feed_close_details || 'Close details')}
                     </button>
                 </div>
@@ -844,7 +1003,7 @@ jQuery(document).ready(function ($) {
                         { label: 'Rule ID', value: formatValue(log.rule_id, '') },
                         { label: 'Rule Group', value: formatValue(log.rule_group, '') },
                         { label: 'Pattern', value: formatValue(log.matched_pattern, '') },
-                        { label: 'Blocked', value: formatFlag(log.blocked) }
+                        { label: ipText('event_blocked', 'Blocked at event time'), value: formatFlag(log.blocked) }
                     ])
                 )}
                 ${buildDetailSection(
@@ -888,10 +1047,11 @@ jQuery(document).ready(function ($) {
     }
 
     function renderFeed() {
+        renderDetectionFilters();
         const activeElement = document.activeElement;
         const focusedLogId = $firewallLogsList.find('[data-firewall-log-id]').filter(activeElement).attr('data-firewall-log-id');
         const focusedDetailAction = $firewallLogDetail.has(activeElement).length
-            ? ['data-firewall-detail-close', 'data-firewall-unblock-ip', 'data-firewall-allowlist-ip'].find(function (attribute) {
+            ? ['data-firewall-detail-close', 'data-ip-action'].find(function (attribute) {
                 return activeElement.hasAttribute(attribute);
             })
             : null;
@@ -983,9 +1143,13 @@ jQuery(document).ready(function ($) {
         if (focusedLogId) {
             focusLogToggle(focusedLogId);
         } else if (focusedDetailAction) {
-            const detailButton = $firewallLogDetail.find('[' + focusedDetailAction + ']').get(0);
+            const detailButton = $firewallLogDetail.find('[' + focusedDetailAction + ']').filter(function () {
+                return focusedDetailAction !== 'data-ip-action' || this.getAttribute('data-ip-action') === activeElement.getAttribute('data-ip-action');
+            }).get(0);
             if (detailButton) {
                 detailButton.focus({ preventScroll: true });
+            } else {
+                focusLogToggle(state.selectedLogId);
             }
         }
 
@@ -994,6 +1158,14 @@ jQuery(document).ready(function ($) {
             $firewallLoadMore.toggle(canLoadMore);
             $firewallLoadMore.find('[data-firewall-load-more]').text(i18n.firewall_feed_load_more || 'Load more');
         }
+    }
+
+    function syncIpWhitelistFields(settings) {
+        if (!$settingsForm.length || !settingsLoaded || !settings || hasUnsavedSettings()) return;
+        $firewallLockoutAllowlist.val((settings.lockout_allowlist_ips || []).join('\n'));
+        $firewallXmlrpcAllowlist.val((settings.xmlrpc_allowlist_ips || []).join('\n'));
+        savedFingerprint = settingsFingerprint();
+        updateSettingsStatus();
     }
 
     function applyPayload(payload, options) {
@@ -1015,6 +1187,9 @@ jQuery(document).ready(function ($) {
             renderLearningSuggestions();
         }
 
+        if (!config.syncSettings) syncIpWhitelistFields(data.settings);
+        state.ipManagement = data.ip_management || state.ipManagement;
+        renderIpManagement();
         renderOverview(data.summary || {}, latestMuLoaderStatus || {});
         renderFeed();
         renderApprovals();
@@ -1033,6 +1208,9 @@ jQuery(document).ready(function ($) {
         $firewallFeedToggle.prop('disabled', !!isBusy);
         $firewallFeedSearch.prop('disabled', !!isBusy);
         $firewallFeedFilters.prop('disabled', !!isBusy);
+        $firewallBlockType.prop('disabled', !!isBusy);
+        $firewallRuleFilter.prop('disabled', !!isBusy);
+        renderDetectionFilters();
         $firewallLoadMore.find('[data-firewall-load-more]').prop('disabled', !!isBusy);
         $firewallTabs.prop('disabled', !!isBusy);
         $firewallEnabled.prop('disabled', !!isBusy);
@@ -1080,9 +1258,10 @@ jQuery(document).ready(function ($) {
             syncSettings: false
         }, options || {});
 
-        if (state.requestInFlight) {
+        if (state.requestInFlight || state.ipActionInFlight) {
             return;
         }
+        const ipVersion = state.ipVersion;
 
         if (config.hardBusy) {
             setBusyState(true);
@@ -1099,6 +1278,7 @@ jQuery(document).ready(function ($) {
             action: 'vulntitan_firewall_get_data',
             nonce: VulnTitan.nonce
         }, function (response) {
+            if (ipVersion !== state.ipVersion) return;
             if (!response || !response.success) {
                 state.lastRefreshFailed = true;
                 updateFeedChrome();
@@ -1120,6 +1300,7 @@ jQuery(document).ready(function ($) {
                 setFeedback('', '');
             }
         }).fail(function () {
+            if (ipVersion !== state.ipVersion) return;
             state.lastRefreshFailed = true;
             updateFeedChrome();
 
@@ -1469,6 +1650,8 @@ jQuery(document).ready(function ($) {
     }
 
     function applyLogCleanupPayload(payload) {
+        state.ipManagement = payload.ip_management || state.ipManagement;
+        renderIpManagement();
         state.selectedLogId = '';
         state.allLogs = Array.isArray(payload.logs) ? payload.logs : [];
         state.approvals = Array.isArray(payload.approvals) ? payload.approvals : [];
@@ -1558,43 +1741,112 @@ jQuery(document).ready(function ($) {
         });
     }
 
-    function sendLockoutAction(action, ipAddress, $button, confirmMessage, successMessage) {
+    function confirmIpAction(message, ip, scope, userId) {
+        const dialog = document.getElementById('vt-ip-confirm');
+        if (!dialog) return Promise.resolve(false);
+        const nativeDialog = typeof dialog.showModal === 'function';
+        const backdrop = document.getElementById('vt-ip-confirm-backdrop');
+        if (state.ipConfirmationInFlight) return Promise.resolve(false);
+        state.ipConfirmationInFlight = true;
+        const origin = document.activeElement;
+        document.getElementById('vt-ip-confirm-message').textContent = message;
+        document.getElementById('vt-ip-confirm-address').textContent = ip;
+        document.getElementById('vt-ip-confirm-scope').textContent = ipScopeLabel(scope || 'login', userId);
+        const accept = document.getElementById('vt-ip-confirm-accept');
+        const cancel = document.getElementById('vt-ip-confirm-cancel');
+        return new Promise(function (resolve) {
+            const close = function (value) {
+                if (nativeDialog) dialog.close(value);
+                else {
+                    dialog.removeAttribute('open');
+                    dialog.classList.remove('is-fallback');
+                    backdrop.hidden = true;
+                    dialog.returnValue = value;
+                    finished();
+                }
+            };
+            const accepted = function () { close('confirm'); };
+            const cancelled = function () { close('cancel'); };
+            const trapFocus = function (event) {
+                if (!nativeDialog && event.key === 'Escape') { event.preventDefault(); cancelled(); return; }
+                if (event.key !== 'Tab') return;
+                if (event.shiftKey && document.activeElement === cancel) { event.preventDefault(); accept.focus(); }
+                else if (!event.shiftKey && document.activeElement === accept) { event.preventDefault(); cancel.focus(); }
+            };
+            const finished = function () {
+                accept.removeEventListener('click', accepted);
+                cancel.removeEventListener('click', cancelled);
+                dialog.removeEventListener('keydown', trapFocus);
+                dialog.removeEventListener('close', finished);
+                state.ipConfirmationInFlight = false;
+                if (origin && origin.isConnected) origin.focus({ preventScroll: true });
+                else {
+                    const fallback = $firewallViewTabs.filter('[aria-selected="true"]').get(0) || $firewallRoot.find('[data-ip-section].is-active').get(0);
+                    if (fallback) fallback.focus({ preventScroll: true });
+                }
+                resolve(dialog.returnValue === 'confirm');
+            };
+            accept.addEventListener('click', accepted);
+            cancel.addEventListener('click', cancelled);
+            dialog.addEventListener('close', finished, { once: true });
+            dialog.addEventListener('keydown', trapFocus);
+            dialog.returnValue = '';
+            try {
+                if (nativeDialog) dialog.showModal();
+                else {
+                    backdrop.hidden = false;
+                    dialog.classList.add('is-fallback');
+                    dialog.setAttribute('open', '');
+                }
+                cancel.focus();
+            } catch (error) {
+                dialog.removeEventListener('close', finished);
+                dialog.returnValue = '';
+                finished();
+                setFeedback('error', i18n.firewall_action_failed || 'Action failed.');
+            }
+        });
+    }
+
+    async function sendLockoutAction(action, ipAddress, $button, confirmMessage, successMessage, scope, userId) {
         const ip = String(ipAddress || '').trim();
-        if (!ip) {
-            setFeedback('error', i18n.firewall_ip_invalid || 'Invalid IP address.');
-            return;
-        }
-
-        if (confirmMessage && !window.confirm(confirmMessage)) {
-            return;
-        }
-
-        if ($button && $button.length) {
-            $button.prop('disabled', true);
-        }
-
+        const actionView = $button.closest('[data-firewall-view-panel]').attr('data-firewall-view-panel') || '';
+        if (!ip || state.ipActionInFlight || state.ipConfirmationInFlight || state.hardBusy || guardUnsavedSettings()) return;
+        if (confirmMessage && !await confirmIpAction(confirmMessage, ip, scope, userId)) return;
+        if (state.ipActionInFlight || state.hardBusy || guardUnsavedSettings()) return;
+        state.ipActionInFlight = true;
+        state.ipVersion++;
+        $firewallRoot.find('[data-ip-action], #vt-ip-whitelist-form button').prop('disabled', true);
         setFeedback('info', i18n.firewall_action_in_progress || 'Working...');
-
         $.post(VulnTitan.ajaxUrl, {
-            action: action,
-            nonce: VulnTitan.nonce,
-            ip: ip
+            action: action, nonce: VulnTitan.nonce, ip: ip, scope: scope || 'login', user_id: Number(userId || 0)
         }, function (response) {
             if (!response || !response.success) {
-                const message = (response && response.data && response.data.message)
-                    ? response.data.message
-                    : (i18n.firewall_action_failed || 'Action failed.');
-                setFeedback('error', message);
+                setFeedback('error', response && response.data && response.data.message || i18n.firewall_action_failed || 'Action failed.');
                 return;
             }
-
+            const payload = response.data || {};
+            state.ipManagement = payload.ip_management || state.ipManagement;
+            state.allLogs = Array.isArray(payload.logs) ? payload.logs : state.allLogs;
+            // Sync these fields without replacing any unsaved settings.
+            syncIpWhitelistFields(payload.settings);
+            renderFeed();
+            renderIpManagement();
             setFeedback('success', successMessage);
+            if ($button.closest('#vt-ip-whitelist-form').length) $('#vt-ip-address').val('');
+            const currentView = $firewallViewTabs.filter('[aria-selected="true"]').attr('data-firewall-view') || '';
+            if (!actionView || actionView === currentView) {
+                const focusTarget = $button.closest('#vt-ip-whitelist-form').length ? $('#vt-ip-address').get(0)
+                    : actionView === 'ip' ? $firewallRoot.find('[data-ip-section].is-active').get(0)
+                    : getLogToggle(state.selectedLogId).get(0) || $firewallViewTabs.filter('[aria-selected="true"]').get(0);
+                if (focusTarget) focusTarget.focus({ preventScroll: true });
+            }
         }).fail(function () {
             setFeedback('error', i18n.firewall_action_failed || 'Action failed.');
         }).always(function () {
-            if ($button && $button.length) {
-                $button.prop('disabled', false);
-            }
+            state.ipActionInFlight = false;
+            $firewallRoot.find('[data-ip-action], #vt-ip-whitelist-form button').prop('disabled', false);
+            if ($button && $button.length) $button.prop('disabled', false);
         });
     }
 
@@ -1763,9 +2015,41 @@ jQuery(document).ready(function ($) {
         handleFeedToggle();
     });
 
+    $firewallViewTabs.on('click', function () {
+        selectFirewallView($(this).attr('data-firewall-view'));
+    });
+    $firewallViewTabs.on('keydown', function (event) {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const current = $firewallViewTabs.index(this);
+        const last = $firewallViewTabs.length - 1;
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? last
+            : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? (current === 0 ? last : current - 1)
+            : (current === last ? 0 : current + 1);
+        selectFirewallView($firewallViewTabs.eq(next).attr('data-firewall-view'), true);
+    });
+
     $firewallFeedFilters.off('click').on('click', function () {
-        state.activeFilter = String($(this).data('firewallFeedFilter') || 'all');
+        selectFeedCategory(String($(this).data('firewallFeedFilter') || 'all'));
+        renderFeed();
+    });
+
+    $firewallBlockType.on('change', function () {
+        state.blockType = String($(this).val() || 'all');
+        state.activeFilter = state.blockType === 'all' ? 'all' : 'blocked';
+        state.activeRule = 'all';
         resetVisibleLogLimit();
+        renderFeed();
+    });
+    $firewallRuleFilter.on('change', function () {
+        state.activeRule = String($(this).val() || 'all');
+        resetVisibleLogLimit();
+        renderFeed();
+    });
+    $firewallFilterReset.on('click', function () {
+        selectFeedCategory('all');
+        state.searchTerm = '';
+        $firewallFeedSearch.val('');
         renderFeed();
     });
 
@@ -1790,28 +2074,37 @@ jQuery(document).ready(function ($) {
         focusLogToggle(selectedId);
     });
 
-    $firewallLogDetail.off('click', '[data-firewall-unblock-ip]').on('click', '[data-firewall-unblock-ip]', function () {
+    $firewallRoot.on('click', '[data-ip-action]', function () {
         const $button = $(this);
-        const ipAddress = String($button.data('firewallUnblockIp') || '');
-        sendLockoutAction(
-            'vulntitan_firewall_unblock_ip',
-            ipAddress,
-            $button,
-            i18n.firewall_confirm_unblock || 'Unblock this IP?',
-            i18n.firewall_unblock_success || 'IP unblocked.'
-        );
+        const action = $button.attr('data-ip-action');
+        const scope = $button.attr('data-scope');
+        const removing = action === 'remove_allowlist';
+        const message = action === 'unblock' ? ipText('confirm_unblock', 'Clear this lockout?')
+            : removing ? ipText('confirm_remove', 'Remove this IP from the selected whitelist? Protection will apply to future requests.')
+            : scope === 'xmlrpc' ? ipText('confirm_xmlrpc', 'Whitelist this IP for the XML-RPC policy?') : ipText('confirm_login', 'Whitelist this IP for login lockouts? WAF and two-factor protection will remain active.');
+        sendLockoutAction('vulntitan_firewall_' + action + '_ip', $button.attr('data-ip'), $button, message,
+            action === 'unblock' ? ipText('unblock_success', 'Lockout cleared. Current IP status updated.') : removing ? ipText('remove_success', 'IP removed from whitelist.') : ipText('whitelist_success', 'IP whitelisted for the selected protection.'), scope, $button.attr('data-user-id'));
     });
-
-    $firewallLogDetail.off('click', '[data-firewall-allowlist-ip]').on('click', '[data-firewall-allowlist-ip]', function () {
-        const $button = $(this);
-        const ipAddress = String($button.data('firewallAllowlistIp') || '');
-        sendLockoutAction(
-            'vulntitan_firewall_allowlist_ip',
-            ipAddress,
-            $button,
-            i18n.firewall_confirm_allowlist || 'Add this IP to the lockout allowlist?',
-            i18n.firewall_allowlist_success || 'IP added to lockout allowlist.'
-        );
+    $firewallRoot.on('click', '[data-ip-section]', function () {
+        state.ipSection = $(this).attr('data-ip-section');
+        state.ipLimit = 20;
+        renderIpManagement();
+    });
+    $('#vt-ip-search').on('input', function () {
+        state.ipSearch = String($(this).val() || '').trim().toLowerCase();
+        state.ipLimit = 20;
+        renderIpManagement();
+    });
+    $('#vt-ip-more').on('click', function () {
+        state.ipLimit += 20;
+        renderIpManagement();
+    });
+    $('#vt-ip-whitelist-form').on('submit', function (event) {
+        event.preventDefault();
+        const scope = String($('#vt-ip-scope').val() || 'login');
+        sendLockoutAction('vulntitan_firewall_allowlist_ip', $('#vt-ip-address').val(), $(this).find('button'),
+            scope === 'login' ? ipText('confirm_login', 'Whitelist this IP for login lockouts? WAF and two-factor protection will remain active.') : ipText('confirm_xmlrpc', 'Whitelist this IP for the XML-RPC policy?'),
+            ipText('whitelist_success', 'IP whitelisted for the selected protection.'), scope, 0);
     });
 
     $firewallApprovalsList.off('click', '[data-firewall-approval-allow]').on('click', '[data-firewall-approval-allow]', function () {
@@ -1970,6 +2263,7 @@ jQuery(document).ready(function ($) {
         || $firewallTabs.filter('.is-active').first().data('firewallTab')
         || $firewallTabs.first().data('firewallTab')
     );
+    selectFirewallView('logs');
     updateFeedChrome();
     startRefreshTimer();
     loadFirewallData({

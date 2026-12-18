@@ -38,11 +38,11 @@
 .vt-page-heading h1 {font-size: 30px; font-weight: 650; padding: 0; margin: 7px 0 7px;}
 .vt-page-heading p {margin: 0; color: var(--vt-muted); font-size: 13px;}
 .vulntitan-wrapper :is(.vt-button,.vulntitan-fw-btn,.vulntitan-scan-button,.vulntitan-scan-control-btn) {display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 40px; padding: 10px 17px; border: 1px solid var(--vt-primary); border-radius: 7px; background: var(--vt-primary); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.4; cursor: pointer; box-shadow: none; text-transform: none; letter-spacing: 0; transform: none;}
-.vulntitan-wrapper :is(.vt-button,.vulntitan-fw-btn,.vulntitan-scan-button):hover {background: var(--vt-primary-hover); border-color: var(--vt-primary-hover); transform: none; color: #fff;}
+.vulntitan-wrapper :is(.vt-button,.vulntitan-fw-btn,.vulntitan-scan-button):hover:not(:disabled) {background: var(--vt-primary-hover); border-color: var(--vt-primary-hover); transform: none; color: #fff;}
 .vulntitan-wrapper :is(.vt-button-outline,.vulntitan-fw-btn-secondary,.vulntitan-scan-control-btn) {color: #3d4660; background: #fff; border-color: #e1e5ee;}
-.vulntitan-wrapper :is(.vt-button-outline,.vulntitan-fw-btn-secondary,.vulntitan-scan-control-btn):hover {background: #f0f3ff; border-color: #acb9fa; color: var(--vt-primary);}
+.vulntitan-wrapper :is(.vt-button-outline,.vulntitan-fw-btn-secondary,.vulntitan-scan-control-btn):hover:not(:disabled) {background: #f0f3ff; border-color: #acb9fa; color: var(--vt-primary);}
 .vulntitan-wrapper .vulntitan-fw-btn-danger {background: #fff6f5; color: #b42332; border-color: #f1c4c4;}
-.vulntitan-wrapper .vulntitan-fw-btn-danger:hover {background: #ffe6e3; color: #972131; border-color: #e0a7a7;}
+.vulntitan-wrapper .vulntitan-fw-btn-danger:hover:not(:disabled) {background: #ffe6e3; color: #972131; border-color: #e0a7a7;}
 .vulntitan-wrapper button:disabled {opacity: .45; cursor: not-allowed; box-shadow: none;}
 .vt-overview-banner {display: flex; align-items: center; gap: 28px; padding: 30px 34px; background: var(--vt-soft); border: 1px solid var(--vt-primary-border); border-radius: 10px; margin-bottom: 22px;}
 .vt-shield-illustration {width: 106px; height: 106px; flex-shrink: 0; display: grid; place-items: center; background: #e2e8ff; border-radius: 50%; outline: 1px solid #e2e8ff; outline-offset: 9px; margin: 0 14px 0 8px;}
@@ -149,7 +149,7 @@
 .vulntitan-wrapper .vulntitan-firewall-field-label {font-size: 12px; font-weight: 550; color: #3d4660;}
 .vulntitan-wrapper .vulntitan-firewall-field-grid {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin: 0;}
 .vulntitan-wrapper .vulntitan-firewall-input {width: 100%; max-width: 100%; min-height: 40px; background: #fff; border: 1px solid #e1e5ee; color: #3d4660; padding: 9px 12px; border-radius: 6px; box-shadow: none; font-size: 12px; line-height: 1.5;}
-.vulntitan-wrapper select.vulntitan-firewall-input {padding-right: 30px; background: #fff; appearance: auto;}
+.vulntitan-wrapper select.vulntitan-firewall-input {padding-right: 30px; background: #fff; appearance: auto; font-weight: 400;}
 .vulntitan-wrapper select[multiple] {padding: 8px;}
 .vulntitan-wrapper select[multiple] option {padding: 7px 10px; border-radius: 4px;}
 .vulntitan-wrapper .vulntitan-firewall-input:focus {border-color: #3858e9; box-shadow: 0 0 0 2px #eef1ff;}
@@ -285,7 +285,8 @@
 .vulntitan-wrapper--feed .vulntitan-firewall-detail-cell dt {color: #646b7c; font-size: 11px;}
 .vulntitan-wrapper--feed .vulntitan-firewall-detail-cell dd {margin: 5px 0 0; overflow-wrap: anywhere; font-size: 12px;}
 .vulntitan-wrapper--feed .vulntitan-firewall-detail-pre {white-space: pre-wrap; overflow-wrap: anywhere; max-height: 250px; overflow: auto; font-size: 11px;}
-.vulntitan-wrapper--feed .vulntitan-firewall-detail-close {background: #fff; border: 1px solid #e1e5ee; border-radius: 5px; padding: 6px 12px; cursor: pointer; color: #3d4660;}
+.vulntitan-wrapper--feed .vulntitan-firewall-detail-close {flex-shrink: 0; align-self: start;}
+.vulntitan-wrapper--feed .vulntitan-firewall-detail-actions {display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;}
 @media(max-width: 1050px) {.vulntitan-wrapper--feed .vulntitan-firewall-feed-toolbar {flex-wrap: wrap;}.vulntitan-wrapper--feed .vulntitan-firewall-feed-search {flex: 1;}}
 @media(max-width:760px) {.vulntitan-wrapper--feed .vulntitan-firewall-panel-head--feed {align-items: flex-start; flex-direction: column;}.vulntitan-wrapper--feed .vulntitan-firewall-feed-search {min-width: 0; width: 100%;}.vulntitan-wrapper--feed .vulntitan-firewall-detail-grid {grid-template-columns: 1fr;}}
 .vulntitan-wrapper #vulntitan-scan-progress {height: 22px; border-radius: 5px; overflow: hidden; position: relative;}
@@ -293,3 +294,74 @@
 .vulntitan-wrapper .vulntitan-panel--progress {scroll-margin-top: 48px;}
 .vulntitan-wrapper .vulntitan-firewall-hero::after {display: none;}
 .vulntitan-wrapper .vt-scanner .vulntitan-scan-button::after {content: '→'; font-size: 18px; line-height: 1; margin-left: auto;}
+
+/* Current IP protection state and management. */
+.vulntitan-wrapper .vt-ip-management {margin-bottom: 24px;}
+.vulntitan-wrapper .vt-ip-management [hidden], .vulntitan-wrapper #vt-ip-more[hidden] {display: none !important;}
+.vulntitan-wrapper .vt-ip-toolbar {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin: 18px 0;}
+.vulntitan-wrapper .vt-ip-toolbar .vulntitan-firewall-feed-filters {display: flex; flex-wrap: wrap; gap: 6px;}
+.vulntitan-wrapper .vt-ip-toolbar [data-ip-count] {display: inline-block; min-width: 18px; padding: 0 5px; background: #eef1ff; border-radius: 4px;}
+.vulntitan-wrapper .vt-ip-list {display: grid; gap: 10px; margin-bottom: 14px;}
+.vulntitan-wrapper .vt-ip-row {display: grid; grid-template-columns: minmax(150px,1fr) minmax(0,2fr) auto; gap: 16px; align-items: center; border: 1px solid #e1e5ee; padding: 16px; border-radius: 7px;}
+.vulntitan-wrapper .vt-ip-identity, .vulntitan-wrapper .vt-ip-info {display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere;}
+.vulntitan-wrapper .vt-ip-identity code {background: #eef1ff; color: #2848d7; font-size: 13px; width: fit-content; max-width: 100%;}
+.vulntitan-wrapper .vt-ip-identity span, .vulntitan-wrapper .vt-ip-info span, .vulntitan-wrapper .vt-ip-description {color: #646b7c; font-size: 12px; line-height: 1.6;}
+.vulntitan-wrapper .vt-ip-actions {display: flex; flex-wrap: wrap; gap: 8px;}
+.vulntitan-wrapper .vt-ip-info strong {font-size: 12px; font-weight: 600;}
+.vulntitan-wrapper .vt-ip-current {display: grid; gap: 7px; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; padding: 14px; border: 1px solid #c9e4d1; background: #edf7f0; border-radius: 6px; color: #245c37;}
+.vulntitan-wrapper .vt-ip-current.is-locked {color: #8d302f; background: #fff1f0; border-color: #f0c7c5;}
+.vulntitan-wrapper .vt-ip-add {display: flex; align-items: center; flex-wrap: wrap; gap: 10px; border-top: 1px solid #e1e5ee; padding: 16px 0;}
+.vulntitan-wrapper .vt-ip-add label {font-size: 12px; font-weight: 600;}
+.vulntitan-wrapper .vt-ip-add input {max-width: 290px;}
+.vulntitan-wrapper .vt-ip-add .vulntitan-firewall-select {width: auto; min-width: 170px;}
+.vulntitan-wrapper .vt-ip-paths {border-top: 1px solid #e1e5ee; padding-top: 15px; font-size: 12px;}
+.vulntitan-wrapper .vt-ip-paths summary {cursor: pointer; font-weight: 600; color: #3d4660; border-radius: 6px;}
+.vulntitan-wrapper .vt-ip-paths summary:hover {color: var(--vt-primary);}
+.vulntitan-wrapper .vt-ip-paths summary::marker {color: var(--vt-primary);}
+.vulntitan-wrapper #vt-ip-path-list {display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; overflow-wrap: anywhere;}
+.vulntitan-wrapper #vt-ip-path-list code {max-width: 100%; white-space: normal;}
+.vulntitan-wrapper #vt-ip-path-list p {margin: 0; font-size: 12px; color: var(--vt-muted);}
+@media(max-width: 1100px) {.vulntitan-wrapper .vt-ip-row {grid-template-columns: minmax(120px,1fr) minmax(0,2fr);}.vulntitan-wrapper .vt-ip-actions {grid-column: 1/-1;}}
+@media(max-width: 600px) {.vulntitan-wrapper .vt-ip-row {grid-template-columns: minmax(0,1fr); gap: 12px;}.vulntitan-wrapper .vt-ip-toolbar > label, .vulntitan-wrapper .vt-ip-toolbar input {width: 100%;}.vulntitan-wrapper .vt-ip-add {align-items: stretch; flex-direction: column;}.vulntitan-wrapper .vt-ip-add input, .vulntitan-wrapper .vt-ip-add .vulntitan-firewall-select {max-width: none; width: 100%;}}
+
+.vulntitan-wrapper .vt-firewall-detection-filters {display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 0 0 18px;}
+.vulntitan-wrapper .vt-firewall-detection-filters label {display: grid; gap: 6px; min-width: 0; flex: 0 1 260px; font-size: 12px; font-weight: 600;}
+.vulntitan-wrapper .vt-firewall-detection-filters select {width: 100%; max-width: 100%;}
+.vulntitan-wrapper .vt-firewall-detection-filters p {flex-basis: 100%; margin: 0; font-size: 12px; color: #646b7c;}
+.vulntitan-wrapper--feed .vulntitan-firewall-feed-toolbar {flex-wrap: wrap;}
+@media(max-width:600px) {.vulntitan-wrapper .vt-firewall-detection-filters label {flex-basis: 100%;}.vulntitan-wrapper .vt-firewall-detection-filters > button {width: 100%;}}
+
+/* Keep new Firewall controls and all their states on the shared theme palette. */
+.vulntitan-wrapper--feed .vulntitan-firewall-input:focus {border-color: var(--vt-primary) !important; box-shadow: 0 0 0 2px var(--vt-soft);}
+.vulntitan-wrapper--feed .vulntitan-firewall-input:disabled {color: #7d869a !important; opacity: .65; cursor: not-allowed;}
+.vulntitan-wrapper--feed .vulntitan-firewall-filter-chip:hover:not(:disabled) {background: var(--vt-soft); border-color: #acb9fa; color: var(--vt-primary); cursor: pointer;}
+.vulntitan-wrapper .vt-ip-empty {margin: 0; padding: 18px; border: 1px dashed var(--vt-line); border-radius: 7px; background: var(--vt-surface-strong); color: var(--vt-muted); font-size: 12px; line-height: 1.7;}
+.vulntitan-wrapper .vt-ip-alert {margin: 0; padding: 14px 16px; border: 1px solid #f1c4c4; border-radius: 7px; background: #fff6f5; color: #b42332; font-size: 12px; line-height: 1.7;}
+.vulntitan-wrapper--feed .vulntitan-firewall-toast {border-radius: 8px; background: #fff;}
+.vulntitan-wrapper--feed .vulntitan-firewall-toast-close {border-radius: 5px; background: var(--vt-surface-strong); color: var(--vt-muted);}
+.vulntitan-wrapper--feed .vulntitan-firewall-toast-close:hover {background: var(--vt-soft); color: var(--vt-primary);}
+.vulntitan-wrapper--feed .vulntitan-firewall-toast.is-success {border-color: #c9e4d1;}
+.vulntitan-wrapper--feed .vulntitan-firewall-toast.is-success .vulntitan-firewall-toast-badge {background: #edf7f0; color: #245c37; border-color: #c9e4d1;}
+.vulntitan-wrapper--feed .vulntitan-firewall-toast.is-error .vulntitan-firewall-toast-badge {background: #fff6f5; color: #b42332; border-color: #f1c4c4;}
+@media(max-width:600px) {.vulntitan-wrapper--feed .vulntitan-firewall-detail-head {flex-wrap: wrap;}.vulntitan-wrapper--feed .vulntitan-firewall-detail-actions > button {width: 100%;}}
+
+.vulntitan-wrapper .vt-ip-confirm {width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow: auto; margin: auto; padding: 24px; border: 1px solid var(--vt-primary-border); border-radius: 10px; background: #fff; color: var(--vt-ink); box-shadow: 0 18px 60px #20253726; font-family: inherit;}
+.vulntitan-wrapper .vt-ip-confirm:not([open]) {display: none;}
+.vulntitan-wrapper .vt-ip-confirm::backdrop {background: #20253766;}
+.vulntitan-wrapper .vt-ip-confirm h2 {margin: 0 0 12px; font-size: 18px; font-weight: 600;}
+.vulntitan-wrapper .vt-ip-confirm p {margin: 0 0 18px; font-size: 12px; line-height: 1.7; color: var(--vt-muted);}
+.vulntitan-wrapper .vt-ip-confirm-context {display: grid; gap: 12px; padding: 14px; margin: 0 0 20px; border: 1px solid var(--vt-line); border-radius: 6px; background: var(--vt-surface-strong); font-size: 12px;}
+.vulntitan-wrapper .vt-ip-confirm-context dt {color: var(--vt-muted); font-size: 11px;}
+.vulntitan-wrapper .vt-ip-confirm-context dd {margin: 3px 0 0; overflow-wrap: anywhere;}
+.vulntitan-wrapper .vt-ip-confirm-actions {display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px;}
+@media(max-width:600px) {.vulntitan-wrapper .vt-ip-confirm {padding: 20px;}.vulntitan-wrapper .vt-ip-confirm-actions > button {flex: 1;}}
+
+.vulntitan-wrapper .vt-ip-confirm-backdrop {position: fixed; inset: 0; z-index: 100001; background: #20253766;}
+.vulntitan-wrapper .vt-ip-confirm.is-fallback {display: block; position: fixed; top: 50%; left: 50%; z-index: 100002; transform: translate(-50%, -50%); margin: 0;}
+
+/* Firewall page sections remain mounted so filters and IP state survive tab switches. */
+.vulntitan-wrapper .vt-firewall-view-tabs {display: flex; gap: 6px; width: fit-content; max-width: 100%; padding: 5px; margin-bottom: 22px; border: 1px solid var(--vt-line); border-radius: 8px; background: #fff;}
+.vulntitan-wrapper .vt-firewall-view-tab {appearance: none; min-height: 40px; padding: 10px 16px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #3d4660; font-size: 12px; font-weight: 600; line-height: 1.4; cursor: pointer; box-shadow: none;}
+.vulntitan-wrapper .vt-firewall-view-tab:hover {background: var(--vt-soft); color: var(--vt-primary);}
+.vulntitan-wrapper .vt-firewall-view-tab.is-active {background: var(--vt-soft); border-color: var(--vt-primary-border); color: var(--vt-primary);}
+@media(max-width:600px) {.vulntitan-wrapper .vt-firewall-view-tabs {width: 100%;}.vulntitan-wrapper .vt-firewall-view-tab {flex: 1; padding: 10px 12px;}}

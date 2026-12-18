@@ -8,6 +8,7 @@ use VulnTitan\Services\VulnerabilityScanner;
 use VulnTitan\Services\FileIntegrityScanner;
 use VulnTitan\Services\BaselineBuilder;
 use VulnTitan\Services\FirewallService;
+use VulnTitan\Services\FirewallIpService;
 use VulnTitan\Services\VulnerabilityRiskService;
 
 class Ajax
@@ -36,6 +37,7 @@ class Ajax
         add_action('wp_ajax_vulntitan_firewall_dismiss_approval', [$this, 'firewallDismissApproval']);
         add_action('wp_ajax_vulntitan_firewall_unblock_ip', [$this, 'firewallUnblockIp']);
         add_action('wp_ajax_vulntitan_firewall_allowlist_ip', [$this, 'firewallAllowlistIp']);
+        add_action('wp_ajax_vulntitan_firewall_remove_allowlist_ip', [$this, 'firewallRemoveAllowlistIp']);
         add_action('wp_ajax_vulntitan_firewall_get_learning', [$this, 'firewallGetLearning']);
         add_action('wp_ajax_vulntitan_firewall_apply_learning', [$this, 'firewallApplyLearning']);
         add_action('wp_ajax_vulntitan_firewall_dismiss_learning', [$this, 'firewallDismissLearning']);
@@ -315,6 +317,7 @@ class Ajax
         wp_send_json_success([
             'settings' => FirewallService::getSettings(),
             'summary' => FirewallService::getSummary(24),
+            'ip_management' => FirewallIpService::getManagementData(),
             'logs' => FirewallService::getRecentLogs(120),
             'approvals' => FirewallService::getPendingApprovals(80),
             'login_access' => FirewallService::getLoginAccessData(),
@@ -399,6 +402,7 @@ class Ajax
         wp_send_json_success([
             'settings' => $settings,
             'summary' => FirewallService::getSummary(24),
+            'ip_management' => FirewallIpService::getManagementData(),
             'logs' => FirewallService::getRecentLogs(120),
             'approvals' => FirewallService::getPendingApprovals(80),
             'login_access' => FirewallService::getLoginAccessData(),
@@ -422,6 +426,7 @@ class Ajax
         wp_send_json_success([
             'deleted' => $deleted,
             'summary' => FirewallService::getSummary(24),
+            'ip_management' => FirewallIpService::getManagementData(),
             'logs' => FirewallService::getRecentLogs(120),
             'approvals' => FirewallService::getPendingApprovals(80),
         ]);
@@ -447,6 +452,7 @@ class Ajax
             'deleted' => $deleted,
             'retention_days' => $retentionDays,
             'summary' => FirewallService::getSummary(24),
+            'ip_management' => FirewallIpService::getManagementData(),
             'logs' => FirewallService::getRecentLogs(120),
             'approvals' => FirewallService::getPendingApprovals(80),
         ]);
@@ -533,49 +539,82 @@ class Ajax
             wp_send_json_error(['message' => esc_html__('Invalid IP address.', 'vulntitan')], 400);
         }
 
-        $cleared = FirewallService::clearLoginLockout($ipAddress);
-
-        wp_send_json_success([
-            'ip' => $ipAddress,
-            'cleared' => $cleared,
-        ]);
+        $scope = isset($_POST['scope']) ? sanitize_key((string) wp_unslash($_POST['scope'])) : 'login';
+        $userId = isset($_POST['user_id']) ? absint($_POST['user_id']) : 0;
+        if (!in_array($scope, ['login', 'two_factor'], true) || ($scope === 'two_factor' && $userId < 1)) {
+            wp_send_json_error(['message' => esc_html__('Invalid lockout scope.', 'vulntitan')], 400);
+        }
+        if (!FirewallIpService::unblock($ipAddress, $scope, $scope === 'login' ? 0 : $userId)) {
+            wp_send_json_error(['message' => esc_html__('The IP lockout could not be cleared. Please retry.', 'vulntitan')], 500);
+        }
+        wp_send_json_success(array_merge($this->firewallIpPayload($ipAddress, $userId), ['cleared' => true]));
     }
 
     public function firewallAllowlistIp(): void
     {
-        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
+        $this->firewallChangeAllowlist(false);
+    }
 
+    public function firewallRemoveAllowlistIp(): void
+    {
+        $this->firewallChangeAllowlist(true);
+    }
+
+    protected function firewallChangeAllowlist(bool $remove): void
+    {
+        check_ajax_referer('vulntitan_ajax_scan', 'nonce');
         if (!current_user_can('manage_options')) {
             wp_send_json_error(['message' => esc_html__('Insufficient permissions.', 'vulntitan')], 403);
         }
-
         $ipAddress = isset($_POST['ip']) ? trim((string) wp_unslash($_POST['ip'])) : '';
-        if ($ipAddress === '' || !filter_var($ipAddress, FILTER_VALIDATE_IP)) {
-            wp_send_json_error(['message' => esc_html__('Invalid IP address.', 'vulntitan')], 400);
+        $scope = isset($_POST['scope']) ? sanitize_key((string) wp_unslash($_POST['scope'])) : 'login';
+        if (!filter_var($ipAddress, FILTER_VALIDATE_IP) || !in_array($scope, ['login', 'xmlrpc'], true)) {
+            wp_send_json_error(['message' => esc_html__('Invalid IP address or whitelist scope.', 'vulntitan')], 400);
         }
-
+        $key = $scope === 'login' ? 'lockout_allowlist_ips' : 'xmlrpc_allowlist_ips';
         $settings = FirewallService::getSettings();
-        $allowlist = $settings['lockout_allowlist_ips'] ?? [];
-
-        if (!is_array($allowlist)) {
-            $allowlist = [];
+        $list = $settings[$key];
+        $already = in_array($ipAddress, $list, true);
+        $list = array_values(array_diff($list, [$ipAddress]));
+        if (!$remove) {
+            $list[] = $ipAddress;
         }
-
-        $alreadyAllowlisted = in_array($ipAddress, $allowlist, true);
-        if (!$alreadyAllowlisted) {
-            $allowlist[] = $ipAddress;
-            $settings = FirewallService::saveSettings([
-                'lockout_allowlist_ips' => $allowlist,
+        FirewallService::saveSettings([$key => $list]);
+        $stored = get_option('vulntitan_firewall_settings', []);
+        if (in_array($ipAddress, (array) ($stored[$key] ?? []), true) === $remove) {
+            wp_send_json_error(['message' => esc_html__('The whitelist could not be saved. Please retry.', 'vulntitan')], 500);
+        }
+        if (!$remove && $scope === 'login') {
+            $state = FirewallIpService::getState($ipAddress);
+            if ($state['login_locked']) {
+                FirewallIpService::record($ipAddress, 'login', 0, (int) strtotime($state['login_until']), 'IP locked due to repeated failed logins.', 0, true);
+            }
+            if (!FirewallService::clearLoginLockout($ipAddress)) {
+                wp_send_json_error(['message' => esc_html__('The IP was whitelisted, but its stored lockout could not be cleared. Please refresh and retry.', 'vulntitan')], 500);
+            }
+            if ($state['login_locked']) {
+                FirewallIpService::resolve($ipAddress, 'login', 0, 'whitelisted', true);
+            }
+        }
+        if ($already === $remove) {
+            FirewallService::logEvent($remove ? 'ip_whitelist_removed' : 'ip_whitelisted', [
+                'ip_address' => $ipAddress, 'event_source' => 'admin',
+                'reason' => $remove ? 'Administrator removed the IP from the whitelist.' : 'Administrator whitelisted the IP.',
+                'details' => ['scope' => $scope, 'actor_user_id' => get_current_user_id()],
             ]);
         }
+        wp_send_json_success(array_merge($this->firewallIpPayload($ipAddress), ['allowlisted' => !$remove && !$already]));
+    }
 
-        FirewallService::clearLoginLockout($ipAddress);
-
-        wp_send_json_success([
+    protected function firewallIpPayload(string $ipAddress, int $userId = 0): array
+    {
+        return [
             'ip' => $ipAddress,
-            'allowlisted' => !$alreadyAllowlisted,
-            'settings' => $settings,
-        ]);
+            'ip_state' => FirewallIpService::getState($ipAddress, $userId),
+            'ip_management' => FirewallIpService::getManagementData(),
+            'logs' => FirewallService::getRecentLogs(120),
+            'settings' => FirewallService::getSettings(),
+        ];
     }
 
     public function firewallGetLearning(): void
